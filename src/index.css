@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* 디자인 토큰 — 따뜻한 한지 배경 · 먹색 텍스트 · 주홍/단청 포인트 */
+@theme {
+  --color-paper: #f5efe3;
+  --color-paper-2: #ede3cf;
+  --color-card: #fffaf0;
+  --color-ink: #1f1b16;
+  --color-ink-2: #4a4238;
+  --color-muted: #7c7163;
+  --color-line: #e2d5bd;
+  --color-ju: #c8402a;          /* 주홍 */
+  --color-ju-deep: #a2301e;
+  --color-ju-soft: #f7e2d9;
+  --color-cheong: #23695a;      /* 단청 청록 */
+  --color-cheong-soft: #dbebe3;
+  --color-hwang: #b5832a;       /* 단청 황 */
+  --color-hwang-soft: #f3e6c8;
+  --color-nam: #26406a;         /* 단청 남색 */
+  --color-mok: #3b7a48;
+  --color-hwa: #c8402a;
+  --color-to: #a87322;
+  --color-geum: #847b6c;
+  --color-su: #26406a;
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", serif;
+}
+
+:root {
+  --mok: var(--color-mok); --hwa: var(--color-hwa); --to: var(--color-to); --geum: var(--color-geum); --su: var(--color-su);
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+body {
+  margin: 0;
+  background-color: var(--color-paper);
+  /* 한지 결: 아주 옅은 섬유 무늬 */
+  background-image:
+    radial-gradient(rgba(120, 90, 50, .045) 1px, transparent 1.2px),
+    radial-gradient(rgba(120, 90, 50, .03) 1px, transparent 1.2px);
+  background-size: 22px 22px, 37px 37px;
+  background-position: 0 0, 11px 7px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:focus-visible { outline: 3px solid var(--color-ju); outline-offset: 2px; border-radius: 6px; }
+section[id], [id^="sec-"] { scroll-margin-top: 112px; }
+
+@utility btn {
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-bold no-underline transition active:scale-[.98];
+}
+
+@layer components {
+  .card {
+    @apply rounded-[22px] border border-line bg-card p-5 shadow-[0_1px_0_rgba(80,60,30,.06),0_10px_24px_-14px_rgba(80,60,30,.28)] sm:p-6;
+  }
+  .h-serif { font-family: var(--font-serif); }
+  .kicker { @apply text-[13px] font-bold tracking-[.08em] text-hwang; }
+  .btn-primary { @apply btn bg-ju text-white shadow-[0_6px_16px_-8px_rgba(200,64,42,.7)] hover:bg-ju-deep; }
+  .btn-ghost { @apply btn border border-line bg-card text-ink hover:border-ink-2; }
+  .chip {
+    @apply inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-line bg-card px-4 text-[15px] font-semibold text-ink-2 transition;
+  }
+  .chip[aria-pressed="true"], .chip[aria-current="true"] { @apply border-ink bg-ink text-paper; }
+  .seg { @apply flex rounded-2xl border border-line bg-paper-2/60 p-1; }
+  .seg > button {
+    @apply min-h-[48px] flex-1 rounded-xl text-[16px] font-semibold text-ink-2 transition;
+  }
+  .seg > button[aria-pressed="true"] { @apply bg-card text-ink shadow-[0_2px_8px_-3px_rgba(60,40,20,.35)]; }
+  .field { @apply min-h-[52px] w-full rounded-2xl border border-line bg-card px-4 text-[17px] text-ink; }
+  .tag { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-bold; }
+  .el-chip {
+    @apply inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[14px] font-bold text-white;
+  }
+  .seal {
+    @apply inline-flex items-center justify-center rounded-md bg-ju font-serif font-black text-card;
+  }
+}
+
+.mode-b .accent-text { color: var(--color-cheong); }
+.mode-a .accent-text { color: var(--color-ju); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s ease-out both; }
