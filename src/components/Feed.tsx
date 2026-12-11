@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { BRANCH_ANIMAL, SIXTY, STEM_ELEMENT, STEM_HANJA, BRANCH_HANJA, ELEMENT_VAR, type Branch, type Stem } from '../lib/constants';
 import { ELEMENT_STATE_LABEL, daeunReading, weakestElement } from '../lib/match';
 import type { SajuResult } from '../lib/saju';
+import { NEW_YEAR, href } from '../config';
+import { iljuPath } from '../lib/slugs';
 import { SectionHead } from './ui';
 
 type Cat = '전체' | '사주' | '오늘의 운세' | '궁합' | '띠별';
@@ -15,6 +17,8 @@ interface FeedItem {
   target?: string;
   needsFull?: boolean;
   soon?: boolean;
+  /** 다른 페이지로 가는 링크 */
+  link?: string;
   tone: string;
 }
 
@@ -38,8 +42,9 @@ export function Feed({ result, go }: { result: SajuResult | null; go: (id: strin
       answer: dae ? `${dae.current.korean} 대운 · 일간과 ${dae.relation}의 관계` : null },
     { cat: '사주', q: '나를 움직이는 십신은?', sub: '월간·월지 중심의 강한 십신 2가지', target: 'sec-sipsin', needsFull: true, tone: 'bg-ink text-paper',
       answer: full ? full.topTenGods.join(' · ') : null },
+    { cat: '오늘의 운세', q: `${NEW_YEAR} 정미년, 내 한 해는 어떨까?`, sub: '세운 정미와 내 사주로 보는 신년운세', link: `${NEW_YEAR}/`, tone: 'bg-ju-deep text-white', answer: '신년운세 보러 가기' },
     { cat: '궁합', q: '우리 둘, 일주로 보면 잘 맞을까?', sub: '일주 궁합 — 곧 열려요', soon: true, tone: 'bg-paper-2 text-ink' },
-    { cat: '띠별', q: '2027 정미년, 내 띠의 한 해는?', sub: '띠별 신년운세 — 곧 열려요', soon: true, tone: 'bg-paper-2 text-ink' },
+    { cat: '띠별', q: `${NEW_YEAR} 정미년, 내 띠와 양띠의 관계는?`, sub: '12띠별 정미년 합·충 정리', link: 'tti/', tone: 'bg-hwang text-white', answer: '띠별 운세 보러 가기' },
   ];
   const shown = items.filter((i) => cat === '전체' || i.cat === cat);
 
@@ -52,27 +57,29 @@ export function Feed({ result, go }: { result: SajuResult | null; go: (id: strin
         ))}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {shown.map((it) => (
-          <button
-            key={it.q} type="button" disabled={it.soon}
-            onClick={() => it.target && go(it.target, it.needsFull)}
-            className="card group flex min-h-[132px] flex-col items-start text-left transition enabled:hover:-translate-y-0.5 disabled:opacity-70"
-          >
+        {shown.map((it) => {
+          const inner = (<>
             <span className={`tag ${it.tone}`}>{it.cat}</span>
             <span className="h-serif mt-2.5 text-[20px] leading-snug font-black">{it.q}</span>
             <span className="mt-1 text-[14px] text-muted">{it.sub}</span>
             <span className={`mt-auto pt-3 text-[15px] font-bold ${it.soon ? 'text-muted' : 'text-ju'}`}>
               {it.soon ? '준비 중' : it.answer && (!it.needsFull || full) ? `${it.answer} →` : '생년월일 넣고 확인하기 →'}
             </span>
-          </button>
-        ))}
+          </>);
+          const cls = 'card group flex min-h-[132px] flex-col items-start text-left text-ink no-underline transition enabled:hover:-translate-y-0.5 disabled:opacity-70';
+          return it.link ? (
+            <a key={it.q} href={href(it.link)} className={cls + ' hover:-translate-y-0.5'}>{inner}</a>
+          ) : (
+            <button key={it.q} type="button" disabled={it.soon} onClick={() => it.target && go(it.target, it.needsFull)} className={cls}>{inner}</button>
+          );
+        })}
       </div>
     </section>
   );
 }
 
 /** 청월당식 무료 풀이 섹션 — 60일주 도감 (데이터에 있는 일주만) */
-export function FreeSection({ onPick }: { onPick: (ilju: string) => void }) {
+export function FreeSection() {
   return (
     <section id="sec-free" aria-labelledby="free-title" className="py-4">
       <div className="card">
@@ -96,14 +103,14 @@ export function FreeSection({ onPick }: { onPick: (ilju: string) => void }) {
             const s = code[0] as Stem, b = code[1] as Branch;
             return (
               <li key={code}>
-                <button type="button" onClick={() => onPick(code)}
-                  className="flex min-h-[64px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-card transition hover:border-ink-2"
+                <a href={href(iljuPath(code))}
+                  className="flex min-h-[64px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-card no-underline transition hover:border-ink-2"
                   aria-label={`${code}일주 (${BRANCH_ANIMAL[b]}) 풀이 보기`}>
                   <span className="h-serif text-[18px] leading-none font-black" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[s]]})` }}>
                     {STEM_HANJA[s]}{BRANCH_HANJA[b]}
                   </span>
                   <span className="mt-1 text-[13px] font-semibold text-ink-2">{code}</span>
-                </button>
+                </a>
               </li>
             );
           })}

@@ -66,7 +66,7 @@ export default function App() {
 
   return (
     <>
-      <Header go={go} />
+      <Header />
       <main className="mx-auto max-w-[1040px] px-4 sm:px-6">
         <TodayHero today={today} date={date} result={ready ? result : null} mode={mode} onStart={goForm} onSeeResult={() => scrollTo('sec-result')} />
         <AdSlot slot="top" label="상단 배너 광고 (모바일 320×100 · PC 728×90)" />
@@ -81,7 +81,7 @@ export default function App() {
           />
         )}
         <Feed result={result} go={go} />
-        <FreeSection onPick={(code) => showResult(iljuOnlyResult(code))} />
+        <FreeSection />
         <AdSlot slot="bottom" label="하단 배너 광고" />
         <Columns />
       </main>

@@ -4,7 +4,9 @@ import { calculateSaju, InputError, type BirthInput, type Calendar, type Gender,
 import { SectionHead } from './ui';
 
 /** 입력 폼 — 명세 3.1. 입력값은 컴포넌트 상태에만 있고 저장·전송하지 않는다. */
-export function SajuForm({ onResult }: { onResult: (r: SajuResult) => void }) {
+export function SajuForm({ onResult, title = '내 사주 보기', submitLabel = '내 사주 보기', id = 'sec-input' }: {
+  onResult: (r: SajuResult) => void; title?: string; submitLabel?: string; id?: string;
+}) {
   const [y, setY] = useState('');
   const [mo, setMo] = useState('');
   const [d, setD] = useState('');
@@ -35,10 +37,10 @@ export function SajuForm({ onResult }: { onResult: (r: SajuResult) => void }) {
   const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n);
 
   return (
-    <section id="sec-input" aria-labelledby="input-title" className="py-4">
+    <section id={id} aria-labelledby={`${id}-title`} className="py-4">
       <div className="card">
-        <SectionHead kicker="무료 · 가입 없음" title="내 사주 보기" desc="생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요." />
-        <h2 id="input-title" className="sr-only">생년월일 입력</h2>
+        <SectionHead kicker="무료 · 가입 없음" title={title} desc="생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요." />
+        <h2 id={`${id}-title`} className="sr-only">생년월일 입력</h2>
         <form onSubmit={submit} noValidate className="grid gap-5">
           <div className="grid gap-2">
             <span id="date-label" className="text-[15px] font-bold">생년월일</span>
@@ -100,7 +102,7 @@ export function SajuForm({ onResult }: { onResult: (r: SajuResult) => void }) {
             </p>
           )}
 
-          <button type="submit" className="btn-primary w-full text-[18px]">내 사주 보기</button>
+          <button type="submit" className="btn-primary w-full text-[18px]">{submitLabel}</button>
         </form>
       </div>
     </section>

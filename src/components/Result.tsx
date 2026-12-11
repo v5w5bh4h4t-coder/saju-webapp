@@ -7,7 +7,7 @@ import { ElementNotes, ElementPentagon, ElementRatio } from './FiveElements';
 import { ShareCard } from './ShareCard';
 import { AdSlot, ElementChip, SectionHead } from './ui';
 
-export const DISCLAIMER = '본 서비스는 오락·참고용입니다. 의료·법률·재정적 판단을 대신하지 않습니다.';
+import { DISCLAIMER } from './disclaimer';
 
 interface Props {
   result: SajuResult;
@@ -33,7 +33,7 @@ export function Result({ result: r, reading, scores, mode, setMode, onRetry, toa
       <h2 id="result-title" className="sr-only">사주 결과</h2>
 
       {/* 모드 토글 — 상단 고정 */}
-      <div className="sticky top-[60px] z-20 -mx-4 bg-paper/92 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-[104px] md:top-[60px] z-20 -mx-4 bg-paper/92 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
           <ModeButton active={mode === 'A'} onClick={() => setMode('A')} tone="ju" title="정통 팩폭 사주" sub="지적 + 해결책" />
           <ModeButton active={mode === 'B'} onClick={() => setMode('B')} tone="cheong" title="내 편 응원 사주" sub="강점 + 작은 행동" />
