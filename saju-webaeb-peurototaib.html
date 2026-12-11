@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="생년월일만 넣으면 일주·오행·십신·대운을 계산해 정통 팩폭 사주와 무조건 내 편 응원 사주 두 가지 톤으로 보여주는 무료 사주 프로토타입">
+<link rel="icon" href="data:,">
+<title>팩폭사주 · 내편사주 — 무료 사주 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eef0f4; --surface:#ffffff; --surface2:#f6f7fa; --ink:#171a26; --muted:#5b6070;
+  --line:#dde1ea; --accent:#c93a2b; --accent-soft:#fbeae7; --cheer:#0d7a63; --cheer-soft:#e2f2ec;
+  --gold:#9a7414; --gold-soft:#f7efda; --shadow:0 10px 30px rgba(23,26,38,.08);
+  --mok:#2e7d46; --hwa:#c93a2b; --to:#a8741a; --geum:#6d7280; --su:#2563a8;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1018; --surface:#171a26; --surface2:#1d2130; --ink:#eef0f6; --muted:#a6abbd;
+    --line:#2a2f42; --accent:#ff7a66; --accent-soft:#3a201c; --cheer:#4cc9a8; --cheer-soft:#14332b;
+    --gold:#e3bc5e; --gold-soft:#332a14; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mok:#5cb87a; --hwa:#ff7a66; --to:#e0aa4e; --geum:#b8bdc9; --su:#6aa9e8; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{min-height:44px;font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.serif{font-family:"Noto Serif KR",serif}
+
+/* 히어로 */
+.hero{padding:44px 0 8px}
+.hero .kicker{font-size:.85rem;font-weight:700;letter-spacing:.04em;color:var(--gold)}
+.hero h1{font-family:"Noto Serif KR",serif;font-size:clamp(2rem,6vw,3.4rem);line-height:1.22;margin:.35em 0 .3em;font-weight:900}
+.hero h1 .a{color:var(--accent)} .hero h1 .b{color:var(--cheer)}
+.hero p.lead{color:var(--muted);max-width:640px;margin:0 0 18px;font-size:1.05rem}
+.mode-preview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 6px}
+.mode-preview article{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surface)}
+.mode-preview h2{margin:0 0 6px;font-size:1.05rem}
+.mode-preview p{margin:0;color:var(--muted);font-size:.94rem}
+.mode-preview .tag{display:inline-block;font-size:.78rem;font-weight:800;padding:2px 10px;border-radius:999px;margin-bottom:10px}
+.tag-a{background:var(--accent-soft);color:var(--accent)} .tag-b{background:var(--cheer-soft);color:var(--cheer)}
+@media(max-width:640px){.mode-preview{grid-template-columns:1fr}}
+
+/* 광고 슬롯 자리 (프로토타입 표시용 — 정식 버전에서는 광고 없을 때 display:none) */
+.ad-slot{border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;
+  padding:14px;margin:22px 0;font-size:.85rem;background:var(--surface2)}
+.ad-slot b{display:block;font-size:.78rem;letter-spacing:.08em;color:var(--gold)}
+
+/* 입력 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px;margin:22px 0}
+.card h2{margin:0 0 4px;font-size:1.3rem}
+.card .sub{color:var(--muted);margin:0 0 18px;font-size:.94rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:720px){.form-grid{grid-template-columns:1fr}}
+.field label,.field legend{font-weight:700;font-size:.92rem;display:block;margin-bottom:8px}
+fieldset.field{border:0;padding:0;margin:0}
+.date-row{display:flex;gap:8px;align-items:center}
+.date-row input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);text-align:center;font-size:1.05rem}
+.date-row span{color:var(--muted);font-size:.9rem;white-space:nowrap}
+select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-weight:600;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;padding:10px 2px;min-height:44px;cursor:pointer;font-weight:600}
+.check input{width:22px;height:22px;min-height:22px;accent-color:var(--accent)}
+.submit{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--accent);color:#fff;
+  font-size:1.1rem;font-weight:800}
+@media(prefers-color-scheme:dark){.submit{color:#1a0f0c}}
+.submit:active{transform:translateY(1px)}
+.form-msg{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.form-msg.show{display:block}
+.sample-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.sample-row span{color:var(--muted);font-size:.88rem}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+.chip:hover{border-color:var(--gold);color:var(--gold)}
+
+/* 결과 */
+#result{display:none}
+#result.show{display:block}
+.mode-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+.mode-toggle button{padding:16px 10px;border-radius:14px;border:2px solid var(--line);background:var(--surface);
+  font-weight:800;font-size:1.02rem;line-height:1.35}
+.mode-toggle button small{display:block;font-weight:600;color:var(--muted);font-size:.82rem;margin-top:2px}
+.mode-toggle button[data-mode="A"][aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.mode-toggle button[data-mode="B"][aria-pressed="true"]{border-color:var(--cheer);background:var(--cheer-soft);color:var(--cheer)}
+.notice{display:none;padding:12px 14px;border-radius:10px;background:var(--gold-soft);color:var(--gold);font-weight:600;margin-bottom:14px;font-size:.94rem}
+.notice.show{display:block}
+.ilju-hero{text-align:center;padding:34px 24px;border-radius:18px;background:var(--ink);color:#f2f3f8;margin-bottom:18px;position:relative;overflow:hidden}
+@media(prefers-color-scheme:dark){.ilju-hero{background:#1d2130;border:1px solid var(--line)}}
+.ilju-hero .hanja{font-family:"Noto Serif KR",serif;font-size:clamp(3.2rem,12vw,5.2rem);font-weight:900;line-height:1.1;letter-spacing:.08em}
+.ilju-hero .name{font-size:1.15rem;font-weight:800;margin-top:6px}
+.ilju-hero .title{font-family:"Noto Serif KR",serif;font-size:clamp(1.15rem,4vw,1.5rem);line-height:1.5;margin:16px auto 0;max-width:640px}
+.ilju-hero .badge{display:inline-block;margin-top:16px;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.4);color:#e8eaf2}
+body[data-mode="A"] .ilju-hero .title{color:#ffb3a6} body[data-mode="B"] .ilju-hero .title{color:#8fe3c8}
+
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.pillar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center}
+.pillar.day{border:2px solid var(--gold)}
+.pillar .plabel{font-size:.82rem;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.pillar .phanja{font-family:"Noto Serif KR",serif;font-size:2rem;font-weight:900;line-height:1.25}
+.pillar .pname{font-weight:800}
+.pillar .ptengod{font-size:.84rem;color:var(--muted)}
+.pillar.empty{opacity:.45}
+.el-chip{display:inline-block;font-size:.76rem;font-weight:800;padding:1px 8px;border-radius:999px;margin:2px 1px;color:#fff}
+.el-목{background:var(--mok)} .el-화{background:var(--hwa)} .el-토{background:var(--to)} .el-금{background:var(--geum)} .el-수{background:var(--su)}
+@media(max-width:560px){.pillars{grid-template-columns:repeat(4,1fr);gap:6px}.pillar .phanja{font-size:1.5rem}.pillar{padding:12px 4px}}
+
+.section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.section h3{margin:0 0 12px;font-size:1.12rem}
+.section p{margin:0 0 10px} .section p:last-child{margin-bottom:0}
+.kw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.kw span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.86rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.grid2 .section{margin-bottom:0}
+.grid2wrap{margin-bottom:16px}
+
+.el-bars{display:grid;gap:10px}
+.el-row{display:grid;grid-template-columns:64px 1fr 86px;gap:12px;align-items:center}
+.el-row .el-name{font-weight:800}
+.el-track{height:16px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.el-fill{height:100%;border-radius:8px;transition:width .5s ease}
+.el-state{font-size:.88rem;color:var(--muted);text-align:right}
+.el-notes{margin-top:14px;display:grid;gap:8px}
+.el-notes p{margin:0;padding:10px 14px;background:var(--surface2);border-radius:10px;font-size:.95rem}
+
+.callout{border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.callout h3{margin:0 0 8px;font-size:1.05rem}
+.callout p{margin:0 0 6px}.callout p:last-child{margin:0}
+body[data-mode="A"] .callout{background:var(--accent-soft)}
+body[data-mode="B"] .callout{background:var(--cheer-soft)}
+
+.daeun-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.daeun-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center;min-width:76px;background:var(--surface2)}
+.daeun-item .age{font-size:.8rem;color:var(--muted);font-weight:700}
+.daeun-item .ganji{font-family:"Noto Serif KR",serif;font-weight:900;font-size:1.15rem}
+.daeun-item.now{border:2px solid var(--gold);background:var(--gold-soft)}
+.daeun-item .now-tag{font-size:.74rem;font-weight:800;color:var(--gold)}
+
+/* 공유 카드 */
+.share-card{border-radius:16px;padding:26px 24px;text-align:center;background:var(--ink);color:#f2f3f8;margin-bottom:14px}
+@media(prefers-color-scheme:dark){.share-card{background:#1d2130;border:1px solid var(--line)}}
+.share-card .sc-label{font-size:.82rem;letter-spacing:.1em;color:#b9bdcf;font-weight:700}
+.share-card .sc-line{font-family:"Noto Serif KR",serif;font-size:clamp(1.2rem,4.5vw,1.6rem);font-weight:700;line-height:1.55;margin:12px auto 8px;max-width:620px}
+.share-card .sc-tags{color:#b9bdcf;font-size:.9rem}
+.share-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.share-btns{grid-template-columns:1fr}}
+.share-btns button,.share-btns a{display:flex;align-items:center;justify-content:center;padding:14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface);font-weight:800;text-decoration:none;color:var(--ink);min-height:50px}
+.share-btns .primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.disclaimer{color:var(--muted);font-size:.88rem;margin-top:16px}
+
+/* 칼럼 */
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:18px 0}
+.column-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.column-card .no{font-size:.8rem;font-weight:800;color:var(--gold);letter-spacing:.06em}
+.column-card h3{margin:6px 0 8px;font-size:1.08rem;line-height:1.45}
+.column-card p{color:var(--muted);margin:0 0 12px;font-size:.94rem}
+.column-card details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--accent)}
+.column-card ol{margin:6px 0 0;padding-left:20px;color:var(--muted);font-size:.92rem}
+.column-card .kw-target{font-size:.82rem;color:var(--muted);margin-top:12px}
+h2.block-title{font-size:1.5rem;margin:36px 0 4px}
+p.block-sub{color:var(--muted);margin:0}
+
+/* 인수인계 */
+.handoff{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+.handoff h3{margin:18px 0 8px}.handoff h3:first-child{margin-top:0}
+.handoff ul{margin:0;padding-left:20px;color:var(--muted)}
+.handoff li{margin:4px 0}.handoff b{color:var(--ink)}
+.handoff code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.88em;color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;color:var(--muted);font-size:.9rem}
+footer nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+footer a{color:var(--muted);font-weight:700;padding:8px 0;display:inline-block}
+#toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);padding:13px 22px;border-radius:999px;
+  font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body data-mode="A">
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">무료 사주 · 가입 없음 · 10초 결과</div>
+    <h1>같은 사주, 두 가지 말투.<br><span class="a">팩폭</span>으로 들을래요, <span class="b">응원</span>으로 들을래요?</h1>
+    <p class="lead">생년월일을 넣으면 일주·오행 균형·십신·대운 흐름을 계산합니다. 결과는 하나, 말투만 두 가지예요. 돌려 말하지 않는 정통 풀이와, 무조건 내 편인 응원 풀이를 버튼 하나로 바꿔 보세요.</p>
+    <div class="mode-preview">
+      <article>
+        <span class="tag tag-a">모드 A</span>
+        <h2>정통 팩폭 사주</h2>
+        <p>원국·오행·십신·대운을 근거로 직설적으로 짚습니다. 겁주는 말은 빼고, 조심할 점과 현실적인 해결책까지 같이 드려요.</p>
+      </article>
+      <article>
+        <span class="tag tag-b">모드 B</span>
+        <h2>무조건 내 편 응원 사주</h2>
+        <p>같은 결과를 장점과 잠재력 쪽으로만 읽습니다. 힘나고 기분 좋아지는 말만, 오늘 할 수 있는 작은 행동 하나와 함께요.</p>
+      </article>
+    </div>
+  </header>
+
+  <div class="ad-slot" aria-hidden="true"><b>광고 슬롯 1 · 상단 배너</b>정식 버전: AdSense 반응형 (모바일 320×100 / PC 728×90) — 광고가 없으면 이 영역은 접힙니다</div>
+
+  <!-- 입력 -->
+  <section class="card" id="inputCard" aria-labelledby="inputTitle">
+    <h2 id="inputTitle">내 사주 보기</h2>
+    <p class="sub">입력한 생년월일은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+    <form id="sajuForm" novalidate>
+      <div class="form-grid">
+        <fieldset class="field">
+          <legend>생년월일</legend>
+          <div class="date-row">
+            <input id="inYear" type="number" inputmode="numeric" placeholder="1992" min="1900" max="2100" aria-label="태어난 해">
+            <span>년</span>
+            <input id="inMonth" type="number" inputmode="numeric" placeholder="10" min="1" max="12" aria-label="태어난 월">
+            <span>월</span>
+            <input id="inDay" type="number" inputmode="numeric" placeholder="24" min="1" max="31" aria-label="태어난 일">
+            <span>일</span>
+          </div>
+          <div class="seg" style="margin-top:10px" role="group" aria-label="양력 음력 선택">
+            <button type="button" id="calSolar" aria-pressed="true">양력</button>
+            <button type="button" id="calLunar" aria-pressed="false">음력</button>
+          </div>
+          <label class="check" id="leapWrap" style="display:none">
+            <input type="checkbox" id="inLeap"> 윤달이에요
+          </label>
+        </fieldset>
+        <div>
+          <div class="field">
+            <label for="inHour">태어난 시간</label>
+            <select id="inHour">
+              <option value="unknown" selected>모름 — 시주 없이 일주 중심으로 보기</option>
+              <option value="0">자시 (23:00 ~ 01:00)</option>
+              <option value="2">축시 (01:00 ~ 03:00)</option>
+              <option value="4">인시 (03:00 ~ 05:00)</option>
+              <option value="6">묘시 (05:00 ~ 07:00)</option>
+              <option value="8">진시 (07:00 ~ 09:00)</option>
+              <option value="10">사시 (09:00 ~ 11:00)</option>
+              <option value="12">오시 (11:00 ~ 13:00)</option>
+              <option value="14">미시 (13:00 ~ 15:00)</option>
+              <option value="16">신시 (15:00 ~ 17:00)</option>
+              <option value="18">유시 (17:00 ~ 19:00)</option>
+              <option value="20">술시 (19:00 ~ 21:00)</option>
+              <option value="22">해시 (21:00 ~ 23:00)</option>
+            </select>
+          </div>
+          <fieldset class="field" style="margin-top:16px">
+            <legend>성별 <span style="color:var(--muted);font-weight:600">(대운 순행·역행 판단에만 사용)</span></legend>
+            <div class="seg" role="group" aria-label="성별 선택">
+              <button type="button" data-gender="male" aria-pressed="false">남성</button>
+              <button type="button" data-gender="female" aria-pressed="false">여성</button>
+              <button type="button" data-gender="none" aria-pressed="true">선택 안 함</button>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <button class="submit" type="submit">내 사주 보기</button>
+      <div class="form-msg" id="formMsg" role="alert"></div>
+    </form>
+    <div class="sample-row">
+      <span>바로 눌러보기:</span>
+      <button class="chip" type="button" id="sampleBtn">예시 생년월일 (1992-10-24 새벽)</button>
+    </div>
+    <div class="sample-row">
+      <span>완성 풀이 일주:</span>
+      <span id="iljuChips"></span>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <main id="result" aria-live="polite">
+    <div class="mode-toggle" role="group" aria-label="풀이 모드 전환">
+      <button type="button" data-mode="A" aria-pressed="true">모드 A · 정통 팩폭 사주<small>직설적으로, 근거와 해결책까지</small></button>
+      <button type="button" data-mode="B" aria-pressed="false">모드 B · 무조건 내 편 응원 사주<small>장점만, 힘나게</small></button>
+    </div>
+    <div class="notice" id="resultNotice"></div>
+
+    <section class="ilju-hero">
+      <div class="hanja" id="heroHanja">—</div>
+      <div class="name" id="heroName">—</div>
+      <p class="title" id="heroTitle">—</p>
+      <span class="badge" id="heroBadge">—</span>
+    </section>
+
+    <div id="fullResult">
+      <div class="pillars" id="pillars"></div>
+
+      <section class="section">
+        <h3>오행 균형 <span style="color:var(--muted);font-weight:600;font-size:.9rem" id="elBasis"></span></h3>
+        <div class="el-bars" id="elBars"></div>
+        <div class="el-notes" id="elNotes"></div>
+      </section>
+
+      <div class="ad-slot" aria-hidden="true"><b>광고 슬롯 2 · 결과 중간 배너</b>정식 버전: 반응형 직사각형 (300×250 / 336×280) — 결과 본문을 가리지 않는 위치</div>
+
+      <div class="grid2 grid2wrap">
+        <section class="section"><h3>성격</h3><div class="kw" id="kwPersonality"></div><p id="txtPersonality"></p></section>
+        <section class="section"><h3>재물</h3><div class="kw" id="kwWealth"></div><p id="txtWealth"></p></section>
+        <section class="section"><h3>연애</h3><div class="kw" id="kwLove"></div><p id="txtLove"></p></section>
+        <section class="section"><h3>직업</h3><div class="kw" id="kwCareer"></div><p id="txtCareer"></p></section>
+      </div>
+
+      <section class="section">
+        <h3>강한 십신</h3>
+        <div id="tenGodBox"></div>
+      </section>
+
+      <div class="callout" id="callout"></div>
+
+      <section class="section" id="daeunSection">
+        <h3>대운 흐름</h3>
+        <p id="daeunText"></p>
+        <div class="daeun-list" id="daeunList"></div>
+      </section>
+    </div>
+
+    <div id="iljuOnlyResult" style="display:none">
+      <div class="grid2 grid2wrap">
+        <section class="section"><h3>성격</h3><div class="kw" id="kwPersonality2"></div><p id="txtPersonality2"></p></section>
+        <section class="section"><h3>재물</h3><div class="kw" id="kwWealth2"></div><p id="txtWealth2"></p></section>
+        <section class="section"><h3>연애</h3><div class="kw" id="kwLove2"></div><p id="txtLove2"></p></section>
+        <section class="section"><h3>직업</h3><div class="kw" id="kwCareer2"></div><p id="txtCareer2"></p></section>
+      </div>
+      <div class="callout" id="callout2"></div>
+      <p class="disclaimer">일주만으로 보는 풀이입니다. 생년월일을 입력하면 원국·오행·십신·대운까지 함께 봅니다. <a href="#inputCard" style="color:var(--accent);font-weight:700">내 생년월일로 다시 보기</a></p>
+    </div>
+
+    <section aria-labelledby="shareTitle">
+      <h3 id="shareTitle" style="margin:22px 0 12px">공유 카드</h3>
+      <div class="share-card">
+        <div class="sc-label" id="scLabel">오늘의 한 줄</div>
+        <p class="sc-line" id="scLine">—</p>
+        <div class="sc-tags" id="scTags">—</div>
+      </div>
+      <div class="share-btns">
+        <a id="shareX" class="primary" href="#" target="_blank" rel="noopener">X에 공유하기</a>
+        <button type="button" id="shareNative">카톡·기타로 공유</button>
+        <button type="button" id="shareCopy">문구 복사하기</button>
+      </div>
+      <p class="disclaimer">본 서비스는 오락·참고용입니다. 의료·법률·재정적 판단을 대신하지 않습니다. 사주는 성향과 흐름을 보는 도구일 뿐, 결과를 단정하지 않습니다.</p>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-hidden="true"><b>광고 슬롯 3 · 하단 배너</b>정식 버전: AdSense 반응형 — 칼럼 섹션 위, 푸터 바로 위</div>
+
+  <!-- SEO 칼럼 -->
+  <h2 class="block-title">사주 기초 읽을거리</h2>
+  <p class="block-sub">검색 유입과 AdSense 승인을 위한 정보성 칼럼 5개. 프로토타입에서는 제목·요약·목차까지만 보여주고, 본문은 정식 버전에서 각 1,500~2,500자로 작성합니다.</p>
+  <div class="columns" id="columns"></div>
+
+  <!-- Claude 인수인계 -->
+  <h2 class="block-title">Claude 인수인계 메모</h2>
+  <p class="block-sub">이 프로토타입을 정식 버전으로 옮길 때 그대로 이어받으면 되는 지점들입니다.</p>
+  <div class="handoff">
+    <h3>지금 동작하는 것</h3>
+    <ul>
+      <li><b>만세력 계산</b> — npm <code>manseryeok</code> v2.0.0(KASI 정본 기반)을 번들로 내장(<code>assets/manseryeok.js</code>, 41KB). 정식 버전에서는 <code>npm install manseryeok</code> 후 <code>calculateFourPillars()</code> import로 교체하면 됩니다. 양력/음력/윤달, 십신, 대운까지 라이브러리 반환값을 그대로 씁니다.</li>
+      <li><b>풀이 매칭</b> — <code>saju-data.json</code>을 페이지 안에 그대로 내장했습니다. 완성 일주 6개(갑자·을축·병인·무진·경오·계해)는 원문 그대로, 나머지 54개는 JSON의 <code>templates.iljuFallback</code> + 일간·지지 특성표로 조합해 보여주며 "기본 템플릿 풀이" 배지를 붙입니다.</li>
+      <li><b>모드 전환</b> — 계산은 한 번만 하고 <code>modeA</code>/<code>modeB</code> 텍스트만 교체합니다. 공유 카드도 현재 모드 기준으로 생성됩니다.</li>
+      <li><b>시간 모름 / 성별 미선택</b> — 시주 제외 + 안내 문구, 성별 미선택 시 순행 기준으로 대운을 표시합니다.</li>
+    </ul>
+    <h3>정식 버전에서 할 일</h3>
+    <ul>
+      <li>남은 일주 <b>54개 풀이</b>를 같은 JSON 스키마로 채우기 (모드 A/B 쌍으로)</li>
+      <li>칼럼 5개 본문 + 개인정보처리방침·소개·문의 페이지, <code>sitemap.xml</code>·<code>robots.txt</code></li>
+      <li>광고 슬롯 3곳에 AdSense/애드핏 연결 — 광고가 없을 때 슬롯은 <code>display:none</code>으로 접기 (프로토타입의 점선 박스는 자리 표시용)</li>
+      <li>공유 URL <code>?ilju=갑자</code> 라우팅과 OG 이미지 1개(1200×630) 공용 사용</li>
+      <li>진태양시 보정 여부 결정 — 현재는 입력 시각 그대로 계산합니다. 보정하려면 <code>trueSolarTime</code> 옵션을 켜고 시진 경계를 23:30 기준으로 조정하세요</li>
+      <li>Vite + React + TS로 옮길 때 파일 구조는 명세서 9절 그대로: <code>src/data/saju-data.json</code>, <code>src/lib/saju.ts</code>, <code>src/lib/match.ts</code></li>
+    </ul>
+  </div>
+
+  <footer>
+    <nav>
+      <a href="#inputCard">사주 보기</a>
+      <a href="#columns">사주 기초 칼럼</a>
+      <a href="#" onclick="return false">개인정보처리방침 (정식 버전)</a>
+      <a href="#" onclick="return false">문의 (정식 버전)</a>
+    </nav>
+    <p>생년월일은 서버로 전송·저장하지 않고 브라우저에서만 계산합니다. 본 서비스는 오락·참고용입니다.</p>
+    <p>팩폭사주 · 내편사주 프로토타입 — 만세력 계산: manseryeok (KASI 정본 기반, MIT)</p>
+  </footer>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="data:application/javascript;base64,LyogbWFuc2VyeWVvayB2Mi4wLjAgKE1JVCBMaWNlbnNlLCBDb3B5cmlnaHQgKGMpIDIwMjUgWW9vaHlvanVuKSAtIGJ1bmRsZWQgZm9yIHByb3RvdHlwZTsgcHJvZHVjdGlvbjogbnBtIGluc3RhbGwgbWFuc2VyeWVvayAqLwooKCk9Pnt2YXIgXzA9T2JqZWN0LmNyZWF0ZTt2YXJ7Z2V0UHJvdG90eXBlT2Y6RTAsZGVmaW5lUHJvcGVydHk6QmUsZ2V0T3duUHJvcGVydHlOYW1lczpUMH09T2JqZWN0O3ZhciBxZT1PYmplY3QucHJvdG90eXBlLmhhc093blByb3BlcnR5O2Z1bmN0aW9uIFMwKGUpe3JldHVybiB0aGlzW2VdfXZhciBYMCxBMCxSMD0oZSxhLG4pPT57dmFyIGk9ZSE9bnVsbCYmdHlwZW9mIGU9PT0ib2JqZWN0IjtpZihpKXt2YXIgdD1hP1gwPz89bmV3IFdlYWtNYXA6QTA/Pz1uZXcgV2Vha01hcCxmPXQuZ2V0KGUpO2lmKGYpcmV0dXJuIGZ9bj1lIT1udWxsP18wKEUwKGUpKTp7fTtsZXQgcj1hfHwhZXx8IWUuX19lc01vZHVsZXx8IXFlLmNhbGwoZSwiZGVmYXVsdCIpP0JlKG4sImRlZmF1bHQiLHt2YWx1ZTplLGVudW1lcmFibGU6ITB9KTpuO2lmKGUmJnR5cGVvZiBlPT09Im9iamVjdCJ8fHR5cGVvZiBlPT09ImZ1bmN0aW9uIil7Zm9yKGxldCBoIG9mIFQwKGUpKWlmKCFxZS5jYWxsKHIsaCkpQmUocixoLHtnZXQ6UzAuYmluZChlLGgpLGVudW1lcmFibGU6ITB9KX1pZihpKXQuc2V0KGUscik7cmV0dXJuIHJ9O3ZhciBzPShlLGEpPT4oKT0+KGF8fGUoKGE9e2V4cG9ydHM6e319KS5leHBvcnRzLGEpLGEuZXhwb3J0cyk7dmFyIFg9cyhmdW5jdGlvbihiKXtPYmplY3QuZGVmaW5lUHJvcGVydHkoYiwiX19lc01vZHVsZSIse3ZhbHVlOiEwfSk7Yi5EQVlfUElMTEFSX0FOQ0hPUj1iLlRFTl9HT0RfSEFOSkE9Yi5FTEVNRU5UX0NPTlRST0xTPWIuRUxFTUVOVF9HRU5FUkFURVM9Yi5NT05USF9CUkFOQ0hFUz1iLkJSQU5DSF9NQUlOX1NURU09Yi5CUkFOQ0hfRUxFTUVOVFM9Yi5TVEVNX0VMRU1FTlRTPWIuRklWRV9FTEVNRU5UUz1iLllJTl9ZQU5HPWIuRUFSVEhMWV9CUkFOQ0hFU19IQU5KQT1iLkVBUlRITFlfQlJBTkNIRVM9Yi5IRUFWRU5MWV9TVEVNU19IQU5KQT1iLkhFQVZFTkxZX1NURU1TPXZvaWQgMDtiLkhFQVZFTkxZX1NURU1TPVsi6rCRIiwi7J2EIiwi67ORIiwi7KCVIiwi66y0Iiwi6riwIiwi6rK9Iiwi7IugIiwi7J6EIiwi6rOEIl07Yi5IRUFWRU5MWV9TVEVNU19IQU5KQT1bIueUsiIsIuS5mSIsIuS4mSIsIuS4gSIsIuaIiiIsIuW3sSIsIuW6miIsIui+myIsIuWjrCIsIueZuCJdO2IuRUFSVEhMWV9CUkFOQ0hFUz1bIuyekCIsIuy2lSIsIuyduCIsIuusmCIsIuynhCIsIuyCrCIsIuyYpCIsIuuvuCIsIuyLoCIsIuycoCIsIuyIoCIsIu2VtCJdO2IuRUFSVEhMWV9CUkFOQ0hFU19IQU5KQT1bIuWtkCIsIuS4kSIsIuWvhSIsIuWNryIsIui+sCIsIuW3syIsIuWNiCIsIuacqiIsIueUsyIsIumFiSIsIuaIjCIsIuS6pSJdO2IuWUlOX1lBTkc9WyLslpEiLCLsnYwiXTtiLkZJVkVfRUxFTUVOVFM9WyLrqqkiLCLtmZQiLCLthqAiLCLquIgiLCLsiJgiXTtiLlNURU1fRUxFTUVOVFM9WyLrqqkiLCLrqqkiLCLtmZQiLCLtmZQiLCLthqAiLCLthqAiLCLquIgiLCLquIgiLCLsiJgiLCLsiJgiXTtiLkJSQU5DSF9FTEVNRU5UUz1bIuyImCIsIu2GoCIsIuuqqSIsIuuqqSIsIu2GoCIsIu2ZlCIsIu2ZlCIsIu2GoCIsIuq4iCIsIuq4iCIsIu2GoCIsIuyImCJdO2IuQlJBTkNIX01BSU5fU1RFTT177J6QOiLqs4QiLOy2lToi6riwIizsnbg6IuqwkSIs66yYOiLsnYQiLOynhDoi66y0Iizsgqw6IuuzkSIs7JikOiLsoJUiLOuvuDoi6riwIizsi6A6IuqyvSIs7JygOiLsi6AiLOyIoDoi66y0IiztlbQ6IuyehCJ9O2IuTU9OVEhfQlJBTkNIRVM9ezE6IuyduCIsMjoi66yYIiwzOiLsp4QiLDQ6IuyCrCIsNToi7JikIiw2OiLrr7giLDc6IuyLoCIsODoi7JygIiw5OiLsiKAiLDEwOiLtlbQiLDExOiLsnpAiLDEyOiLstpUifTtiLkVMRU1FTlRfR0VORVJBVEVTPXvrqqk6Iu2ZlCIs7ZmUOiLthqAiLO2GoDoi6riIIizquIg6IuyImCIs7IiYOiLrqqkifTtiLkVMRU1FTlRfQ09OVFJPTFM9e+uqqToi7YagIizthqA6IuyImCIs7IiYOiLtmZQiLO2ZlDoi6riIIizquIg6IuuqqSJ9O2IuVEVOX0dPRF9IQU5KQT1767mE6rKsOiLmr5TogqkiLOqygeyerDoi5Yqr6LKhIizsi53si6A6Iumjn+elniIs7IOB6rSAOiLlgrflrpgiLO2OuOyerDoi5YGP6LKhIizsoJXsnqw6Iuato+iyoSIs7Y646rSAOiLlgY/lrpgiLOygleq0gDoi5q2j5a6YIiztjrjsnbg6IuWBj+WNsCIs7KCV7J24OiLmraPljbAifTtiLkRBWV9QSUxMQVJfQU5DSE9SPXt5ZWFyOjE5OTIsbW9udGg6MTAsZGF5OjI0LGdhbmppSW5kZXg6OX19KTt2YXIgTT1zKGZ1bmN0aW9uKFQpe09iamVjdC5kZWZpbmVQcm9wZXJ0eShULCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtULmFzc2VydEludGVnZXJJblJhbmdlPXkwO1QuYXNzZXJ0RmluaXRlTnVtYmVyPVcwO1QuYXNzZXJ0Qm9vbGVhbj1EZTtULmFzc2VydE9wdGlvbmFsQm9vbGVhbj1NMDtULmFzc2VydEhlYXZlbmx5U3RlbT1QZTtULmFzc2VydEVhcnRobHlCcmFuY2g9Q2U7VC5hc3NlcnRQaWxsYXI9VjA7VC5hc3NlcnRHZW5kZXI9TjA7VC5hc3NlcnREYXlCb3VuZGFyeT1VMDt2YXIgaWU9WCgpO2Z1bmN0aW9uIHkwKGUsYSxuLGkpe2lmKHR5cGVvZiBlIT09Im51bWJlciJ8fCFOdW1iZXIuaXNJbnRlZ2VyKGUpKXRocm93IFJhbmdlRXJyb3IoYCR7aX3snYAg7KCV7IiY7Jes7JW8IO2VqeuLiOuLpDogJHtTdHJpbmcoZSl9YCk7aWYoZTxhfHxlPm4pdGhyb3cgUmFuZ2VFcnJvcihgJHtpfeydgCAke2F9fiR7bn0g67KU7JyE7Jes7JW8IO2VqeuLiOuLpDogJHtlfWApfWZ1bmN0aW9uIFcwKGUsYSl7aWYodHlwZW9mIGUhPT0ibnVtYmVyInx8IU51bWJlci5pc0Zpbml0ZShlKSl0aHJvdyBSYW5nZUVycm9yKGAke2F97J2AIOycoO2VnO2VnCDsiKvsnpDsl6zslbwg7ZWp64uI64ukOiAke1N0cmluZyhlKX1gKX1mdW5jdGlvbiBEZShlLGEpe2lmKHR5cGVvZiBlIT09ImJvb2xlYW4iKXRocm93IFR5cGVFcnJvcihgJHthfeydgCBib29sZWFuIOydtOyWtOyVvCDtlanri4jri6Q6ICR7U3RyaW5nKGUpfWApfWZ1bmN0aW9uIE0wKGUsYSl7aWYoZSE9PXZvaWQgMClEZShlLGEpfWZ1bmN0aW9uIFBlKGUsYT0i7LKc6rCEIil7aWYodHlwZW9mIGUhPT0ic3RyaW5nInx8IWllLkhFQVZFTkxZX1NURU1TLmluY2x1ZGVzKGUpKXRocm93IFJhbmdlRXJyb3IoYCR7YX3snYAg7Jyg7Zqo7ZWcIOyynOqwhOydtOyWtOyVvCDtlanri4jri6Q6ICR7U3RyaW5nKGUpfWApfWZ1bmN0aW9uIENlKGUsYT0i7KeA7KeAIil7aWYodHlwZW9mIGUhPT0ic3RyaW5nInx8IWllLkVBUlRITFlfQlJBTkNIRVMuaW5jbHVkZXMoZSkpdGhyb3cgUmFuZ2VFcnJvcihgJHthfeydgCDsnKDtmqjtlZwg7KeA7KeA7Jes7JW8IO2VqeuLiOuLpDogJHtTdHJpbmcoZSl9YCl9ZnVuY3Rpb24gVjAoZSxhPSLquLDrkaUiKXtpZihlPT09bnVsbHx8dHlwZW9mIGUhPT0ib2JqZWN0Iil0aHJvdyBUeXBlRXJyb3IoYCR7YX3snYAg6rCd7LK07Jes7JW8IO2VqeuLiOuLpC5gKTtsZXQgbj1lO1BlKG4uaGVhdmVubHlTdGVtLGAke2F9LmhlYXZlbmx5U3RlbWApLENlKG4uZWFydGhseUJyYW5jaCxgJHthfS5lYXJ0aGx5QnJhbmNoYCl9ZnVuY3Rpb24gTjAoZSxhPSLshLHrs4QoZ2VuZGVyKSIpe2lmKGUhPT0ibWFsZSImJmUhPT0iZmVtYWxlIil0aHJvdyBSYW5nZUVycm9yKGAke2F97J2AICdtYWxlJyDrmJDripQgJ2ZlbWFsZScg7J207Ja07JW8IO2VqeuLiOuLpDogJHtTdHJpbmcoZSl9YCl9ZnVuY3Rpb24gVTAoZSxhPSLsnbwg6rK96rOEKGRheUJvdW5kYXJ5KSIpe2lmKGUhPT0ibWlkbmlnaHQiJiZlIT09Imphc2kiJiZlIT09InNwbGl0SmFzaSIpdGhyb3cgUmFuZ2VFcnJvcihgJHthfeuKlCAnbWlkbmlnaHQnLCAnamFzaScsICdzcGxpdEphc2knIOykkSDtlZjrgpjsl6zslbwg7ZWp64uI64ukOiAke1N0cmluZyhlKX1gKX19KTt2YXIgdGU9cyhmdW5jdGlvbih2KXtPYmplY3QuZGVmaW5lUHJvcGVydHkodiwiX19lc01vZHVsZSIse3ZhbHVlOiEwfSk7di5nZXRIZWF2ZW5seVN0ZW1ZaW5ZYW5nPXAwO3YuZ2V0SGVhdmVubHlTdGVtRWxlbWVudD1MMDt2LmdldEVhcnRobHlCcmFuY2hZaW5ZYW5nPU8wO3YuZ2V0RWFydGhseUJyYW5jaEVsZW1lbnQ9SDA7dmFyIFo9WCgpLFY9TSgpO2Z1bmN0aW9uIHAwKGUpe3JldHVybiBWLmFzc2VydEhlYXZlbmx5U3RlbShlKSxaLkhFQVZFTkxZX1NURU1TLmluZGV4T2YoZSklMj09PTA/IuyWkSI6IuydjCJ9ZnVuY3Rpb24gTDAoZSl7cmV0dXJuIFYuYXNzZXJ0SGVhdmVubHlTdGVtKGUpLFouU1RFTV9FTEVNRU5UU1taLkhFQVZFTkxZX1NURU1TLmluZGV4T2YoZSldfWZ1bmN0aW9uIE8wKGUpe3JldHVybiBWLmFzc2VydEVhcnRobHlCcmFuY2goZSksWi5FQVJUSExZX0JSQU5DSEVTLmluZGV4T2YoZSklMj09PTA/IuyWkSI6IuydjCJ9ZnVuY3Rpb24gSDAoZSl7cmV0dXJuIFYuYXNzZXJ0RWFydGhseUJyYW5jaChlKSxaLkJSQU5DSF9FTEVNRU5UU1taLkVBUlRITFlfQlJBTkNIRVMuaW5kZXhPZihlKV19fSk7dmFyIGNlPXMoZnVuY3Rpb24oeCl7T2JqZWN0LmRlZmluZVByb3BlcnR5KHgsIl9fZXNNb2R1bGUiLHt2YWx1ZTohMH0pO3guTFVOQVJfQkFTRV9VVENfTVM9eC5MVU5BUl9NQVhfWUVBUj14LkxVTkFSX01JTl9ZRUFSPXZvaWQgMDt4LmdldExlYXBNb250aD1CMDt4LmdldExlYXBNb250aERheXM9SWU7eC5nZXRMdW5hck1vbnRoRGF5cz1xMDt4LmdldEx1bmFyWWVhckRheXM9RDA7dmFyIGRlPU0oKSxGPVsyNTkwNCw5MjgyOCwyMzIwMCw0Mzg1Niw3NjYzMiwxMTEwNCw0MTg0MCwyMTIyMSw1MzYwMCw1ODU0NCw4NzMzMSw1NTk2OCw4ODkwNywyMjIyNCwxMDk3NiwxMDY5NjcsNDE2ODAsNTM1ODQsMTE3MDc2LDQ2MzY4LDExMjI2OCw0NDQ0OCwyMTk2OCw3NTE5MywxNzg0MCw0MTY0OCwxMDcxODksNDMzNDQsNDYzNjgsOTI4MzMsNDM4NzIsODc0NjgsMTkzMTIsMTc3NzYsODYzOTEsMjExNjgsMjY5NjAsOTI1MDAsMjMyMDAsMTA5Mzg4LDQyNzIwLDE5MTY4LDEwNzc1Miw0MjMzNiw1MzkyMCw2MDA3MCw1NDYwOCwyMjE3NiwxMDM4NDIsMzgzNTIsODQ2OTksMTg4NjQsNDIxOTIsMTE4OTk5LDQ1NzI4LDQ2NDE2LDI3OTg3LDExNjgwLDM4MzIwLDcxMDI1LDE4ODY0LDEwNzY0MSwyNTc3NiwyNzI4MCwxMDkyMjIsMjc0NzIsMTExMDQsNDM3NDYsMzc3NDQsODQzMzEsNTE1NTIsNTg1NDQsOTI0NTUsNTU5NjgsMjMyNDgsNzEzNzksOTk1MiwzNzYwMCwxMDMxMjIsNTE1MzYsMTE5ODk3LDQ2MjQwLDQ2NzM2LDg3NDYyLDIxOTM2LDk2ODAsNDI0MTgsMzc1NTIsMTA4ODU4LDI2OTYwLDI5ODU2LDExMTc4NCw0Mzg3MiwyMTQyNCwxMTEyNCw5NTg0LDIxMTY4LDg2NzA1LDI2OTYwLDkyNzYxLDIzMjAwLDQzODU2LDgzNjY5LDE5MTY4LDQyMzUyLDgzMTcxLDUzOTIwLDEyMTE2Myw0NjQxNiwyMjE3NiwxMDM4NDcsMzgzNTIsMTkxNjgsNDM0NDQsNDIxOTIsNTM4NDAsMTA5MjE3LDQ2NDE2LDg3NjQxLDExNjgwLDM4MzIwLDgyODA1LDE4ODAwLDQyMTYwLDEwNzcwMCwyNzI4MCwxMDk5MDAsMjMzNzYsMTExMDQsMTAzNjU2LDM3NjE2LDE4ODAwLDI2OTgwLDU0NDMyLDEyNTUxNiw1NDkyOCwyMjIyNCw3NjYzNCw5OTUyLDM3NjAwLDUxOTI2LDUxNTM2LDU0NDMyLDExMTc3OCw0NjQ4MCw4Nzc1NiwyMTkzNiw5NjgwLDEwMjgzOSwzNzU1Miw0MzM0NCwxMTA5MzMsMjc4MDgsNDQzNjgsNzY2NDEsMTkzNzYsNzUxMjksOTU4NCwyMTE2OCw0MzY4Niw1OTcyOCwyNzI5NiwxMDUxMjMsNDM4NTYsODQ4MjcsMTkxNjgsNDIzNTIsODYyMzEsNTM4NTYsNTU2MzIsODczODEsMjIxNzYsMzg2MDgsNzExMjIsMTkxNjgsMTA3NzA2LDQyMTkyLDUzODQwLDExOTQ0Niw0NjQxNiwxMzcyOCw0MzkzOCwzODMyMCw4NDQxMiwxODgwMCw0MjE2MCw0NTc1MiwyNzIxNiwyNzk2OCwxMDkzOTYsMTExMDQsMzc3NDQsMjEyMzQsMTg4MDAsMjU4MzMsNTQ0MzIsNTk5ODQsOTI4MjIsMjIyMjQsMTExMDQsOTk4MTEsMzc2MDAsNTE1NzksNDMzNDQsNTQ0MzIsNTU5NzYsNDY0MTYsMjIxOTIsMTE3MDAsOTY4MCwzNzU4NCw1MzkzOCw0MzM0NCw0NjI5NywyNzI5Niw0NDM2OCwyMjM1OCwxOTM3Niw5NjQ4LDgzMzE1LDIxMTY4LDEwODg3NSw1OTcyOCwyNzI5Niw0NDQ1NiwzOTc2MCwxOTI5Niw0Mzc0OCw0MjIyNCwyMTA4OCwxMTkzOTQsNTQ2MDgsODg3MzAsMjIxNzYsMzg2MDgsODQ0MzgsMTg5MTIsNDIxOTIsNTQ0ODQsNTM4NDAsNTQ1ODcsNDY0MDAsNDY0OTYsMTAzODQ4LDM4MzIwLDE4ODY0LDQzMzgwLDQyMTYwLDQzNjAwLDU5OTg1LDI3OTY4LDQ0NDc1LDExMTA0LDM3NzQ0LDE5MTkwLDE4ODAwLDI1Nzc2LDI5ODU5LDU1ODg4LDI3NDgzLDIyMjI0LDEwOTc2LDM3ODYzLDM3NjAwLDUxNTUyLDExOTEyNSw1NDQzMiw1NTg4OCw4NzM3OSwyMjE3Niw0MjkxOSw0MjQ0OCwzNzU4NCw0MzcwMiw0MzM0NCw0NjI0MCw0Nzc4MCw0NDM2OCwyMTkyMCwxMDEyODIsNDI0MTYsMjEzNjcsMjExNjgsMjY5MjgsOTQ1NDksMjcyOTYsNDQzNjgsMjMzNzksMTkyOTYsNDI0NzIsNDIyMDgsNTM4NTYsNjAwMDYsNTQ1NjAsNTU5NjgsOTE4MTIsMjIyMjQsMTkxNjgsNDM0NzUsNDIxOTIsNTM5NDMsNDU2NDgsNTQ1NjAsMTIwMTMzLDQ2NDk2LDIxOTY4LDIxOTM5LDE4ODY0LDI1OTc1LDQyMTYwLDQzNjAwLDQ2Njc4LDI3OTM2LDQ0NDQ4LDIzMzk2LDM3NzQ0LDE4ODAwLDI2OTk1LDI1ODA4LDI3MzAzLDU1ODg4LDIzMjAwLDQ0NzQxLDQzNzQ0LDM3NjAwLDUzOTg3LDUxNTUyLDExOTg5Niw1NDQzMiw1NDYwOCw4ODQwNiwyMjE3Niw0MjcwNCwyMTk3MiwyMTIwMCw0MzM0NCwxMTcwNzUsNDYyNDAsMTExNzgzLDQ0MzY4LDIxOTIwLDEwNzQyOSw0MjQxNiwyMTE2OCw0NTQyNywyNjkyOCwyNzMyMSwyNzI5Niw0Mzg1NiwyMDMxMCwxOTI5Niw0MjM1MiwyMTIyMCw1MzYwMCw1OTY5NiwyOTk4Nyw1NTk2OCw4ODc0MywyMjIyNCwxOTE2OCwxMDY5NjUsNDE2ODAsNTM1ODQsNTU4OTIsNDYzNjgsNTQ5NTMsNDQ0NDgsMjE5NjgsNzYyMTQsMTc4NDAsNDE2NDgsNDU3NDksNDMzNDQsNDYzNjgsMTA5MzQ2LDQ0Mzg0LDg3Mzk5LDIxMzYwLDE3Nzc2LDI1OTczLDIxMTY4LDI2OTYwLDMxMDU5LDIzMjAwLDQzODgyLDQyNzA0LDE5MTY4LDQyNzI2LDQyMzM2LDUzOTIwLDYwMDY5LDU0NjA4LDIzMjAwLDQ2NzU1LDQyNzA0LDE5NDE1LDE5MTIwLDQzMjE2LDU0NjEzLDQ1NzI4LDQ2NDE2LDIzODkyLDE5ODcyLDM4MzUyLDIxODc0LDE4ODY0LDQzMzgyLDI1Nzc2LDI3MjgwLDQ3NzgwLDI3NDcyLDExMTY4LDQzODc0LDM3NzQ0LDIxMjIyLDUzNjAwLDU4NTQ0LDI3OTQxLDU1OTUyLDIzMzc2LDE0MDM1LDEwOTc2LDQxNjk2LDU4MDY2LDUxNTM2LDU0NjE0LDQ2MzY4LDQ2NzM2LDIzOTcyLDIxOTY4LDk2ODAsNDI0MTksNDE2NDgsMTA4NzI3LDQzMzQ0LDQ2MjQwLDExMTI2OSw0NDM2OCwyMTkzNiwxMTEyNCw5NTg0LDIxMjQxLDIxMTY4LDI2OTYwLDI3OTkwLDIzMjAwLDQzODU2LDIyMjI4LDE5MTY4LDQyMzUyLDgzMjk5LDUzOTIwLDEyNTA5NSw1NDYwOCwyMzIwMCw0NDQ1MywzODM1MiwxOTE2OCw0MzcwMCw0MjE5Miw1Mzk0NCw0NTcxMiw0NjQxNiwyMjM1OSwxMTY4MCwzODM1MiwxOTgyOSwxODg2NCw0MjE2MCwxMDc2OTksMjcyODAsNDQ0NDAsMjc0NzIsMTExMDQsMTAzMjY5LDM3NzQ0LDE4ODAwLDI2OTgwLDU4NTI4LDYwMDEwLDU1OTUyLDIzMjQ4LDc2NTAyLDEwOTc2LDM3NjAwLDUxOTI1LDUxNTM2LDU0NDMyLDExOTk3MSw0NjczNiwyMjQzOSwyMTkzNiw5NjgwLDM4MzI1LDM3NTUyLDQzMzQ0LDU1NjM2LDQ2MjQwLDQ2NDE2LDI3OTg2LDIxOTM2LDEwMTAyLDk1ODQsMjExNjgsNDM2ODUsNTk3MjgsMjcyOTYsNDc3NzksNDM4NTYsMTk0MTYsMTkxNjgsNDIzNTIsMjE3MTcsNTM4NTYsNTU2MzIsOTE0NzYsMjIxNzYsMzk2MzIsMjE5NzAsMTkxNjgsNDI0MjIsNDIxOTIsNTM4NDAsNTU5NTcsNDY0MTYsMjIxNzYsNDQ0NTAsMzgzNTIsMTkzODMsMTg4NjQsNDIxNjAsNDYyNjEsMjcyODAsNDQzNTIsNDc5NTYsMTExMDQsMzgzMjAsMjEzNjIsMTg4MDAsMjU5NTgsNTg1MjgsNTk5ODQsOTI4MjEsMjMzNzYsMTExMDQsMTAxMDkxLDM3NjAwLDExNjk1MSw1MTUzNiw1NDQzMiwxMjA5OTgsNDY3MzYsMjIyMjQsNzUxODgsOTY4MCwzNzU4NCw1MzkzOCw0MzM0NCw1NDYxNSw0NjI0MCw0NjQxNiw4NzM4MSwxOTg4OCw5NjQ4LDk5Njk5LDIxMTY4LDQzNDQ4LDI2OTYwLDI3Mjk2LDQ0NzEwLDQzODU2LDE5Mjk2LDQzNzQ4LDQyMzUyLDIxMTA0LDI5MjgzLDU1NjMyLDI3NDc5LDIyMTc2LDM5NjMyLDE5OTI1LDE5MTY4LDQyMjA4LDU0NDg0LDUzODQwLDU0NjgwLDQ2NDAwLDU0OTQ0LDEwMzg0NiwzODMyMCwxODg2NCw0MzQ0NCw0MjE2MCw0NTY5MCwyNzIxNiwyNzk2OCw0NjkzNCwxMTEwNCwzODMyMCwxOTMxNywxODgwMCwyNTc3NiwyOTg1OSw1OTk4NCwyODA1NiwyMzI0OCwxMTEwNCwzODYyOSwzNzYwMCw1MTU1Miw1OTczMiw1NDQzMiw1NTg4OCwzMDAzNCwyMjIwOCw0Mzk1OSw5NjgwLDM3NTg0LDUxODkzLDQzMzQ0LDQ2MjQwLDExMTc3OSw0NjQxNiwyMTk3NywxOTM2MCw0MjQxNiwyMTg3NywyMTE2OCw0MzM0NCw0NzQ0NCwyNzI5Niw0NDM2OCwyNzQ3NCwxOTI5Niw0MjcyNiw0MjM1MiwyMTEwNCwyNzIzNyw1NTYwMCwyMzIwMCw0Njc1NSwzODYwOCwxOTE5NSwxOTE2OCw0MjE5MiwxMTg5OTgsNTM4NDAsNTQ1NjAsNTY2NDUsNDY3NTIsMzg2MDgsMjE5MzgsMTg4NjQsNDIzNTksNDIxNjAsNDU2NDgsMTExMTg5LDI3OTY4LDQ0NDQ4LDg0ODM1LDM3NzQ0LDE4OTM2LDE4ODAwLDI1Nzc2LDkyMzI2LDU5OTg0LDI3NDI0LDEwODIyOCw0Mzc0NCwzNzYwMCw1Mzk4Nyw1MTU1Miw1NDYxNSw1NDQzMiw1NTg4OCwyMzg5MywyMjE3Niw0MjcwNCwyMTk3MiwyMTIwMCw0MzQ0OCw0MzM0NCw0NjI0MCw0Njc1OCw0NDM2OCwyMTkyMCw0Mzk0MCw0MjQxNiwyMTE2OCw0NTY4MywyNjkyOCwyOTQ5NSwyNzI5Niw0NDM2OCw4NDgyMSwxOTI5Niw0MjM1MiwyMTczMiw1MzYwMCw1OTc1Miw1NDU2MCw1NTk2OCw5MjgzOCwyMjIyNCwxOTE2OCw0MzQ3Niw0MTY4MCw1MzU4NCw2MjAzNCw1NDU2MF07eC5MVU5BUl9NSU5fWUVBUj0xMzkxO3guTFVOQVJfTUFYX1lFQVI9eC5MVU5BUl9NSU5fWUVBUitGLmxlbmd0aC0xO3guTFVOQVJfQkFTRV9VVENfTVM9RGF0ZS5VVEMoMTM5MSwxLDEzKTtmdW5jdGlvbiBmZShlKXtkZS5hc3NlcnRJbnRlZ2VySW5SYW5nZShlLHguTFVOQVJfTUlOX1lFQVIseC5MVU5BUl9NQVhfWUVBUiwi7J2M66ClIOyXsOuPhCh5ZWFyKSIpfWZ1bmN0aW9uIEIwKGUpe3JldHVybiBmZShlKSxGW2UteC5MVU5BUl9NSU5fWUVBUl0mMTV9ZnVuY3Rpb24gSWUoZSl7ZmUoZSk7bGV0IGE9RltlLXguTFVOQVJfTUlOX1lFQVJdO2lmKChhJjE1KT09PTApcmV0dXJuIDA7cmV0dXJuIGEmNjU1MzY/MzA6Mjl9ZnVuY3Rpb24gcTAoZSxhKXtyZXR1cm4gZmUoZSksZGUuYXNzZXJ0SW50ZWdlckluUmFuZ2UoYSwxLDEyLCLsnYzroKUg7JuUKG1vbnRoKSIpLEZbZS14LkxVTkFSX01JTl9ZRUFSXSY2NTUzNj4+YT8zMDoyOX1mdW5jdGlvbiBEMChlKXtmZShlKTtsZXQgYT0zNDg7Zm9yKGxldCBuPTMyNzY4O24+ODtuPj49MSlhKz1GW2UteC5MVU5BUl9NSU5fWUVBUl0mbj8xOjA7cmV0dXJuIGErSWUoZSl9fSk7dmFyIEFlPXMoZnVuY3Rpb24oSil7T2JqZWN0LmRlZmluZVByb3BlcnR5KEosIl9fZXNNb2R1bGUiLHt2YWx1ZTohMH0pO0ouaXNWYWxpZFNvbGFyRGF0ZT0kZTtKLmx1bmFyVG9Tb2xhcj1QMDtKLnNvbGFyVG9MdW5hcj1DMDt2YXIgZz1jZSgpLE49TSgpLHZlPTg2NDAwMDAwO2Z1bmN0aW9uICRlKGUsYSxuKXtpZighTnVtYmVyLmlzSW50ZWdlcihlKXx8IU51bWJlci5pc0ludGVnZXIoYSl8fCFOdW1iZXIuaXNJbnRlZ2VyKG4pKXJldHVybiExO2lmKGE8MXx8YT4xMnx8bjwxfHxuPjMxKXJldHVybiExO2xldCBpPW5ldyBEYXRlKERhdGUuVVRDKGUsYS0xLG4pKTtyZXR1cm4gaS5nZXRVVENGdWxsWWVhcigpPT09ZSYmaS5nZXRVVENNb250aCgpPT09YS0xJiZpLmdldFVUQ0RhdGUoKT09PW59ZnVuY3Rpb24gUDAoZSxhLG4saSl7Ti5hc3NlcnRJbnRlZ2VySW5SYW5nZShlLGcuTFVOQVJfTUlOX1lFQVIsZy5MVU5BUl9NQVhfWUVBUiwi7J2M66ClIOyXsOuPhCh5ZWFyKSIpLE4uYXNzZXJ0SW50ZWdlckluUmFuZ2UoYSwxLDEyLCLsnYzroKUg7JuUKG1vbnRoKSIpLE4uYXNzZXJ0Qm9vbGVhbihpLCLsnKTri6wg7Jes67aAKGlzTGVhcE1vbnRoKSIpO2xldCB0PWcuZ2V0TGVhcE1vbnRoKGUpO2lmKGkmJnQhPT1hKXRocm93IFJhbmdlRXJyb3IoYCR7ZX3rhYTsl5DripQg7JykJHthfeyblOydtCDsobTsnqztlZjsp4Ag7JWK7Iq164uI64ukLmApO2xldCBmPWkmJnQ9PT1hP2cuZ2V0TGVhcE1vbnRoRGF5cyhlKTpnLmdldEx1bmFyTW9udGhEYXlzKGUsYSk7Ti5hc3NlcnRJbnRlZ2VySW5SYW5nZShuLDEsZixgJHtlfeuFhCAke2k/IuycpCI6IiJ9JHthfeyblCDsnbzsnpAoZGF5KWApO2xldCByPTA7Zm9yKGxldCBkPWcuTFVOQVJfTUlOX1lFQVI7ZDxlO2QrKylyKz1nLmdldEx1bmFyWWVhckRheXMoZCk7Zm9yKGxldCBkPTE7ZDxhO2QrKylpZihyKz1nLmdldEx1bmFyTW9udGhEYXlzKGUsZCksdD4wJiZkPT09dClyKz1nLmdldExlYXBNb250aERheXMoZSk7aWYoaSYmdD09PWEpcis9Zy5nZXRMdW5hck1vbnRoRGF5cyhlLGEpO3IrPW4tMTtsZXQgaD1uZXcgRGF0ZShnLkxVTkFSX0JBU0VfVVRDX01TK3IqdmUpO3JldHVybnt5ZWFyOmguZ2V0VVRDRnVsbFllYXIoKSxtb250aDpoLmdldFVUQ01vbnRoKCkrMSxkYXk6aC5nZXRVVENEYXRlKCl9fWZ1bmN0aW9uIEMwKGUsYSxuKXtpZighJGUoZSxhLG4pKXRocm93IFJhbmdlRXJyb3IoYOycoO2aqO2VmOyngCDslYrsnYAg7JaR66ClIOuCoOynnOyeheuLiOuLpDogJHtlfS0ke2F9LSR7bn1gKTtsZXQgaT1EYXRlLlVUQyhlLGEtMSxuKSx0PU1hdGguZmxvb3IoKGktZy5MVU5BUl9CQVNFX1VUQ19NUykvdmUpO2lmKHQ8MCl7bGV0IGw9bmV3IERhdGUoZy5MVU5BUl9CQVNFX1VUQ19NUyksaz1gJHtsLmdldFVUQ0Z1bGxZZWFyKCl9LSR7U3RyaW5nKGwuZ2V0VVRDTW9udGgoKSsxKS5wYWRTdGFydCgyLCIwIil9LSR7U3RyaW5nKGwuZ2V0VVRDRGF0ZSgpKS5wYWRTdGFydCgyLCIwIil9YDt0aHJvdyBSYW5nZUVycm9yKGDsnYzroKUg67OA7ZmYIOyngOybkCDrspTsnIQo7JaR66ClICR7a30pIOydtOyghCDrgqDsp5zsnoXri4jri6Q6ICR7ZX0tJHthfS0ke259YCl9bGV0IGY9Zy5MVU5BUl9NSU5fWUVBUjtmb3IoO2Y8PWcuTFVOQVJfTUFYX1lFQVI7ZisrKXtsZXQgbD1nLmdldEx1bmFyWWVhckRheXMoZik7aWYodDxsKWJyZWFrO3QtPWx9aWYoZj5nLkxVTkFSX01BWF9ZRUFSKXRocm93IFJhbmdlRXJyb3IoYOydjOugpSDrs4DtmZgg7KeA7JuQIOuylOychCgke2cuTFVOQVJfTUFYX1lFQVJ964WEKeulvCDrspfslrTrgqzsirXri4jri6Q6ICR7ZX0tJHthfS0ke259YCk7bGV0IHI9Zy5nZXRMZWFwTW9udGgoZiksaD0xLGQ9ITE7Zm9yKGxldCBsPTE7bDw9MTI7bCsrKXtsZXQgaz1nLmdldEx1bmFyTW9udGhEYXlzKGYsbCk7aWYodDxrKXtoPWwsZD0hMTticmVha31pZih0LT1rLHI+MCYmbD09PXIpe2xldCBtPWcuZ2V0TGVhcE1vbnRoRGF5cyhmKTtpZih0PG0pe2g9bCxkPSEwO2JyZWFrfXQtPW19fXJldHVybnt5ZWFyOmYsbW9udGg6aCxkYXk6dCsxLGlzTGVhcE1vbnRoOmR9fX0pO3ZhciBSZT1zKGZ1bmN0aW9uKEEpe09iamVjdC5kZWZpbmVQcm9wZXJ0eShBLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtBLlNPTEFSX1RFUk1fREFUQV9NQVhfWUVBUj1BLlNPTEFSX1RFUk1fREFUQV9NSU5fWUVBUj12b2lkIDA7QS5zb2xhclRlcm1Db3JyZWN0aW9uTWludXRlcz13MDtBLlNPTEFSX1RFUk1fREFUQV9NSU5fWUVBUj0xODAwO0EuU09MQVJfVEVSTV9EQVRBX01BWF9ZRUFSPTIzMDA7dmFyIEkwPSJBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWmFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6MDEyMzQ1Njc4OSsvIix2MD0zMSwkMD1bImZqZWplaWVoZWdlZWVjZWNnZGpnbWhtaGxna2VrZmxnbmluam1oamdmZmRlZGVkZ2VnZ2lobGtvbXJtcmxwamxmaWVmZGZlaGZqaGtpa2lqaWdoZWhkaGNoY2hkaWVqZmpmbGdtZ2xnamdoZ2hpaGtpbWhsZmliZSIsIlpkWWVhZmRqZmxnbWpubG5ubm5tbWlpZWVkY2RmZmlobGhsZmpkaWNpZWlnamdqZ2lmaWVpZmloaWloaWVoY2djamVsaG5obWdqY2daZFljWWNhZWVmaGhraW1rb2tva29pbGhrZmlkaWRqZmtoa2lraWlpaGdnaCIsImdpamtrbW1vbG9rb2ltaG1obWlsaGxobGhtam5rb2ttaWlnZGViZmNoZW1pcGtwa3Bqb2luaW5pbmdrZ2hnZ2hoa2hsaWxoa2dpZWhkaWZsaG5qcGpva21rbGpra2trampramtrbGxsbmttaGxmamNnYWZhZWJnZCIsImlmbGhtaW5pbGlqaGdoZGdjaGNoY2diZmFlYWZhZmFmWmZiZ2VoaGpra2xpa2dpZGZjZGJkYmdjaWVqZmtnbGhraGtoaGVmYmJaYmFjZWdoaWtqbWhtZ2xobWhtaW1obGdrZWliZmFlWmNhYmFhY2FmZGtob2tybSIsInFrbmhrZGdhZVlkWmVjZmZoaWlqaWtpbGpraWpoaWZoZWlkamVsZ21obWpsamxpbGltbG9tcG5vbWtqZmdiZlpmYWdjaWRqZmxpcGxzbnNvcm1taGdlY2ViZ2RpZ2tna2ZqZWlla2ZrZ21na2dqZ2loaWpqbGpsaiIsImppaWhoaGtqbmxxbHFqbmhrZWhjZmNmZGdlaGZraW1tcHFwc29ybHBpbGZqZGljaWVqZmtma2VqZWllaGdoaWhraGtoa2dqZmpmaWVpZWpkaWRqZWtobWtubm1ta2poZWNiYmJiY2RnZmlmbGduanBscm1wa25paiIsImRnYmViZ2NoZmdmZWViZmJnY2lmbGdtaG1nbGZqZWlkaGRnYmViY2NiZmVqaW1qbWlrZmdiZFljV2JXZFllY2hlaWhramtsbWxsa2tqamhnaGVoZGlkaWRpZGhjZ2NoZGpnbGpvbHFtcG1ta2hpZmllamVqZWtlayIsImdtaW5qcGluZ2tkZ2JjYWNkZGhobGlua25rbWtta25qbmhsZ2tlamVpZmhnaWhpZ2hmZ2ZoZ2prbG5tcWxwa29pbWdrZmplamZrZ2xob2tvbG9sbGtpaWVoYmZhZmFnY2llbGhuanBqb2luaGxoaWhoaGdoZWZkZCIsImJjYmNiZGNnY2hka2ZtaW9scGxua2tnZ2RkYWRhZWRoaWlsam5qbmpvam5pbGZoYmZaZVplYmlmbGptbGxsam1qbWpvam5qbWhrZWhiZVpkWWVaZWFlY2dnaWttb29xcHBubWppZmZiZFljWmZjaWZsaGxpbGlsaSIsImxoamdqZWdlZmZlZ2VqZ21pb2pvam9pbmlva3BscWxwaWtmZmNiYWFjYmdkaWZraGxqbmxwbXFrb2hrY2daYlliYmVmZ2lpaWlnZ2dmZ2doZmllaWRpZGlkaWVrZ2xpbGhrZ2pna2hsam1tbGxoamRoYWVaZVpmYiIsImdkamZtaW9rcW1ybm9sa2pnaGRnY2ZjZmVpZmpnamdpZGljaGNoZGlmaGdoZ2hnZ2ZnZmhnaGdnaGZoZWpmbGhuaW5oa2VnYWRZY1lkYWdkamlqa2tta29scWxwam5na2RoYmdjaWRrZmplaWRmZGRlZWhna2lsaSIsImxpa2dqZmplaWRoYmhiZmJmZGhoa2psa2xpaWZmY2NiYmNiZmNoZWtnbWluaW5qbmluaW1obWdsaGtoaWlnaWdqZmplaWRpZGpmbGlwbXNtc21xam1oamlpaWlraWtpa2pramtrbGpsZ2tkaWJnYmdkaWdsa25tbyIsImttamxpa2lramlraGtna2ZsZmxnbGZrZmtmamRqZWpobWpvbG5ubG5qbWdrZ2tmamVrZ2tobGhtZ2xna2VoZGZkY2RjY2NlZmdoaWpsa2xpbGdrZWpkaGRpZGhlZ2RlYmRaZFpjYWRiZGNjZmRoZmxobmluaGxkaCIsImJlWWRZZmFoZWpnamhoaGdqZ2pmaWVoYmVhZWJmZGlla2htaGxmamZoZ2lpamtramppaGZlZGJjWmJYY1lkWmZiaWZsaW5scW1wa25oamVnY2RjY2VkaWVrZmtma2ZrZmtmbGdsZ2xnbGdrZ2ppamxrbWpsaGtnaiIsImhram9tcW1xbG5namNmYWRhZGRmZmlpampra21ub29vb21uaGpkaGJnY2llamdrZmpkaGNoZGhmamlqamlraGtnbGhsaG1na2ZrZWpla2dtanBscGxua2ppZmdjZmNlY2ZkaGdraW1qcGxybHFrb2praGhmZmRmZCIsImZlZ2VoZWdlZWVkZ2RpZWxnbWltaGxna2VpZGhjZ2JnY2ZkZmdna2lua29qbWZpYmVZY1djWWVhaGRrZmxobGttbm5vbG5ramdoZWZlZ2RnZGdiZlpkWWRhZmRpaGxrbWttaWtnaGVlZGNjWmNZY1llYWhla2dsaCIsIm1nbGVpYmVZY1hiYWNkZGhma2dsaGxobGluaW1obWhtZ2tkaWRmY2VkZWVlZmRlZWdnaWtub3FvcW1vaWxkaGNnY2dlaWdqaGtobGlsaWtpamdmZWJlWmVhZ2RqZ25obmluaG1obWhtaG1pa2hpaWdoZWllaGRoZSIsImhlaWVqZ2xpb2xxbXJscGttaWpoZ2ZmZ2doaWlrbGxtbG5qbWdrZWljaGJlYmZiZ2RpZmxpbWltamxqaGpnamdsZmxmamRnYWVZZFlkWmZiZ2RpZmpqbG1ucG5vbG1naGNkWmNaZWJoZmxnbWdtaGxpa2lraWlnZyIsImVlY2RkZWZoaWlsaWxobGdrZ21pbmpva25pa2RnYWRZYllhYVpkYmhla2hua3Ftcmxwa25namNmWmVaZWJmZmhpamtpa2lraGpoa2psaWxpa2drZWtma2hsaW1qbGpraWtqbWtvbW9tbGtmZ1pkWGNYZWFoZGpnbCIsImhuam9scGxwa21paGZjY1pkYmdkaWVrZmplaWRpZGpla2ZsZmtmaWdoaGdpZ2lnaGZoZ2lnaWlsam9rb2puZ2tkZmJkWmNaZGJmZWpobWtubW5vbG9qbWhrZWhiZ2JnYWZiaGNoY2hjZmNmZGVmZmlna2htaGtmaSIsImRnY2ZiZ2NoY2hkaWVqaWxrbGxra2hnZGJaYVphYmRkaGdraG5pbmlva29sbmptaGplaGRoZGdlZ2ZmZmJlYWVhZ2NrZ21qcGtwaW5na2VpY2diZWNkZGRmZWlma2hsaGxoamZpZGdhZlpmYWhlamdramxra2tqaiIsImpqa2prbGtsamxpa2ZrZWplaWVpZWhlaWRpZ2xqcG1xbnBubGtoamVpZGpla2drZmtma2VqZWtlamRoZGZjZGVlaGhsam5rb2ttaWtnaWZpZWpla2ZrZ2pmaGdoZmhmZmVmZWVlZmZoamltam5pbmltZmplaWRoZCIsImllamdtaGxoamdnZmVlYmVhZmFmYWdiaGRpZWtnbGdrZGljZ2JlY2VmZmhlZ2RlYWJZYVliWmNhZWFmYmlkamdsam1rbGlpZmViY1pjYmVlZ2hmaWVpY2hiaWRpZGlkaGNnYmdjaGRpZmtoaWhmZ2RmY2hkamdtaCIsIm1oa2VoYWVZY1diV2NZZGNlZ2dqamxsbm1ubGxpamZoY2ZhZmJoZGpma2dpZmlmaGVpZ2tpbGtsbGxraWtobGhsaG1obWdsZ2tnbWpwbHFscGprZ2VjYWNaZWJoZWpnbGhuaW5qcGxxa29pbGZnY2VkZWVmaGdoZyIsImdmZmVmZWhnamhsaW5pbmhtZ2tnamZpZmlmaGVpZ2tpbW1tb2xuaGxlaWJlWmRZZFpnY2pnbWlva3BscGxtbGpraGllaGNnYmZiZWJlYmZhZVplYWdjaWhra2xsa2tpZ2ZjY2JiYmJkY2VjZ2RqZm1qb2puaWtmZyIsImFkWWJZY1plZGhnaGpobGluaW9qb2puaGtlaWRoYmZhZVlkWWJZWlphZGNoZ2xrbmxva21oamVoYWVZY1hjWWNhZWVoZ2loamlqaGlmZ2VkY2FjWmRhaGRqZmxmbGdrZ2tnbGhtam5qbWpqaGZlYmVhZWFmYWdiaCIsImRqZm1rcW1zbXJrbmhoZGRjY2RkZ2VpZmlmaWZpZmlnamVpY2hiZ2JmZGhmamlramtpamdpaGloaWtqbWltaGxmamRpY2diZ2JnYmhkamZsam9tcG9ucGxuaWxmaWNnYmdkamZraG1obWdrZmllaGZmZmZmZWZlZiIsImVnZ2loamhqZ2plaWVqZWtnbGlraGllZWFiWGFYYmFjZGRnZmlnbWlwbHFscGptZmliZlpkWmZjamZraGloZmlmamZrZ2tma2ZpZGlkaGRpZGpma2VpZWdlZmdoaWpsa2xqaWdlY2JZWldhVmJZZmJpZmxpbmtvbSIsInBsb2psaGllZWNjY2JmY2plbGZrZmplamRqZWtnbGhtaGxnamdoaGdqaGtobGhrZ2tnbWpubHBrbmhrYmZZYlhhWmRlZ2hqa2xsbGxtbWxsamtnaGNnYWVaZmFnZGhlaWVoZGhjaGVpZ2ppaWpoa2ZrZmplamVqZCIsImllaWVrZm1ob2puam1paGdkZWFjWWJaY2FmZWppbWtvam9qbmltZ2plaGVmY2RjY2JkYmRjZWRkZWNlYmdjaWVsaG1pbGhqZWdhZWFlYWVjZ2VnaGdpaG1pbmltaGtkZ1plWWNZZWFoZWxobmtta2xsbG1rbmtsaiIsImtoaWZoZWdkZ2JnYWZhZWFmZGhna2pubG9tbmxtaWlmZWRjZWFmYmhkamVrZ2xnbGdrZ2xmamVpZGdkZ2dnamlua25qb2ltZ2tnbGhtanBqb2puaGtlZ2VmZmVnZmdmZ2ZoaWtsbm5ybnFsb2hrZGhjZ2RoZ2toayIsImhqZ2llaGZoZmZmZGdkaGNpZWpmbGhtaGxna2VpY2lkaWZraWpqaWpnaWVoY2diZmJnZGhlaWdsaG5qb2twa25qamlnZ2VlZWVlZmdpaWloaWVnY2ZhZ2JnY2djZ2RoZGdkaGVpZWlmaGZlZWNmY2hla2dsZmpjZiIsIlljV2JXY1llYWZkZ2ZnaWlsa29sb2psZ2hjZFpkYWZjaWRqZWpkZ2NlZGZmZ2hpaGloaGhnaGdoZmllaWRoY2dhZmNoZmtpbWltaGtlaGJkWmFZWmJaZWJpZWtnbWhvam5qb2luaGxlamRoZGdmZ2hnamhqZmllaCIsImVoZmtqbmxwbXBrcGltaWxoa2lramppaWhqamxrbm1ubWtsZmhiZlplYWdkamdtaW5qb2pvam9qbWtramhoZmhlaWRqZWlkaWRpY2hjaGRqZm1pbmtubG1sa2tpamdoZmhlaGZpaGxqbmtvanBpbWdqZmhkZWJkYyIsImVkaGdqaWxrbGxqbWltaGxna2ZqZWljZ2FlWWRZZFlkWmRhZGNlZ2dsa3BscGpuZ2pjZlplWmVaZmFoY2lmaWhqa2xsamtoaGRkYmJhYmJlY2lla2ZsZmtna2hsa21qbWptaGtmaWRmY2NiWmJYYlhkWmdka2hvayIsInJscWxwaWxkZ2JjWWFhYWRjZ2VpZmpma2ZrZ2tnbGZqZGljaGNoZWloampqa2lqaGloaWpsbW9ucGxuaGpjZ1plWmViZ2RoZWlnbGpvbXFwcm9ubWlpZGdhZWFnY2pla2ZrZWplamVqZWtmaWdoZ2ZoZmlna2hsaCIsImxoamdqZ2tnbGhvanBrb2praGhmZWNjY2RkZWZoaWptbW9ucm5zbXFrbmhrZGhjZ2NoZGtnbGlraGpoaGhlaWVrZmtma2VqZGlkaWVqZmpla2VqZWhmaWlqbWttaWtmZ2JjWWFZYlplY2lla2dtam9tcW9xb29sayIsImdnZGRiZGRmaGdqZ2tlaWRpZGpma2dsaGxnbGdqZmllaWZnZ2dnZWhlaWVrZ21pb2puaGxlaGFlWGJXYlljY2ZoaWxrbmtta21qbGlraGlmaGNnYmhjaGVqZ2tnamdoZmhmaWhram5tbm5rbWhrZmtma2ZsaG1nbCIsImdtaG5pbmpuaGtmZ2NiYlliWWZjamdsaW5qbmpuam5obWdrZmlkZmRlZWVmZmdmZ2ZmZWdmZ2ZpaGtobWluaG1obGZpZmhkZ2VoZWlna2lsbG1sa2xoa2VpY2ZaZVlkWmVhaWVsaG5qbmptamppaGlmaWVoZGdiZiIsIlpjWmRZZFplWmZaZmJoZmpqbG1ubWtqaGZlY2JiYWNjZmRpZmtnbWhtaW5qbWhqZmdjZWFlYmZlaGlrbGptaW1pbmhuam9qb2luaW1ma2RoYWVaZGFiY2NlZGlna2pvbHFucW1wa21maWJmWmZiZ2VpaWppamppaSIsImloaWlqaWpqaGlnamZrZ25pb2puam1pa2draGxpb2xxbm9ta2pmZ2NnYmhkamVrZ2xnbWlwa3FscmxwamtnZmVkZWRoZmpnamdpZWdkZ2NoY2hkaWRpZGlmaWhqaWtqa2pqaGlnaGdnaGhsaW1pbmdsZmljaGJmYSIsImZiZ2NpZWtobWpubW1ua25qbGZqZGhjZ2JoZGpmbGZrZWljZ2JmZGZmZmhnamhpZ2hmaGZoZmllaGRnYWdiaGVqaGxpbGlpZWZiYlpiWmNjZWZmaWdrZ21pb2twa29pbmdqZGhkaWRpZmpnaWZmZmNmYmZjaWZraCIsIm1qbmptaW1nbGZqZGhkZmRlZWRmZ2loampsamppaWZmYmVaZVpnYmpmbGlsam1qbGltaW1qbGtsamtqaWtnbGdsZ2xma2VpZGlkamduanBtc29ybm9ta2xpbGlsaGxobGhsaG5qbmtwam5oa2ZoY2ZkZmdoampsbCIsIm1sbGxsa2xrbWpsaGxnbGdsZ2tnamZpZWhkaGRpZWpna2ptbm1wbXFscGpvaGtlamRqZGpmbWhuaW9rbmtramlqZ2hlZ2NmYmZjaGZqaG1qbWltZ2xna2hraWtpamloZmVjYmFiWmFiYmNhZWJoZGxpb2xxbHBrbCIsImZoYWRZY1ljYWVkZ2dmaWZraGxobWhsZWlkaGJnYWdiaWVrZ2toamloamhram1rbmtua2xpaWRmYWRYYldiWGNhZmRpaWxsb25xb29tbWppZ2NkWmRZZmJpZWtmbGdrZmtmbGdtaGxpbGhqaGdoZmpnbWluaW5obSIsImdsZ25qcG1ybXJrbWdnZGNiYmNjZmZpZ2pqbGxvbnFvc25wam1laWJlYWVjZ2VpZ2lnaWZpZmlnaGloamdrZ2tmbGZrZmtma2ZrZmtma2ZsaG5sb25ubmttZ2pjZlplWmVhZ2RrZ21qcWxybXJucm9vbWtqZ2ZlZSIsImRlZWdmaGdqZmllaGNpZGpnbGltam1pa2ZpZGhkaGVnZmdnZWhla2hva3FrcWptZmhhZVhjWGVaZ2RpaGtra21tcG1xbnFsb2lrZmlkaGRpZWpkamVpZGdkZ2ZoaWpsbW5ubW1sbGtpaWVoYmdhZ2JnZGhla2hsaSIsIm1pbWdrZmdjZGFhYVpkYmhmbGhuam5qbmpuaW5pbmluaGxnamdoZ2ZoZmlmamVpZWhmamhsa3Btcm1ya29pa2ZpZmhnaGhpaWtqa2psbGtsamtoaWRnWmVaZmNpZmtobmtva29qbWltaWtqaWlnaWZqZWlkaWNoYyIsImhjaGRpZWtnbGlua29tbm1sbWprZ2llZ2RnZWlobGtua29qbmhtZ2lmaGRmY2RjZGNmZWlpa2xtbWtsaGtma2VrZmxna2VoYmVaZFlkWWRhZWNmZWZoZ2xpb2xxbHBpbGZoYmZhZWFnY2pmbGlsamtramtpa2lqaCIsImlmZmVnZmhna2htaW9qb2ltaWxpbGpta25sbmtsaGlmZmViZGFmYmhka2dtaG5qcWxybXFrcGlsZmlkZmVmaGdraW5qbWhsZmpma2draG1pbmltaW1pbWttbm5vbm5sbGpqaWprbm1wbnBrbWdqY2diZ2NnZmloayIsImlsam1rb2xvbW5tamtmaWNnY2hkamZsZ2xmamVpY2hjaGVpZmlnaGlna2hrZ2tna2dqZmpmaWRqZWtobWltaWxoaGZlZGNjYmJjZGZnamtrbmxva29qb2luaGtmaWRnY2ZjZ2RpZWhlZ2RlY2JlYmhla2ZtZ21oayIsImZqZGhjaGJoY2djZmNmZmhqam1qbmlsZmhjZFpjWmRhZ2NpZWtnbGlsa21sbW1tbGtpamhoZ2hoZ2hlaGRnYWZaZWFnZGpobWtwbHFsb2psaGlmZWVjZWJnY2hkamVrZmxobGdsZmtkaGJmYWVjZmZoa2pta2xqayIsImhqaGtpbWtuam9qbmdsZmpmaGZoZmhmaGZoZ2pqbW5xcnFzbnBqbmdsZWplamZrZ2xnbGdsaWxpbGlraGdnZGZjaGVpZ2xpbmluaW1obWhtZ21obWlsamxrampoaWZnZGZkZmRmZmhnbGlua3Jscm1xbG5qa2doZSIsImdkZ2VpZ2tqa2tqbGhrZmtma2VqZGljaGNoY2pla2drZ2tnaGZmZ2ZpZ2xnbGdqZGZaYldhV2FXYlhkWmVjZ2Zqa21ubW5sa2hnZGNiYmFjYmZkaWRqZGlkaWVpZmpnamZpZmhlaGVoZmdnZmllaWRpZGlkaWZsaCIsIm9qb2ltZ2pjZlliWFpZWmJiZmRpZ2xpbmtvbXFtb2psZWliZmFlYmdlaGhpaWhoZ2ZmZ2hpamxrbWttaWxnbGdsZ2xobGhrZ2tna2hua3BucW5ubGhoYmVZZFllYWdka2ZsaG5qcGtxbHFrbWlpZmVlY2VjZ2RnZCIsImdkZ2RmZGdkaWVrZmxnbGhraWpoaWdnZmZlZmVnZmdpaWxrb2twa29oa2VoYWVYYlhjWmdkamhsa25tbW5tbmxvaW1mamNnYmZaZWFnYmdiZ2FnYmZjZmdpa2tua21qa2ZnZGViZWFlYWZhZ2NpZWtobWtubG1qaSIsImZlYWFZYVpiZGRoZmtobWluanBrcWxwa25pbGZqZGhkZ2NlY2RjYmRiZmJoZGpnbmpva29qbmdqZGdaZFljWmJjZGdmaGdqaGloaWhpZ2dkZmFkWWRaZmJpZ2tpbWpsaGpnamdqaGppamloaWRoYmZhZmFnYmhiZyIsImJpZGtnbmpwbHBtbmpoZ2RmY2ViZ2NpZmtna2ZrZmtmamRpYmZhY2FiYmNlZmdoampqaWppaWhpZmllaWVqZWpkaGRmYmVhZWFlYWVjZ2ZpaGpra21qb2puaGxmaWNnWmVaZ2NqZmxobWhrZ2hmZmZkZmNlYmVhZSIsImFmYmdlamdrZ2tlaWRoY2ZlZ2hoaWhmZWNhWllYWVlaYmFlYmdkaWVsaW5rb2puaGpkZlpkWmRhZWVnaGdqZmlkaWRqZGplamVqZWlkamRqZWtna2hpaWhpZ2hlaWdqaGxpbGlrZ2ljZlpjV2NYZGFmZmhoa2prayIsImxsbWtsa2tpZ2djZmJnY2lla2dsaGtmamRpZGlla2hsam1qa2tpamhsaGxobWhsZmtla2dsaG5pb2ltZ2hkZGJhYmFkZGhmaWhramxrbWpuaW1ma2RoYmZhZGJlZGVkZmRlY2VjZGJjY2NmZGhkamVqZWlkaWNnYiIsImZiZmJoY2hkaWZqaWpqaGplZ2JlWWJXYVdiWWZiaWZsZ2xnbGhraGloaGdlZmNkYmJhYmFiYWNhY1pjWGNZZWFnZWpobGlrZ2lkZWJjWmNaYmJiZGJmYmhla2dtZ2xmaWNmWmRXYlhkWmZkaGdoaWdqaGtobGhsaCIsImxna2dqZWlkaGFmWmRZYllhWmJjY2VmaWpsbG1tbWtrZmdiZVljWGRaZmJmY2dkZ2RoZGdkaGVoZWVkY2RiZmNpZWxnbGZrZGlkaWRqZmxobWpuaWpnZmZkZWJlYmZiZmJmY2hma2lwbHFscGptZ2llZWRkZWVlZiIsImdmZmdmZmZlZ2VnY2hiaGJoY2hkaWZqZmpmamVpZGdjZ2VnZ2dqaGxobGZpY2ZaZFhkWGRZZmFoZGpnbGptbW1ta21pamVnYmRiZGNmZGhkaGNnYWZaZWJlZGVkZmRkY2RiY2JkY2RkY2RaYlhjWGRaaGRqZWllZyIsImFjV1pVWFRZVlpZYVpaZGNnZWtnbWhtZ2pjZlpjWGJXY1hkWmRhY2FhYmFjYWVjZmVnZWhmaGVoZGdiZ2JnYWZhZGJjYmZlaGdqaGpnaGVkYllZVVhUWldkWmdjamVrZmtnbGdsZ2tmaWNlYmJjYWVjZ2RoZGhiZiIsImFlYWdkaWdtaG1obWhqZmhmZ2dnaGZoZmdlZ2dpaWxqbWlrZWhhZFhhVlpYY2JmZWhnamhraWtqa2poaWVnYWVaZFllWWVaZFpkWWVaZVplYWdlaGdoaWdqZ2lkZ2JlWmRZZFplYmhkamZsaG1oa2doZWRiYVpXWCIsIldYWWJjZWdqaGxobGdsZ2xnamZpZGVhY1piWFpXWlhhWWFaWmFaZWJoZWxobWhtZmlhZVljVmJWYlhkYWVkZmdoamlsaWtnaWRmWmJXYVdhWGVhaGRpZmpoamlqamppamlpaGhnZmVjY1piWGJXYVdjWGRaZmRpZyIsImxqb2tvamxmZ2JhWVdZVmFYZGFnYmhjZ2JnYmdjZ2FnWmRZYllhWmFkZGdmaWZpZWdkZmRnZmpnbGdrZWlhZVliWFpZYVpiYmNjZWRnaGtsbG1qbGZpYmVZYlhiWGNaZWJnY2diZmFmYmRiY2JhYllkWWVaZWFnYyIsImhiaGJoYmdiZmJnY2hlZ2ZnZmRkYWFYWVdZWFpaY2NmZGllbGhtaW5pa2hoZGRhYllhWWJiZWRmZmVmYmVaZFpmYWZiZmFlWmRZZFplYWZiZmJkYWFhWmRiZ2VqZWljZlpiVVhTV1NZVWFYY1plY2VmZ2lpa2pqaCIsImdkZGFhWmFaYlpmYmdiZmFlWmRaZGJlY2dkZ2VoZWhmZmVkZWNmYmdhZlpmWmZiaGRqZWpkaWJmWWJXWVdYWVpkY2hla2ZrZmplaWZpZWlkZ2FlWmVhZWJlZWZnZmZkZGJiYWNjZWVpZ2pobGdrZWlkaWVpZWllaSIsImVoZWhlaWZpZ2hmZGNaYlZaVmFXZFpnY2hkamVpZWljaGJmYWNhWmFZYlliWWJZYlhiWGJZYlhjWGRaZmFmY2dkZmRkY2NiYVphWmFhYmNjZWRnY2diZ2FlWmNYWlVZVFlUWlhjYWdkaGZnZmRlYmZhZmFmWmVZYyIsIldiVlpVWlRaVVpVWVVYV1liYmdmamdqZWZiY1lhV1pWWlZiV2RZZWFlYmZkZmVmZGVhYllaWWFhYWNiZWNoY2ljaGJoY2hkaWVqZmplaWRnYWNZWVlWWVZhVmJXZFpmYmplbGhtaGxmaWJlWGFXWVhhYmJlY2ViZCIsImFjYWRiZWNnY2ZhZmFlWmZjZ2VoZmhkZmNlYmVjZmZpamlrZ2lkZ1pkWGJXYlhjWGRaZmJoZmxobWptampoZWZhY1hiWWNaZWFlYWZaZFlkWWVZZWFkYmRkY2RkZGNkY2RjZGJjYmRhZGFmY2lka2ZqZWhkZVphVyIsIllWWVZaWWNiZWVmaGdraG1obWZpYmZaYlZhVmFYZFplWmNZYVhaWVliWmViZmJmYWRaY1ljWGNZY1diVlpVWlhiYmVmZ2dlY2FaV1ZUVFNUU1dVWlZiWGRaZ2RpZWlmaWRmYmNZYVhaWFpaWmJZYldiVmJWYlhkWiIsImdiaWRpZGhjZ2JkWmFaWlpZYVliWmNaZWNnZGdkZ2FlWGFVWFNYVFlYYmNlZmZmZmVmZWdmZmZlZmNlWmVZZFllWmVhZVpkWWRYY1llY2hmamlraWhoZGdiZmFmWmVhZmFmYmhjaWVqZWlkZ2FjWVlYV1lXWlljYiIsImZkaGVpZWhlaGNoYmZhZVpjWmNaYVlaWFlXWVdZWFphYWNiZmRpZWtlamNnYWVYYlZaVmFYY1pmY2dlZ2dlZ2NnYmVYYlZaU1lUWlVjWWViaGNoY2djZWRlZmRmY2ViYllZVldVVlRXVFhUWlZhWGRiZ2ZqaWxoaiIsImVlWmFXWFRWVlZZWGJZZWFnYmhjaGNoYmZaZFhiVmJWYlhiYWRkZGdkZ2NoZGlkaWVqZ2tmamNmWGJVWFNXU1ZWWFpaY2JlZWhoaWlqaGllZlphVFhSWFNZV2JhZGFkWmNaYlpkYWRiZGNiYlpiWGNZZVpmYmdiZiIsImFlWmZhZmNpZWpmZ2RiWldYVFdUWVVhV2JZZGJnZGpmbGdrZWliZFlaV1hYWFlZYWFiYWFhYVphWWJYYlhjWGNZY1ljWmNaY1pkWmRZZFpjYWNjZGZkaGRoY2ZZYlZZU1hTWFViWGVhaGRpZmloaWlnaWVnYmRZYSIsIlZaV2FZY2FlWmRZY1hiV2FZY2JkY2RjY2JiYWFaWlphYVphWGFWYlhkYWdjaGRnYWRYWlRYUldUWFdaWmJkYmZjaGRpZGlkaWNnYWVZY1hjWWNZZGFjYWFhWVpYYVhiWmRjZ2VoZmplaGNmWmVZZFliWmNhY2JkYiIsImRiZGNkYmNiWllXWVRaVWJZZWNoZGpkaGJmYWZhZmFmY2VjZGNiZGJmYmdiZmFmWWRYY1hkWmdjaWVrZmplZ2RlZGNkY2RjZGNlY2VjZWNlYWVZZFdiVVlVWFVZWGFaZGNmZWdkZmNlY2JiWWJYY1djV2NYYldhVSIsIlpVWlVhVVpWYlhiYWNjY2ZjZmJlWmNXWlVZVVpWYlllWmdhZmFkWmNhYVpZWFZXVVZVV1daWmNiZWNlWmRYY1hiWGNaY2FiWFpVWFNVUlRSVFRVVlRYVWFXZWFoZGplaWNmWGJVWVNXU1hVWllhYWFjWmRhZWFlYSIsImVaY1liWGJYYlhkWWVhZWJlY2RjY2NkZGVmZ2doZ2VlYWJWWFNXUlhUWldiWWRhZ2NoZmtna2ZoZGRhWVlVWVVhWGVaZVpkWWRYY1hkWWVhZmJmY2ViY2NiZWNmY2diZWFkYWRhZ2RpZmxma2RnWmJYWVdXV1hYWSIsIlphYmRkZmdoaWhqZmljZ1ljV2FXWldhV2JYYlhiV2FXWlhaWmFjYWZiZmJmYWVZZFhjV2JXYldiV2NZZWJmZWdmZmZiY1hZVFVSVVRXVmFZZFpnYmhjaWVpZmlmZmNjWlpXWVhaWVpaWVlWWFRXU1lWY1lmYmdjZyIsImFlWWNWYVVZVVhUVlRUVlVaWWRhZ2JnYmVYYVRYUldRV1JZVVpXYVphY2NlZGZlZmVmY2RhY1pjWWJXYVVhVVlUV1VYVllXYmFmZGhmaWdoZmRjWmFWWVRaVWFWYlhjWWRaZVpmYWVaY1haVldWVVlXYlllYmZiZiIsImFlWmVhZmJnYmhiZ2JlWmJaYVpaYVpaWFlZWlliY2ZlamdsaGxlaWNmWmNZY1liWWNhZWJlY2ZkZWRjY1piV2FVWlVaVWFYZFpmYWdiZ2FmYWVhZGJjYmJjYWNZYlZaVVhTWFVZVmFXY1hlYmhkaGZpZ2dmY2JaWCIsIldWVldYWVpkYmZiZmFmWmVaZFljWGFWWFRYVVlXYlplYmVkY2NaZFplWmZhZ2JmWWNVWVJWUFRQVlFWVFhXWWFiZWVpZ2pnaGRlWmFVV1NWU1hUYVdkWmRiZWNkY2RjY2NjYmJhYVpaWlliWWRaZVpmYmVhZmFlYSIsImdjaGNnYmZaYVZWU1JTUVVTWVZjWWZhZ2NoZGlkamNoYWRXWVNWVFVXWGFaZGFjWmFYYVhaWWNZZFpkWGRYY1diWWJhY2JkYmNaYlpjY2VmZmdlZmFjV1lTV1FWUlhUWlhjWmZiaGRpZWllZmNhYVdZVFhTWFRZVSIsIlpXYVdhVlpVYVZhVmJYYWFiYmFiWWFZWlhZWFpYWlliWWNZZmFoY2diZmFiWFhVVVJUUlZUWVljY2RmZGdkaWRpY2hiZlljVlpUWVRZVVpWYVZaV1hXVllYYlllYmdiZlpkWGFXWlVZVFpUWVVZVlpaYmNkZmVlYyIsImJZWVZVVFVTVlRZVmNZZVpmYWdiZ2RmZGZjZWJkYWNhYlpaWlhhVmFVYVZaVWFXY1lmYmllamVqY2ZhYlhYWFdZV2FZYlljWWNZY1ljWWNYYldaVVpVWVdhYWNkZmZmZGRiYmJiYWJjYmVhZVpkWWRYY1hiWGJYYSIsIldhVmFXY1pmZWdnZ2dkZ2FlWGJXY1hjWGRaZmFmYWZZZFhjV1lWV1dWV1VZVmFYYlpkYWVhZFpjV2JWYVZhV2JYYVlaWFhWVlRVVFVVV1dYWVlhWWVhZmJnY2dhZFlhVVhUWFRZVmJZY1piWlpaV1pWWlZhVlpVWSIsIlNZVFlVYVhjWWRYYldZVldYWFpZY2FjWlpWWFNUUlNQVFBWUlhTWVZhWWRjZWVnZWViYllZVlZWVlZWWVdiWGRYY1dhV2FYY1hjWWRaZVpkYWRhZGNiZGFlWmRZY1hjWGVhZ2NpZGhiZVhhVFdTVVRWWFhhYWNhZCIsImJlZGZlZ2ZnY2VaYlZaVVpXYlpjYWNhYVhaV1lXYVpjZGVmZGdjZ2JmWmZhZmFlWmRYY1hjWmdjaGVoZWVjYWFWWVRYU1hVWldiWWRhZ2JnY2ljaGJlYWJZWVlZWVhZV1hXV1ZXVVdVV1VZVWFYZGFmYmZiZFlhWCIsIllVWFVXVVlWWVhaYWFlYmdiZ2FkWGJUV1FWUVdSWVZiWGRhZGJjZGNlY2ZiZVpjWGFWWFRYVFdTV1FWUFVQVFJWV1phY2VkZWRiYVlYVlZVVFVSVVJXUllVYVhkYWViZFpiV1pUV1NVUlVVVlhWYVhkWGRZZVplWiIsImZhZmFmWmVaY1dhVldUVVVUVVNXVFhWWllkY2dlaWZpY2ZZYVRYUlZSVlZYWFlZWllaWVpZWlpaWlhZVVlUWVRaV2JZZFplWmRZY1liWWRaZWNlZGNjWmJYYVVaVVpUWlRhVmFYZWFoZGpma2ZoZGNiWlpXWVZZVyIsIlpZYlpkYWRaY1hiV2JWYVVZVVhXWFhZWGFZYlpiYWJhYWFZYVhjWWVZZVljVlpUV1FWUVZSV1VaV2JaZGRkZ2VpZWljZlliVVhSV1NYVWJYZFlkWWNYYVlhYVphWlpXWFdXVVdWWVdhWWJYYlZhVVpWYVlkYmViYyIsIllZVFVQUk9RUVFSUlZVWldjWmdjaWVqZWhhZVhhVFhSVlNXVVhYWVpYYldhV2JXYVdjWGNZZFljV2JXYlZhWFpZWlpaWlpaWmJjZGRmZGRhYVZXUVROU09VUllXYlpjYmRiZWNmYmViY1lYV1NVUldTWVVhV2JXYSIsIlZaVVpWYVdjWWVhZGFiYVphWWFXYVhiWGFXYlljYWZiaGJnYWRYWlRVU1NSU1NUVldZWmFjZGVlZGZiZVpjV2FVWFNXU1dSV1NXU1hTV1RXVVdXWFpZYlplWmVYY1ZaVFhSV1NYVFlVYVhjWmRhZGNjZFphV1dTVCIsIlBST1NSWFZiWWZhZmFmYmZiZWNkYWJZWVdXVVVUVVRVVlRWUlZSV1NZVmJZZWJnYmZaYldZVFdSVlNVVFVXVVlXYlllWWVaZFhjVlpUWFNYUlhUWldiYWJjYmRiZGFjYWRhY2JkYmVhY1hhVVlTWFNXVFdWWFdZWCIsIlpaZGJmZWdlZWRaWlVYU1dTWVZiWGNYYldhVlpVWlVaVllWWFZWWFZaWGRZZWFlWWNXYVVaVWFXY1hkWmRZYVlYWFdYVlhWWFdYV1lYYWFkYmZjaGJmWmNXWlZYVlhWWVhhWGFYWldYVlZWVFZSV1JXUlhTWVRaViIsImJXYldiV2FVWVRYVVZWV1lYYldaVVhTVlFUUFVRVlJYVFpVYldjWWNiY2NiYVlYVlRUU1NVVlhXYVdaVVlTWFJYU1hUWVVYVlhVWFRZVVlXWVdYWFRWUlZRWFRhV2NYYlZaU1ZPU05STlNQVFNWVlZZWGFZZFpkWiIsImRaYldaVVlTWFNZVFpWWldZV1hWVlZWV1dYWmFhY2NjYmRaY1hiV2JXYldhVlpWWlhiWmRhZWFkWVpWVVNRU1FXU1pXY1lkWWVZZVplWmZaZFljV1lWV1dYWVhhWGJYWlZZVFdWWVdiWWVhZmJmYWRaYlphWVpZWiIsIllaWFpZYWJjZGNlYWNXYVVYUldSVlJXVCJdLmpvaW4oIiIpO2Z1bmN0aW9uIHcwKGUsYSl7aWYoZTxBLlNPTEFSX1RFUk1fREFUQV9NSU5fWUVBUnx8ZT5BLlNPTEFSX1RFUk1fREFUQV9NQVhfWUVBUilyZXR1cm4gMDtyZXR1cm4gSTAuaW5kZXhPZigkMFsoZS1BLlNPTEFSX1RFUk1fREFUQV9NSU5fWUVBUikqMjQrYV0pLXYwfX0pO3ZhciByZT1zKGZ1bmN0aW9uKEspe09iamVjdC5kZWZpbmVQcm9wZXJ0eShLLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtLLmFwcGFyZW50U29sYXJMb25naXR1ZGU9SmU7Sy5lcXVhdGlvbk9mVGltZU1pbnV0ZXM9RjA7Sy5zb2x2ZVNvbGFyTG9uZ2l0dWRlSW5zdGFudD1KMDt2YXIgUT1NYXRoLlBJLzE4MCxHMD0xODAvTWF0aC5QSTtmdW5jdGlvbiB3ZShlKXtyZXR1cm4gZS84NjQwMDAwMCsyNDQwNTg3LjV9ZnVuY3Rpb24gR2UoZSl7bGV0IGE9ZSUzNjA7cmV0dXJuIGE8MD9hKzM2MDphfWZ1bmN0aW9uIEZlKGUpe2xldCBhPShlLTI0NTE1NDUpLzM2NTI1LG49R2UoMjgwLjQ2NjQ2KzM2MDAwLjc2OTgzKmErMC4wMDAzMDMyKmEqYSksaT0zNTcuNTI5MTErMzU5OTkuMDUwMjkqYS0wLjAwMDE1MzcqYSphLHQ9MC4wMTY3MDg2MzQtMC4wMDAwNDIwMzcqYS0wLjAwMDAwMDEyNjcqYSphLGY9aSpRLHI9KDEuOTE0NjAyLTAuMDA0ODE3KmEtMC4wMDAwMTQqYSphKSpNYXRoLnNpbihmKSsoMC4wMTk5OTMtMC4wMDAxMDEqYSkqTWF0aC5zaW4oMipmKSswLjAwMDI4OSpNYXRoLnNpbigzKmYpLGg9MjMuNDM5MjkxMTExMTExMTEtMC4wMTMwMDQxNjY2NjY2NjY2NjYqYS0wLjAwMDAwMDE2Mzg4ODg4ODg4ODg4ODkqYSphKzAuMDAwMDAwNTAzNjExMTExMTExMTExMSphKmEqYTtyZXR1cm57TDA6bixNOmksZTp0LEM6cixlcHNpbG9uOmgsVDphfX1mdW5jdGlvbiBKZShlKXtsZXQgYT13ZShlKSx7TDA6bixDOmksVDp0fT1GZShhKSxmPW4raSxyPTEyNS4wNC0xOTM0LjEzNip0LGg9Zi0wLjAwNTY5LTAuMDA0NzgqTWF0aC5zaW4ocipRKTtyZXR1cm4gR2UoaCl9ZnVuY3Rpb24gRjAoZSl7bGV0IGE9d2UoZSkse0wwOm4sTTppLGU6dCxlcHNpbG9uOmZ9PUZlKGEpLHI9ZipRLGg9TWF0aC50YW4oci8yKSoqMixkPW4qUSxsPWkqUTtyZXR1cm4oaCpNYXRoLnNpbigyKmQpLTIqdCpNYXRoLnNpbihsKSs0KnQqaCpNYXRoLnNpbihsKSpNYXRoLmNvcygyKmQpLTAuNSpoKmgqTWF0aC5zaW4oNCpkKS0xLjI1KnQqdCpNYXRoLnNpbigyKmwpKSpHMCo0fWZ1bmN0aW9uIEowKGUsYSl7bGV0IG49YSxpPTAuOTg1NjQ3MzMyMDk5MDgzNztmb3IobGV0IHQ9MDt0PDg7dCsrKXtsZXQgcj0oSmUobiktZSs1NDApJTM2MC0xODA7aWYoTWF0aC5hYnMocik8MC4wMDAwMDAxKWJyZWFrO24tPXIvaSo4NjQwMDAwMH1yZXR1cm4gbn19KTt2YXIgUWU9cyhmdW5jdGlvbih5ZSl7T2JqZWN0LmRlZmluZVByb3BlcnR5KHllLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTt5ZS5rb3JlYUNpdmlsT2Zmc2V0TWluPW5hO3ZhciBRMD1be3llYXI6MTkwOCxtb250aDo0LGRheToxLG9mZnNldE1pbjo1MTB9LHt5ZWFyOjE5MTIsbW9udGg6MSxkYXk6MSxvZmZzZXRNaW46NTQwfSx7eWVhcjoxOTU0LG1vbnRoOjMsZGF5OjIxLG9mZnNldE1pbjo1MTB9LHt5ZWFyOjE5NjEsbW9udGg6OCxkYXk6MTAsb2Zmc2V0TWluOjU0MH1dLEswPTU0MCx6MD1be3N0YXJ0Ont5OjE5NDgsbW86NixkOjEsaDowfSxlbmQ6e3k6MTk0OCxtbzo5LGQ6MTMsaDowfX0se3N0YXJ0Ont5OjE5NDksbW86NCxkOjMsaDowfSxlbmQ6e3k6MTk0OSxtbzo5LGQ6MTEsaDowfX0se3N0YXJ0Ont5OjE5NTAsbW86NCxkOjEsaDowfSxlbmQ6e3k6MTk1MCxtbzo5LGQ6MTAsaDowfX0se3N0YXJ0Ont5OjE5NTEsbW86NSxkOjYsaDowfSxlbmQ6e3k6MTk1MSxtbzo5LGQ6OSxoOjB9fSx7c3RhcnQ6e3k6MTk1NSxtbzo1LGQ6NSxoOjB9LGVuZDp7eToxOTU1LG1vOjksZDo5LGg6MH19LHtzdGFydDp7eToxOTU2LG1vOjUsZDoyMCxoOjB9LGVuZDp7eToxOTU2LG1vOjksZDozMCxoOjB9fSx7c3RhcnQ6e3k6MTk1Nyxtbzo1LGQ6NSxoOjB9LGVuZDp7eToxOTU3LG1vOjksZDoyMixoOjB9fSx7c3RhcnQ6e3k6MTk1OCxtbzo1LGQ6NCxoOjB9LGVuZDp7eToxOTU4LG1vOjksZDoyMSxoOjB9fSx7c3RhcnQ6e3k6MTk1OSxtbzo1LGQ6MyxoOjB9LGVuZDp7eToxOTU5LG1vOjksZDoyMCxoOjB9fSx7c3RhcnQ6e3k6MTk2MCxtbzo1LGQ6MSxoOjB9LGVuZDp7eToxOTYwLG1vOjksZDoxOCxoOjB9fSx7c3RhcnQ6e3k6MTk4Nyxtbzo1LGQ6MTAsaDoyfSxlbmQ6e3k6MTk4NyxtbzoxMCxkOjExLGg6M319LHtzdGFydDp7eToxOTg4LG1vOjUsZDo4LGg6Mn0sZW5kOnt5OjE5ODgsbW86MTAsZDo5LGg6M319XTtmdW5jdGlvbiB6KGUsYSxuLGkpe3JldHVybigoZSoxMisoYS0xKSkqMzErKG4tMSkpKjI0K2l9ZnVuY3Rpb24gZWEoZSxhLG4pe2xldCBpPXooZSxhLG4sMCksdD1LMDtmb3IobGV0IGYgb2YgUTApaWYoaT49eihmLnllYXIsZi5tb250aCxmLmRheSwwKSl0PWYub2Zmc2V0TWluO2Vsc2UgYnJlYWs7cmV0dXJuIHR9ZnVuY3Rpb24gYWEoZSxhLG4saSl7bGV0IHQ9eihlLGEsbixpKTtmb3IobGV0IGYgb2YgejApaWYodD49eihmLnN0YXJ0LnksZi5zdGFydC5tbyxmLnN0YXJ0LmQsZi5zdGFydC5oKSYmdDx6KGYuZW5kLnksZi5lbmQubW8sZi5lbmQuZCxmLmVuZC5oKSlyZXR1cm4hMDtyZXR1cm4hMX1mdW5jdGlvbiBuYShlLGEsbixpKXtyZXR1cm4gZWEoZSxhLG4pKyhhYShlLGEsbixpKT82MDowKX19KTt2YXIgV2U9cyhmdW5jdGlvbih3KXtPYmplY3QuZGVmaW5lUHJvcGVydHkodywiX19lc01vZHVsZSIse3ZhbHVlOiEwfSk7dy5ERUZBVUxUX0xPTkdJVFVERT12b2lkIDA7dy5yZXNvbHZlSW5zdGFudD10YTt2YXIgemU9cmUoKSxlMD1RZSgpLGdlPTYwMDAwLGlhPTEzNSxLZT01NDA7dy5ERUZBVUxUX0xPTkdJVFVERT0xMjcuNTtmdW5jdGlvbiB0YShlLGEsbixpLHQsZil7bGV0IHI9RGF0ZS5VVEMoZSxhLTEsbixpLHQsMCk7aWYoIWYpe2xldCBXPXItS2UqZ2UsRT1XK2lhKjQqZ2U7cmV0dXJue2luc3RhbnRVVENtczpXLGFwcGFyZW50TXM6RX19bGV0IGg9Zi5sb25naXR1ZGU/P3cuREVGQVVMVF9MT05HSVRVREUsZD1mLmFwcGx5RXF1YXRpb25PZlRpbWU/PyEwLGs9Zi5hcHBseUhpc3RvcmljYWxEc3Q/PyEwP2UwLmtvcmVhQ2l2aWxPZmZzZXRNaW4oZSxhLG4saSk6S2UsbT1yLWsqZ2UscT1kP3plLmVxdWF0aW9uT2ZUaW1lTWludXRlcyhtKTowLHk9bSsoaCo0K3EpKmdlO3JldHVybntpbnN0YW50VVRDbXM6bSxhcHBhcmVudE1zOnl9fX0pO3ZhciBiZT1zKGZ1bmN0aW9uKGhlKXtPYmplY3QuZGVmaW5lUHJvcGVydHkoaGUsIl9fZXNNb2R1bGUiLHt2YWx1ZTohMH0pO2hlLmdhbmppSW5kZXhPZj1kYTtoZS5waWxsYXJGcm9tR2Fuamk9ZmE7dmFyIFU9WCgpO2Z1bmN0aW9uIGRhKGUsYSl7aWYoKGUtYSklMiE9PTApdGhyb3cgUmFuZ2VFcnJvcihg7KG07J6s7ZWY7KeAIOyViuuKlCDsspzqsITCt+yngOyngCDsobDtlansnoXri4jri6Q6ICR7VS5IRUFWRU5MWV9TVEVNU1tlXX0ke1UuRUFSVEhMWV9CUkFOQ0hFU1thXX1gKTtyZXR1cm4oKDYqZS01KmEpJTYwKzYwKSU2MH1mdW5jdGlvbiBmYShlKXtyZXR1cm57aGVhdmVubHlTdGVtOlUuSEVBVkVOTFlfU1RFTVNbZSUxMF0sZWFydGhseUJyYW5jaDpVLkVBUlRITFlfQlJBTkNIRVNbZSUxMl19fX0pO3ZhciBvZT1zKGZ1bmN0aW9uKHUpe09iamVjdC5kZWZpbmVQcm9wZXJ0eSh1LCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTt1LlNPTEFSX1RFUk1fTkFNRVNfSEFOSkE9dS5TT0xBUl9URVJNX05BTUVTPXZvaWQgMDt1LnNvbGFyVGVybUluc3RhbnRNcz1sZTt1LmdldFNvbGFyVGVybT1kMDt1LmdldFNvbGFyVGVybXNPZlllYXI9bGE7dS5zYWp1WWVhckZvckluc3RhbnQ9b2E7dS5zYWp1TW9udGhGb3JJbnN0YW50PXhhO3ZhciBpMD1yZSgpLHA9TSgpLHQwPVJlKCksY2E9MTAwLHJhPTk5OTksYTA9NjAwMDAsbjA9bmV3IE1hcDtmdW5jdGlvbiBnYShlKXtwLmFzc2VydEludGVnZXJJblJhbmdlKGUsY2EscmEsIuygiOq4sCDsl7Drj4QoeWVhcikiKX11LlNPTEFSX1RFUk1fTkFNRVM9WyLshoztlZwiLCLrjIDtlZwiLCLsnoXstpgiLCLsmrDsiJgiLCLqsr3suakiLCLstpjrtoQiLCLssq3rqoUiLCLqs6HsmrAiLCLsnoXtlZgiLCLshozrp4wiLCLrp53sooUiLCLtlZjsp4AiLCLshozshJwiLCLrjIDshJwiLCLsnoXstpQiLCLsspjshJwiLCLrsLHroZwiLCLstpTrtoQiLCLtlZzroZwiLCLsg4HqsJUiLCLsnoXrj5kiLCLshozshKQiLCLrjIDshKQiLCLrj5nsp4AiXTt1LlNPTEFSX1RFUk1fTkFNRVNfSEFOSkE9WyLlsI/lr5IiLCLlpKflr5IiLCLnq4vmmKUiLCLpm6jmsLQiLCLpqZron4QiLCLmmKXliIYiLCLmt7jmmI4iLCLnqYDpm6giLCLnq4vlpI8iLCLlsI/mu78iLCLoipLnqK4iLCLlpI/oh7MiLCLlsI/mmpEiLCLlpKfmmpEiLCLnq4vnp4siLCLomZXmmpEiLCLnmb3pnLIiLCLnp4vliIYiLCLlr5LpnLIiLCLpnJzpmY0iLCLnq4vlhqwiLCLlsI/pm6oiLCLlpKfpm6oiLCLlhqzoh7MiXTt2YXIgaGE9MjtmdW5jdGlvbiBiYShlKXtyZXR1cm4gcC5hc3NlcnRJbnRlZ2VySW5SYW5nZShlLDAsMjMsIuygiOq4sCDsnbjrjbHsiqQoaW5kZXgpIiksKDI4NSsxNSplKSUzNjB9ZnVuY3Rpb24gbGUoZSxhKXtnYShlKTtsZXQgbj1iYShhKSxpPWUqMjQrYSx0PW4wLmdldChpKTtpZih0IT09dm9pZCAwKXJldHVybiB0O2xldCBmPU1hdGguZmxvb3IoYS8yKSxyPURhdGUuVVRDKGUsZiwxNSwwLDAsMCksZD0oTWF0aC5yb3VuZChpMC5zb2x2ZVNvbGFyTG9uZ2l0dWRlSW5zdGFudChuLHIpL2EwKSt0MC5zb2xhclRlcm1Db3JyZWN0aW9uTWludXRlcyhlLGEpKSphMDtyZXR1cm4gbjAuc2V0KGksZCksZH1mdW5jdGlvbiBkMChlLGEpe2xldCBuPWxlKGUsYSk7cmV0dXJue2luZGV4OmEsbmFtZTp1LlNPTEFSX1RFUk1fTkFNRVNbYV0saGFuamE6dS5TT0xBUl9URVJNX05BTUVTX0hBTkpBW2FdLGRhdGU6bmV3IERhdGUobil9fWZ1bmN0aW9uIGxhKGUpe3JldHVybiBBcnJheS5mcm9tKHtsZW5ndGg6MjR9LChhLG4pPT5kMChlLG4pKX1mdW5jdGlvbiBvYShlLGEpe3AuYXNzZXJ0RmluaXRlTnVtYmVyKGUsIuygiOuMgCDsiJzqsIQoaW5zdGFudE1zKSIpO2xldCBuPWxlKGEsaGEpO3JldHVybiBlPG4/YS0xOmF9dmFyIGphPVtbMiwxXSxbNCwyXSxbNiwzXSxbOCw0XSxbMTAsNV0sWzEyLDZdLFsxNCw3XSxbMTYsOF0sWzE4LDldLFsyMCwxMF0sWzIyLDExXSxbMCwxMl1dO2Z1bmN0aW9uIHhhKGUpe3AuYXNzZXJ0RmluaXRlTnVtYmVyKGUsIuygiOuMgCDsiJzqsIQoaW5zdGFudE1zKSIpO2xldCBhPW5ldyBEYXRlKGUpLmdldFVUQ0Z1bGxZZWFyKCksbj0tMS8wLGk9MTI7Zm9yKGxldCB0IG9mW2EtMSxhLGErMV0pZm9yKGxldFtmLHJdb2YgamEpe2xldCBoPWxlKHQsZik7aWYoaDw9ZSYmaD5uKW49aCxpPXJ9cmV0dXJuIGl9fSk7dmFyIGMwPXMoZnVuY3Rpb24oTWUpe09iamVjdC5kZWZpbmVQcm9wZXJ0eShNZSwiX19lc01vZHVsZSIse3ZhbHVlOiEwfSk7TWUuY29tcHV0ZUZvdXJQaWxsYXJzPUVhO3ZhciBqPVgoKSxmMD1iZSgpLGplPW9lKCksc2E9ODY0MDAwMDA7ZnVuY3Rpb24geGUoZSxhKXtyZXR1cm4oZSVhK2EpJWF9ZnVuY3Rpb24ga2EoZSl7cmV0dXJue2hlYXZlbmx5U3RlbTpqLkhFQVZFTkxZX1NURU1TW3hlKGUtNCwxMCldLGVhcnRobHlCcmFuY2g6ai5FQVJUSExZX0JSQU5DSEVTW3hlKGUtNCwxMildfX1mdW5jdGlvbiBtYShlLGEpe2xldCB0PSh4ZShlLTQsMTApJTUqMithKzEpJTEwO3JldHVybntoZWF2ZW5seVN0ZW06ai5IRUFWRU5MWV9TVEVNU1t0XSxlYXJ0aGx5QnJhbmNoOmouTU9OVEhfQlJBTkNIRVNbYV19fWZ1bmN0aW9uIFlhKGUsYSxuKXtsZXQgaT1EYXRlLlVUQyhqLkRBWV9QSUxMQVJfQU5DSE9SLnllYXIsai5EQVlfUElMTEFSX0FOQ0hPUi5tb250aC0xLGouREFZX1BJTExBUl9BTkNIT1IuZGF5KSx0PURhdGUuVVRDKGUsYS0xLG4pLGY9TWF0aC5yb3VuZCgodC1pKS9zYSk7cmV0dXJuIHhlKGouREFZX1BJTExBUl9BTkNIT1IuZ2FuamlJbmRleCtmLDYwKX1mdW5jdGlvbiB1YShlLGEpe2xldCBuPW5ldyBEYXRlKGUpLGk9WWEobi5nZXRVVENGdWxsWWVhcigpLG4uZ2V0VVRDTW9udGgoKSsxLG4uZ2V0VVRDRGF0ZSgpKSx0PW4uZ2V0VVRDSG91cnMoKT49MjMsZj0oaSsxKSU2MCxyPWksaD1pO2lmKHQpe2lmKGE9PT0iamFzaSIpcj1mLGg9ZjtlbHNlIGlmKGE9PT0ic3BsaXRKYXNpIiloPWZ9cmV0dXJue3BpbGxhcjpmMC5waWxsYXJGcm9tR2FuamkociksZGF5U3RlbUluZGV4OmglMTB9fWZ1bmN0aW9uIFphKGUpe2xldCBhPW5ldyBEYXRlKGUpLG49YS5nZXRVVENIb3VycygpKjYwK2EuZ2V0VVRDTWludXRlcygpO3JldHVybiBNYXRoLmZsb29yKChuKzYwKSUxNDQwLzEyMCl9ZnVuY3Rpb24gX2EoZSxhKXtsZXQgaT0oZSU1KjIrYSklMTA7cmV0dXJue2hlYXZlbmx5U3RlbTpqLkhFQVZFTkxZX1NURU1TW2ldLGVhcnRobHlCcmFuY2g6ai5FQVJUSExZX0JSQU5DSEVTW2FdfX1mdW5jdGlvbiBFYShlLGEsbil7bGV0IGk9amUuc2FqdVllYXJGb3JJbnN0YW50KGUuaW5zdGFudFVUQ21zLGEpLHQ9amUuc2FqdU1vbnRoRm9ySW5zdGFudChlLmluc3RhbnRVVENtcyksZj1rYShpKSxyPW1hKGksdCkse3BpbGxhcjpoLGRheVN0ZW1JbmRleDpkfT11YShlLmFwcGFyZW50TXMsbiksbD1aYShlLmFwcGFyZW50TXMpLGs9X2EoZCxsKTtyZXR1cm57eWVhcjpmLG1vbnRoOnIsZGF5OmgsaG91cjprfX19KTt2YXIgVmU9cyhmdW5jdGlvbihuZSl7T2JqZWN0LmRlZmluZVByb3BlcnR5KG5lLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtuZS5nZXRUZW5Hb2Q9YWU7bmUuZ2V0QnJhbmNoVGVuR29kPWVlO25lLmdldFRlbkdvZENoYXJ0PVRhO3ZhciBPPVgoKSxMPXRlKCkscjA9TSgpO2Z1bmN0aW9uIGFlKGUsYSl7bGV0IG49TC5nZXRIZWF2ZW5seVN0ZW1FbGVtZW50KGUpLGk9TC5nZXRIZWF2ZW5seVN0ZW1FbGVtZW50KGEpLHQ9TC5nZXRIZWF2ZW5seVN0ZW1ZaW5ZYW5nKGUpPT09TC5nZXRIZWF2ZW5seVN0ZW1ZaW5ZYW5nKGEpO2lmKGk9PT1uKXJldHVybiB0PyLruYTqsqwiOiLqsoHsnqwiO2lmKE8uRUxFTUVOVF9HRU5FUkFURVNbbl09PT1pKXJldHVybiB0PyLsi53si6AiOiLsg4HqtIAiO2lmKE8uRUxFTUVOVF9DT05UUk9MU1tuXT09PWkpcmV0dXJuIHQ/Iu2OuOyerCI6IuygleyerCI7aWYoTy5FTEVNRU5UX0NPTlRST0xTW2ldPT09bilyZXR1cm4gdD8i7Y646rSAIjoi7KCV6rSAIjtyZXR1cm4gdD8i7Y647J24Ijoi7KCV7J24In1mdW5jdGlvbiBlZShlLGEpe3JldHVybiByMC5hc3NlcnRFYXJ0aGx5QnJhbmNoKGEpLGFlKGUsTy5CUkFOQ0hfTUFJTl9TVEVNW2FdKX1mdW5jdGlvbiBUYShlKXtsZXQgYT1lLmRheS5oZWF2ZW5seVN0ZW07cmV0dXJue3llYXI6e3N0ZW06YWUoYSxlLnllYXIuaGVhdmVubHlTdGVtKSxicmFuY2g6ZWUoYSxlLnllYXIuZWFydGhseUJyYW5jaCl9LG1vbnRoOntzdGVtOmFlKGEsZS5tb250aC5oZWF2ZW5seVN0ZW0pLGJyYW5jaDplZShhLGUubW9udGguZWFydGhseUJyYW5jaCl9LGRheTp7c3RlbToi7J286rCEIixicmFuY2g6ZWUoYSxlLmRheS5lYXJ0aGx5QnJhbmNoKX0saG91cjp7c3RlbTphZShhLGUuaG91ci5oZWF2ZW5seVN0ZW0pLGJyYW5jaDplZShhLGUuaG91ci5lYXJ0aGx5QnJhbmNoKX19fX0pO3ZhciBVZT1zKGZ1bmN0aW9uKE5lKXtPYmplY3QuZGVmaW5lUHJvcGVydHkoTmUsIl9fZXNNb2R1bGUiLHt2YWx1ZTohMH0pO05lLmdldFZvaWRCcmFuY2hlcz1TYTt2YXIgSD1YKCksZzA9YmUoKSxzZT1NKCk7ZnVuY3Rpb24gU2EoZSxhKXtzZS5hc3NlcnRIZWF2ZW5seVN0ZW0oZSwi7J286rCEKGRheVN0ZW0pIiksc2UuYXNzZXJ0RWFydGhseUJyYW5jaChhLCLsnbzsp4AoZGF5QnJhbmNoKSIpO2xldCBuPWcwLmdhbmppSW5kZXhPZihILkhFQVZFTkxZX1NURU1TLmluZGV4T2YoZSksSC5FQVJUSExZX0JSQU5DSEVTLmluZGV4T2YoYSkpLGk9KG4tbiUxMCklMTI7cmV0dXJuW0guRUFSVEhMWV9CUkFOQ0hFU1soaSsxMCklMTJdLEguRUFSVEhMWV9CUkFOQ0hFU1soaSsxMSklMTJdXX19KTt2YXIgTGU9cyhmdW5jdGlvbihwZSl7T2JqZWN0LmRlZmluZVByb3BlcnR5KHBlLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtwZS5nZXRMdWNrUGlsbGFycz1SYTt2YXIga2U9WCgpLG1lPWJlKCksYjA9b2UoKSxfPU0oKSxoMD04NjQwMDAwMCxYYT1bMCwyLDQsNiw4LDEwLDEyLDE0LDE2LDE4LDIwLDIyXTtmdW5jdGlvbiBBYShlKXtsZXQgYT1bXTtmb3IobGV0IG49ZS0xO248PWUrMTtuKyspZm9yKGxldCBpIG9mIFhhKWEucHVzaChiMC5zb2xhclRlcm1JbnN0YW50TXMobixpKSk7cmV0dXJuIGEuc29ydCgobixpKT0+bi1pKX1mdW5jdGlvbiBSYShlKXtsZXR7aW5zdGFudFVUQ21zOmEsYmlydGhZZWFyOm4sbW9udGhQaWxsYXI6aSxzYWp1WWVhclN0ZW1JbmRleDp0LGdlbmRlcjpmLGNvdW50OnI9MTB9PWU7Xy5hc3NlcnRGaW5pdGVOdW1iZXIoYSwi7Lac7IOdIOygiOuMgCDsiJzqsIQoaW5zdGFudFVUQ21zKSIpLF8uYXNzZXJ0SW50ZWdlckluUmFuZ2UobiwxMDEsOTk5OCwi7J6F66ClIOyWkeugpSDsl7Drj4QoYmlydGhZZWFyKSIpLF8uYXNzZXJ0UGlsbGFyKGksIuyblOyjvChtb250aFBpbGxhcikiKSxfLmFzc2VydEludGVnZXJJblJhbmdlKHQsMCw5LCLsgqzso7wg7Jew6rCEIOyduOuNseyKpChzYWp1WWVhclN0ZW1JbmRleCkiKSxfLmFzc2VydEdlbmRlcihmKSxfLmFzc2VydEludGVnZXJJblJhbmdlKHIsMSwxMjAsIuuMgOyatCDqsJzsiJgoY291bnQpIik7bGV0IGg9dCUyPT09MCxkPWY9PT0ibWFsZSIsbD1oJiZkfHwhaCYmIWQsaz1BYShuKSxtO2lmKGwpe2xldCBZPWsuZmluZCgoUyk9PlM+YSk7bT1ZPyhZLWEpL2gwOjB9ZWxzZXtsZXQgWT1bLi4ua10ucmV2ZXJzZSgpLmZpbmQoKFMpPT5TPD1hKTttPVk/KGEtWSkvaDA6MH1sZXQgcT1NYXRoLm1heCgxLE1hdGgucm91bmQobS8zKSkseT1NYXRoLmZsb29yKG0vMyksVz0obS15KjMpKjQsRT1NYXRoLmZsb29yKFcpLEQ9TWF0aC5yb3VuZCgoVy1FKSozMCk7aWYoRD49MzApRC09MzAsRSs9MTtpZihFPj0xMilFLT0xMix5Kz0xO2xldCBDPW1lLmdhbmppSW5kZXhPZihrZS5IRUFWRU5MWV9TVEVNUy5pbmRleE9mKGkuaGVhdmVubHlTdGVtKSxrZS5FQVJUSExZX0JSQU5DSEVTLmluZGV4T2YoaS5lYXJ0aGx5QnJhbmNoKSksST1bXTtmb3IobGV0IFk9MDtZPHI7WSsrKXtsZXQgUz1ZKzEsRz1sPyhDK1MpJTYwOigoQy1TKSU2MCs2MCklNjAsWGU9bWUucGlsbGFyRnJvbUdhbmppKEcpO0kucHVzaCh7YWdlOnErWSoxMCxwaWxsYXI6WGUsa29yZWFuOmAke1hlLmhlYXZlbmx5U3RlbX0ke1hlLmVhcnRobHlCcmFuY2h9YH0pfXJldHVybntmb3J3YXJkOmwsc3RhcnRBZ2U6cSxzdGFydFllYXJzOnksc3RhcnRNb250aHM6RSxzdGFydERheXM6RCxwaWxsYXJzOkl9fX0pO3ZhciBaMD1zKGZ1bmN0aW9uKGMpe09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtjLkRFRkFVTFRfTE9OR0lUVURFPWMuZ2V0THVja1BpbGxhcnM9Yy5nZXRWb2lkQnJhbmNoZXM9Yy5nZXRUZW5Hb2RDaGFydD1jLmdldEJyYW5jaFRlbkdvZD1jLmdldFRlbkdvZD1jLmVxdWF0aW9uT2ZUaW1lTWludXRlcz1jLmFwcGFyZW50U29sYXJMb25naXR1ZGU9Yy5TT0xBUl9URVJNX05BTUVTX0hBTkpBPWMuU09MQVJfVEVSTV9OQU1FUz1jLmdldFNvbGFyVGVybXNPZlllYXI9Yy5nZXRTb2xhclRlcm09Yy5MVU5BUl9NQVhfWUVBUj1jLkxVTkFSX01JTl9ZRUFSPWMuaXNWYWxpZFNvbGFyRGF0ZT1jLnNvbGFyVG9MdW5hcj1jLmx1bmFyVG9Tb2xhcj1jLmdldEVhcnRobHlCcmFuY2hFbGVtZW50PWMuZ2V0RWFydGhseUJyYW5jaFlpbllhbmc9Yy5nZXRIZWF2ZW5seVN0ZW1FbGVtZW50PWMuZ2V0SGVhdmVubHlTdGVtWWluWWFuZz1jLlRFTl9HT0RfSEFOSkE9Yy5GSVZFX0VMRU1FTlRTPWMuWUlOX1lBTkc9Yy5FQVJUSExZX0JSQU5DSEVTX0hBTkpBPWMuRUFSVEhMWV9CUkFOQ0hFUz1jLkhFQVZFTkxZX1NURU1TX0hBTkpBPWMuSEVBVkVOTFlfU1RFTVM9dm9pZCAwO2MuY2FsY3VsYXRlRm91clBpbGxhcnM9TmE7Yy5mb3VyUGlsbGFyc1RvU3RyaW5nPXUwO3ZhciBSPVgoKSxCPXRlKCksRWU9QWUoKSxsMD1jZSgpLF9lPVJlKCksbzA9V2UoKSxqMD1jMCgpLHgwPVZlKCksczA9VWUoKSxrMD1MZSgpLG89TSgpLFA9WCgpO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJIRUFWRU5MWV9TVEVNUyIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIFAuSEVBVkVOTFlfU1RFTVN9fSk7T2JqZWN0LmRlZmluZVByb3BlcnR5KGMsIkhFQVZFTkxZX1NURU1TX0hBTkpBIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gUC5IRUFWRU5MWV9TVEVNU19IQU5KQX19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiRUFSVEhMWV9CUkFOQ0hFUyIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIFAuRUFSVEhMWV9CUkFOQ0hFU319KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiRUFSVEhMWV9CUkFOQ0hFU19IQU5KQSIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIFAuRUFSVEhMWV9CUkFOQ0hFU19IQU5KQX19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiWUlOX1lBTkciLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiBQLllJTl9ZQU5HfX0pO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJGSVZFX0VMRU1FTlRTIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gUC5GSVZFX0VMRU1FTlRTfX0pO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJURU5fR09EX0hBTkpBIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gUC5URU5fR09EX0hBTkpBfX0pO3ZhciBUZT10ZSgpO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJnZXRIZWF2ZW5seVN0ZW1ZaW5ZYW5nIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gVGUuZ2V0SGVhdmVubHlTdGVtWWluWWFuZ319KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiZ2V0SGVhdmVubHlTdGVtRWxlbWVudCIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIFRlLmdldEhlYXZlbmx5U3RlbUVsZW1lbnR9fSk7T2JqZWN0LmRlZmluZVByb3BlcnR5KGMsImdldEVhcnRobHlCcmFuY2hZaW5ZYW5nIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gVGUuZ2V0RWFydGhseUJyYW5jaFlpbllhbmd9fSk7T2JqZWN0LmRlZmluZVByb3BlcnR5KGMsImdldEVhcnRobHlCcmFuY2hFbGVtZW50Iix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gVGUuZ2V0RWFydGhseUJyYW5jaEVsZW1lbnR9fSk7dmFyIE9lPUFlKCk7T2JqZWN0LmRlZmluZVByb3BlcnR5KGMsImx1bmFyVG9Tb2xhciIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIE9lLmx1bmFyVG9Tb2xhcn19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywic29sYXJUb0x1bmFyIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gT2Uuc29sYXJUb0x1bmFyfX0pO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJpc1ZhbGlkU29sYXJEYXRlIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gT2UuaXNWYWxpZFNvbGFyRGF0ZX19KTt2YXIgbTA9Y2UoKTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiTFVOQVJfTUlOX1lFQVIiLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiBtMC5MVU5BUl9NSU5fWUVBUn19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiTFVOQVJfTUFYX1lFQVIiLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiBtMC5MVU5BUl9NQVhfWUVBUn19KTt2YXIgU2U9b2UoKTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiZ2V0U29sYXJUZXJtIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gU2UuZ2V0U29sYXJUZXJtfX0pO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJnZXRTb2xhclRlcm1zT2ZZZWFyIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gU2UuZ2V0U29sYXJUZXJtc09mWWVhcn19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiU09MQVJfVEVSTV9OQU1FUyIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIFNlLlNPTEFSX1RFUk1fTkFNRVN9fSk7T2JqZWN0LmRlZmluZVByb3BlcnR5KGMsIlNPTEFSX1RFUk1fTkFNRVNfSEFOSkEiLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiBTZS5TT0xBUl9URVJNX05BTUVTX0hBTkpBfX0pO3ZhciBZMD1yZSgpO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJhcHBhcmVudFNvbGFyTG9uZ2l0dWRlIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gWTAuYXBwYXJlbnRTb2xhckxvbmdpdHVkZX19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiZXF1YXRpb25PZlRpbWVNaW51dGVzIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4gWTAuZXF1YXRpb25PZlRpbWVNaW51dGVzfX0pO3ZhciBIZT1WZSgpO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJnZXRUZW5Hb2QiLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiBIZS5nZXRUZW5Hb2R9fSk7T2JqZWN0LmRlZmluZVByb3BlcnR5KGMsImdldEJyYW5jaFRlbkdvZCIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIEhlLmdldEJyYW5jaFRlbkdvZH19KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiZ2V0VGVuR29kQ2hhcnQiLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiBIZS5nZXRUZW5Hb2RDaGFydH19KTt2YXIgeWE9VWUoKTtPYmplY3QuZGVmaW5lUHJvcGVydHkoYywiZ2V0Vm9pZEJyYW5jaGVzIix7ZW51bWVyYWJsZTohMCxnZXQ6ZnVuY3Rpb24oKXtyZXR1cm4geWEuZ2V0Vm9pZEJyYW5jaGVzfX0pO3ZhciBXYT1MZSgpO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJnZXRMdWNrUGlsbGFycyIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIFdhLmdldEx1Y2tQaWxsYXJzfX0pO3ZhciBNYT1XZSgpO09iamVjdC5kZWZpbmVQcm9wZXJ0eShjLCJERUZBVUxUX0xPTkdJVFVERSIse2VudW1lcmFibGU6ITAsZ2V0OmZ1bmN0aW9uKCl7cmV0dXJuIE1hLkRFRkFVTFRfTE9OR0lUVURFfX0pO2Z1bmN0aW9uIFZhKGUpe2lmKGU9PT1udWxsfHx0eXBlb2YgZSE9PSJvYmplY3QiKXRocm93IFR5cGVFcnJvcigi7IOd64WE7JuU7J287IucIOygleuztChiaXJ0aEluZm8p64qUIOqwneyytOyXrOyVvCDtlanri4jri6QuIik7bGV0e3llYXI6YSxtb250aDpuLGRheTppLGhvdXI6dCxtaW51dGU6Zn09ZTtpZihlLmlzTHVuYXIhPT12b2lkIDApby5hc3NlcnRCb29sZWFuKGUuaXNMdW5hciwi7J2M66ClIOyXrOu2gChpc0x1bmFyKSIpO2lmKGUuaXNMZWFwTW9udGghPT12b2lkIDApby5hc3NlcnRCb29sZWFuKGUuaXNMZWFwTW9udGgsIuycpOuLrCDsl6zrtoAoaXNMZWFwTW9udGgpIik7aWYoZS5kYXlCb3VuZGFyeSE9PXZvaWQgMClvLmFzc2VydERheUJvdW5kYXJ5KGUuZGF5Qm91bmRhcnkpO2lmKGUuZ2VuZGVyIT09dm9pZCAwKW8uYXNzZXJ0R2VuZGVyKGUuZ2VuZGVyKTtpZihlLnRydWVTb2xhclRpbWUhPT12b2lkIDApe2xldHt0cnVlU29sYXJUaW1lOmR9PWU7aWYoZD09PW51bGx8fHR5cGVvZiBkIT09Im9iamVjdCJ8fEFycmF5LmlzQXJyYXkoZCkpdGhyb3cgVHlwZUVycm9yKCLsp4Ttg5zslpHsi5wg7Ji17IWYKHRydWVTb2xhclRpbWUp7J2AIOqwneyytOyXrOyVvCDtlanri4jri6QuIik7aWYoZC5sb25naXR1ZGUhPT12b2lkIDApe2lmKG8uYXNzZXJ0RmluaXRlTnVtYmVyKGQubG9uZ2l0dWRlLCLstpzsg53sp4Ag6rK964+EKHRydWVTb2xhclRpbWUubG9uZ2l0dWRlKSIpLGQubG9uZ2l0dWRlPC0xODB8fGQubG9uZ2l0dWRlPjE4MCl0aHJvdyBSYW5nZUVycm9yKGDstpzsg53sp4Ag6rK964+EKHRydWVTb2xhclRpbWUubG9uZ2l0dWRlKeuKlCAtMTgwfjE4MCDrspTsnITsl6zslbwg7ZWp64uI64ukOiAke2QubG9uZ2l0dWRlfWApfW8uYXNzZXJ0T3B0aW9uYWxCb29sZWFuKGQuYXBwbHlFcXVhdGlvbk9mVGltZSwi6reg7Iuc7LCoIOuztOyglSDsl6zrtoAodHJ1ZVNvbGFyVGltZS5hcHBseUVxdWF0aW9uT2ZUaW1lKSIpLG8uYXNzZXJ0T3B0aW9uYWxCb29sZWFuKGQuYXBwbHlIaXN0b3JpY2FsRHN0LCLqs7zqsbAg7ZGc7KSA7IucwrfshJzrqLjtg4DsnoQg67O07KCVIOyXrOu2gCh0cnVlU29sYXJUaW1lLmFwcGx5SGlzdG9yaWNhbERzdCkiKX1sZXQgcj1fZS5TT0xBUl9URVJNX0RBVEFfTUlOX1lFQVIsaD1lLmlzTHVuYXI/bDAuTFVOQVJfTUFYX1lFQVI6X2UuU09MQVJfVEVSTV9EQVRBX01BWF9ZRUFSO2lmKCFOdW1iZXIuaXNJbnRlZ2VyKGEpfHxhPHJ8fGE+aCl0aHJvdyBSYW5nZUVycm9yKGDsl7Drj4QoeWVhcinripQgJHtyfX4ke2h9IOygleyImOyXrOyVvCDtlanri4jri6Q6ICR7YX1gKTtpZighTnVtYmVyLmlzSW50ZWdlcih0KXx8dDwwfHx0PjIzKXRocm93IFJhbmdlRXJyb3IoYOyLnChob3VyKeuKlCAwfjIzIOygleyImOyXrOyVvCDtlanri4jri6Q6ICR7dH1gKTtpZighTnVtYmVyLmlzSW50ZWdlcihmKXx8ZjwwfHxmPjU5KXRocm93IFJhbmdlRXJyb3IoYOu2hChtaW51dGUp7J2AIDB+NTkg7KCV7IiY7Jes7JW8IO2VqeuLiOuLpDogJHtmfWApO2lmKGUuaXNMdW5hcil7aWYoIU51bWJlci5pc0ludGVnZXIobil8fG48MXx8bj4xMil0aHJvdyBSYW5nZUVycm9yKGDsm5QobW9udGgp7J2AIDF+MTIg7KCV7IiY7Jes7JW8IO2VqeuLiOuLpDogJHtufWApO2lmKCFOdW1iZXIuaXNJbnRlZ2VyKGkpfHxpPDF8fGk+MzApdGhyb3cgUmFuZ2VFcnJvcihg7J2M66ClIOydvChkYXkp7J2AIDF+MzAg7KCV7IiY7Jes7JW8IO2VqeuLiOuLpDogJHtpfWApfWVsc2UgaWYoIUVlLmlzVmFsaWRTb2xhckRhdGUoYSxuLGkpKXRocm93IFJhbmdlRXJyb3IoYOycoO2aqO2VmOyngCDslYrsnYAg7JaR66ClIOuCoOynnOyeheuLiOuLpDogJHthfS0ke259LSR7aX1gKX1mdW5jdGlvbiBZZShlKXtyZXR1cm4gUi5IRUFWRU5MWV9TVEVNU19IQU5KQVtSLkhFQVZFTkxZX1NURU1TLmluZGV4T2YoZS5oZWF2ZW5seVN0ZW0pXStSLkVBUlRITFlfQlJBTkNIRVNfSEFOSkFbUi5FQVJUSExZX0JSQU5DSEVTLmluZGV4T2YoZS5lYXJ0aGx5QnJhbmNoKV19ZnVuY3Rpb24gdWUoZSl7cmV0dXJue3N0ZW06Qi5nZXRIZWF2ZW5seVN0ZW1FbGVtZW50KGUuaGVhdmVubHlTdGVtKSxicmFuY2g6Qi5nZXRFYXJ0aGx5QnJhbmNoRWxlbWVudChlLmVhcnRobHlCcmFuY2gpfX1mdW5jdGlvbiBaZShlKXtyZXR1cm57c3RlbTpCLmdldEhlYXZlbmx5U3RlbVlpbllhbmcoZS5oZWF2ZW5seVN0ZW0pLGJyYW5jaDpCLmdldEVhcnRobHlCcmFuY2hZaW5ZYW5nKGUuZWFydGhseUJyYW5jaCl9fWZ1bmN0aW9uIE5hKGUpe1ZhKGUpO2xldHtob3VyOmEsbWludXRlOm59PWUse3llYXI6aSxtb250aDp0LGRheTpmfT1lO2lmKGUuaXNMdW5hcil7bGV0IEc9RWUubHVuYXJUb1NvbGFyKGksdCxmLGUuaXNMZWFwTW9udGg/PyExKTtpPUcueWVhcix0PUcubW9udGgsZj1HLmRheX1sZXQgcj1vMC5yZXNvbHZlSW5zdGFudChpLHQsZixhLG4sZS50cnVlU29sYXJUaW1lKSxoPWUuZGF5Qm91bmRhcnk/PyJtaWRuaWdodCIsZD1qMC5jb21wdXRlRm91clBpbGxhcnMocixpLGgpLGw9e3llYXI6ZC55ZWFyLG1vbnRoOmQubW9udGgsZGF5OmQuZGF5LGhvdXI6ZC5ob3VyfSxrPXgwLmdldFRlbkdvZENoYXJ0KGwpLG09czAuZ2V0Vm9pZEJyYW5jaGVzKGQuZGF5LmhlYXZlbmx5U3RlbSxkLmRheS5lYXJ0aGx5QnJhbmNoKSxxO2lmKGUuZ2VuZGVyKXE9azAuZ2V0THVja1BpbGxhcnMoe2luc3RhbnRVVENtczpyLmluc3RhbnRVVENtcyxiaXJ0aFllYXI6aSxtb250aFBpbGxhcjpkLm1vbnRoLHNhanVZZWFyU3RlbUluZGV4OlIuSEVBVkVOTFlfU1RFTVMuaW5kZXhPZihkLnllYXIuaGVhdmVubHlTdGVtKSxnZW5kZXI6ZS5nZW5kZXJ9KTtsZXQgeT1gJHtkLnllYXIuaGVhdmVubHlTdGVtfSR7ZC55ZWFyLmVhcnRobHlCcmFuY2h9YCxXPWAke2QubW9udGguaGVhdmVubHlTdGVtfSR7ZC5tb250aC5lYXJ0aGx5QnJhbmNofWAsRT1gJHtkLmRheS5oZWF2ZW5seVN0ZW19JHtkLmRheS5lYXJ0aGx5QnJhbmNofWAsRD1gJHtkLmhvdXIuaGVhdmVubHlTdGVtfSR7ZC5ob3VyLmVhcnRobHlCcmFuY2h9YCxDPVllKGQueWVhciksST1ZZShkLm1vbnRoKSxZPVllKGQuZGF5KSxTPVllKGQuaG91cik7cmV0dXJuey4uLmwseWVhckVsZW1lbnQ6dWUoZC55ZWFyKSxtb250aEVsZW1lbnQ6dWUoZC5tb250aCksZGF5RWxlbWVudDp1ZShkLmRheSksaG91ckVsZW1lbnQ6dWUoZC5ob3VyKSx5ZWFyWWluWWFuZzpaZShkLnllYXIpLG1vbnRoWWluWWFuZzpaZShkLm1vbnRoKSxkYXlZaW5ZYW5nOlplKGQuZGF5KSxob3VyWWluWWFuZzpaZShkLmhvdXIpLHllYXJTdHJpbmc6eSxtb250aFN0cmluZzpXLGRheVN0cmluZzpFLGhvdXJTdHJpbmc6RCx5ZWFySGFuamE6Qyxtb250aEhhbmphOkksZGF5SGFuamE6WSxob3VySGFuamE6Uyx0ZW5Hb2RzOmssdm9pZEJyYW5jaGVzOm0sbHVja1BpbGxhcnM6cSx0b1N0cmluZygpe3JldHVybiB1MChsKX0sdG9PYmplY3QoKXtyZXR1cm57eWVhcjp5LG1vbnRoOlcsZGF5OkUsaG91cjpEfX0sdG9IYW5qYU9iamVjdCgpe3JldHVybnt5ZWFyOntrb3JlYW46eSxoYW5qYTpDfSxtb250aDp7a29yZWFuOlcsaGFuamE6SX0sZGF5Ontrb3JlYW46RSxoYW5qYTpZfSxob3VyOntrb3JlYW46RCxoYW5qYTpTfX19LHRvSGFuamFTdHJpbmcoKXtyZXR1cm5gJHtDfeW5tOafsSwgJHtJfeaciOafsSwgJHtZfeaXpeafsSwgJHtTfeaZguafsWB9fX1mdW5jdGlvbiB1MChlKXtsZXR7eWVhcjphLG1vbnRoOm4sZGF5OmksaG91cjp0fT1lO3JldHVybiBvLmFzc2VydFBpbGxhcihhLCJ5ZWFyIiksby5hc3NlcnRQaWxsYXIobiwibW9udGgiKSxvLmFzc2VydFBpbGxhcihpLCJkYXkiKSxvLmFzc2VydFBpbGxhcih0LCJob3VyIiksW2Ake2EuaGVhdmVubHlTdGVtfSR7YS5lYXJ0aGx5QnJhbmNofeyXsOyjvGAsYCR7bi5oZWF2ZW5seVN0ZW19JHtuLmVhcnRobHlCcmFuY2h97JuU7KO8YCxgJHtpLmhlYXZlbmx5U3RlbX0ke2kuZWFydGhseUJyYW5jaH3snbzso7xgLGAke3QuaGVhdmVubHlTdGVtfSR7dC5lYXJ0aGx5QnJhbmNofeyLnOyjvGBdLmpvaW4oIiwgIil9fSk7dmFyIFVhPVIwKFowKCkpO3dpbmRvdy5NYW5zZXJ5ZW9rPVVhO30pKCk7Cg=="></script>
+<script>
+"use strict";
+/* ============================================================
+   [Claude 인수인계] 이 스크립트 구조
+   1) SAJU_DATA        → src/data/saju-data.json 그대로
+   2) calculateSaju()  → src/lib/saju.ts  (manseryeok 호출 + 파생 계산)
+   3) matchReading()   → src/lib/match.ts (JSON 매칭, fallback 조합)
+   4) render*()        → React 컴포넌트로 분리
+   ============================================================ */
+var SAJU_DATA = {"daeun":{"극":"지금 대운은 일간을 극하는 흐름입니다. 단련되는 시기입니다. 무리한 도전보다는 내실을 다지는 것이 좋습니다.","동류":"지금 대운은 일간과 같은 기운의 흐름입니다. 자기 힘을 키우는 시기입니다. 독립과 자립에 좋은 때입니다.","비화":"지금 대운은 일간이 극하는 흐름입니다. 재물을 얻는 시기입니다. 다만 무리한 투자는 조심해야 합니다.","생":"지금 대운은 일간을 생해주는 흐름입니다. 배우고 성장하기 좋은 시기입니다. 새로운 도전을 시작하기에 좋은 때입니다.","설기":"지금 대운은 일간이 생해주는 흐름입니다. 베푸는 시기입니다. 표현하고 나누는 일에서 성과가 나옵니다."},"fiveElements":{"금":{"balanced":"금 기운이 적정합니다. 결단과 수렴의 균형이 잘 잡혀 있습니다.","excess":"금 기운이 과다합니다. 완벽주의와 비판이 강해질 수 있습니다. 80%에서 멈추는 연습이 필요합니다.","missing":"금 기운이 부족합니다. 결단과 마무리가 약해질 수 있습니다. 결정을 미루지 않고 작은 것부터 정하는 연습이 도움이 됩니다.","weak":"금 기운이 약합니다. 결단력이 부족해 보일 수 있지만, 기준을 정해두면 결정을 빨리 내릴 수 있습니다."},"목":{"balanced":"목 기운이 적정합니다. 시작과 성장의 균형이 잘 잡혀 있습니다.","excess":"목 기운이 과다합니다. 시작은 빠르지만 마무리가 약해질 수 있습니다. 시작한 일을 끝까지 이어가는 습관이 필요합니다.","missing":"목 기운이 부족합니다. 시작과 성장의 에너지가 약해질 수 있어, 새로운 일을 미루는 경향이 생깁니다. 작은 시작부터 실천하는 습관이 도움이 됩니다.","weak":"목 기운이 약합니다. 추진력이 부족해 보일 수 있지만, 계획을 세우고 한 걸음씩 나아가면 충분히 채울 수 있습니다."},"수":{"balanced":"수 기운이 적정합니다. 지혜와 유연함의 균형이 잘 잡혀 있습니다.","excess":"수 기운이 과다합니다. 생각이 많아서 결정을 미루는 경향이 생길 수 있습니다. 생각을 적어두고 결정하는 습관이 필요합니다.","missing":"수 기운이 부족합니다. 지혜와 유연함이 약해질 수 있습니다. 다른 사람의 의견을 듣는 습관이 도움이 됩니다.","weak":"수 기운이 약합니다. 생각이 깊지 않아 보일 수 있지만, 차분히 생각할 시간을 가지면 충분히 채울 수 있습니다."},"토":{"balanced":"토 기운이 적정합니다. 안정감과 중심의 균형이 잘 잡혀 있습니다.","excess":"토 기운이 과다합니다. 고집과 완고함이 강해질 수 있습니다. 다른 의견을 듣는 연습이 필요합니다.","missing":"토 기운이 부족합니다. 안정감과 마무리가 약해질 수 있습니다. 약속과 일정을 적어두고 지키는 습관이 도움이 됩니다.","weak":"토 기운이 약합니다. 중심을 잡는 힘이 부족해 보일 수 있지만, 루틴을 만들면 안정감을 채울 수 있습니다."},"화":{"balanced":"화 기운이 적정합니다. 표현과 열정의 균형이 잘 잡혀 있습니다.","excess":"화 기운이 과다합니다. 감정의 기복이 커질 수 있습니다. 흥분했을 때 한 번 멈추고 생각하는 습관이 필요합니다.","missing":"화 기운이 부족합니다. 표현과 열정이 약해 보일 수 있습니다. 감정을 말로 표현하는 연습이 도움이 됩니다.","weak":"화 기운이 약합니다. 겉으로 드러나는 열정이 부족해 보일 수 있지만, 내면의 열정은 충분합니다. 작은 표현부터 시작해보세요."}},"ilju":{"갑자":{"branch":"자","branchElement":"수","dayMaster":"갑목","keywords":{"career":["리더형","교육·기획"],"love":["진지함","책임감"],"personality":["정직함","성장 지향","고집"],"wealth":["장기 투자형","뿌리부터 쌓는 재물"]},"modeA":{"career":"리더·기획·교육 분야에서 강점이 나온다. 혼자 일하는 것보다 팀을 이끄는 자리에서 평가받는다. 다만 윗사람의 지시를 그대로 따르는 조직에서는 답답함을 느낄 수 있다.","caution":"고집으로 기회를 놓치는 패턴이 반복된다. '내 방식이 맞다'는 확신이 들 때 한 번만 멈춰서 다른 의견을 들어봐라.","love":"연애는 가볍게 시작하지 않고, 진지해지면 책임감이 강해진다. 다만 자기 기준을 상대에게 그대로 요구하면 다툼이 잦아진다. 상대의 속도를 인정하는 연습이 필요하다.","personality":"일간 갑목은 큰 나무다. 원칙이 분명하고 정직하지만, 자기 방식에 대한 고집이 강하다. 자수(정인)가 일간을 생해주니 배우는 힘과 인복은 있다. 다만 혼자서 다 하려고 하면 지친다.","shareLine":"내 일주는 갑자(갑목). 큰 나무는 혼자 자라지 않는다. 뿌리부터 챙겨라.","solution":"이번 달에 할 일 하나: 돈의 흐름을 적는 가계부 앱 1개만 설치하고, 일주일에 한 번만 확인한다.","title":"큰 나무는 혼자 자라지 않는다. 뿌리부터 챙겨라.","wealth":"재물은 단기 수익보다 장기 축적형이다. 토(재성)가 약하면 돈이 들어와도 모으는 구조가 약하다. 들어오는 돈보다 나가는 구조를 먼저 점검해야 한다. 통장 쪼개기와 자동이체가 현실적인 답이다."},"modeB":{"action":"오늘 할 일 하나: 당신이 잘하고 있는 일 1개를 메모장에 적어두자. 그게 당신의 뿌리다.","career":"이끄는 자리에 있을 때 당신의 진가가 나온다. 기획하고, 가르치고, 방향을 잡는 일에서 빛난다. 당신의 원칙이 팀을 지킨다.","cheerLine":"서두르지 않아도 된다. 나무는 매일 조금씩 자란다.","love":"진지하게 사랑하는 힘이 당신의 가장 큰 매력이다. 가볍지 않기 때문에 오래 가는 인연을 만든다. 당신의 책임감은 상대에게 큰 안정감이 된다.","personality":"갑목의 가장 큰 강점은 원칙과 꾸준함이다. 자수의 도움으로 배우는 속도가 빠르고, 사람을 끌어당기는 힘이 있다. 고집이라고 불리는 부분은 사실 흔들리지 않는 중심이다.","shareLine":"내 일주는 갑자(갑목). 당신은 이미 충분히 큰 나무다. 이제 햇빛 쪽으로만 자라면 된다.","strength":"흔들리지 않는 원칙과 배우는 힘이 당신의 가장 큰 자산이다.","title":"당신은 이미 충분히 큰 나무다. 이제 햇빛 쪽으로만 자라면 된다.","wealth":"당신은 단기 요행이 아니라 쌓아서 만드는 사람이다. 천천히 쌓이는 돈이 결국 가장 크게 남는다. 지금의 습관 하나가 5년 뒤 통장을 만든다."},"stem":"갑","stemElement":"목"},"경오":{"branch":"오","branchElement":"화","dayMaster":"경금","keywords":{"career":["전문가형","법·금융·기술"],"love":["솔직함","깊은 책임감"],"personality":["결단력","정의감","완벽주의"],"wealth":["실력 수입형","성과 보상형"]},"modeA":{"career":"전문가·법·금융·기술 분야에서 강하다. 기준이 분명하고 마무리가 확실해서 신뢰받는다. 다만 팀원과 속도를 맞추는 연습이 필요하다.","caution":"완벽주의가 번아웃으로 이어지는 패턴이 있다. 100점이 아니어도 괜찮은 일을 구분하는 게 필요하다.","love":"연애에서는 솔직함이 강점이다. 다만 직설적인 표현이 상대에게 상처가 될 수 있다. 사실을 말하되, 말의 온도를 한 번만 조절해봐라.","personality":"일간 경금은 단단한 쇠다. 결단력이 있고 정의감이 강하지만, 완벽주의 때문에 자기 자신과 타인을 몰아붙일 때가 있다. 오화(정관)가 일간을 단련해주니 책임감이 강하다. 다만 융통성이 부족하다는 평가를 들을 수 있다.","shareLine":"내 일주는 경오(경금). 칼은 날카로울수록 잘 벱힌다.","solution":"이번 주에 할 일 하나: '완벽하지 않아도 되는 일' 1개를 정하고, 80%에서 멈춰본다.","title":"칼은 날카로울수록 잘 벱힌다. 단, 자기 자신에게도 날을 세우지 마라.","wealth":"재물은 실력과 성과로 얻는 편이다. 요행보다 실력이 돈을 만든다. 다만 완벽한 타이밍을 기다리다가 기회를 놓칠 때가 있다. 80% 확신이면 시작하는 게 낫다."},"modeB":{"action":"오늘 할 일 하나: 오늘 당신이 잘한 일 1개를 스스로 인정해주자. 당신은 이미 충분히 잘하고 있다.","career":"전문가로 설 때 당신의 진가가 나온다. 당신의 기준과 마무리가 곧 신뢰다.","cheerLine":"단단한 쇠는 쉽게 부러지지 않는다. 당신은 이미 충분히 단단하다.","love":"솔직하게 사랑하는 힘이 당신의 가장 큰 매력이다. 진심을 숨기지 않는 당신은 상대에게 가장 믿을 수 있는 사람이다.","personality":"경금의 가장 큰 강점은 흔들리지 않는 결단력이다. 당신의 정의감과 기준이 주변 사람을 안심시킨다. 당신은 말보다 행동으로 증명하는 사람이다.","shareLine":"내 일주는 경오(경금). 당신의 단단함은 누군가에게 가장 믿을 수 있는 기준이다.","strength":"결단력과 정의감, 그리고 전문가다운 마무리가 당신의 가장 큰 자산이다.","title":"당신의 단단함은 누군가에게 가장 믿을 수 있는 기준이다.","wealth":"실력이 곧 돈이 되는 사람이다. 당신의 전문성이 쌓일수록 수입도 따라온다. 요행이 아니라 실력으로 만드는 부가 가장 오래 간다."},"stem":"경","stemElement":"금"},"계해":{"branch":"해","branchElement":"수","dayMaster":"계수","keywords":{"career":["기획·상담·연구형"],"love":["깊은 공감","조용한 배려"],"personality":["지혜","공감","유연한 사고"],"wealth":["정보·지식 수입형","흐름 타는 형"]},"modeA":{"career":"기획·상담·연구·글쓰기 분야에서 강하다. 남이 못 보는 흐름을 읽는 눈이 있다. 다만 혼자 일하는 걸 선호해서, 팀워크에서는 존재감이 약해 보일 수 있다.","caution":"생각이 많아서 결정을 미루는 패턴이 있다. 완벽한 답을 기다리다 기회를 놓친다. 작은 결정부터 빨리 해보는 연습이 필요하다.","love":"연애에서는 깊은 공감이 강점이다. 다만 상대의 감정을 먼저 읽느라 자기 감정을 뒤로 미루는 경우가 있다. 자기 마음도 말하는 연습이 필요하다.","personality":"일간 계수는 가랑비 같은 물이다. 지혜롭고 공감이 깊지만, 속마음을 잘 드러내지 않는다. 해수(겁재)가 일간을 도와주니 직관이 강하다. 다만 혼자 생각하다가 결론을 내리고, 남과 공유하지 않는 패턴이 있다.","shareLine":"내 일주는 계해(계수). 비는 조용히 내리지만, 결국 땅을 적신다.","solution":"이번 주에 할 일 하나: 고민 중인 일 1개를 종이에 적고, 장단점을 3개씩만 적어본다. 그걸로 결정한다.","title":"비는 조용히 내리지만, 결국 땅을 적신다. 단, 혼자 삭히지 마라.","wealth":"재물은 정보와 흐름을 타는 편이다. 지식·기획·상담에서 수입이 생긴다. 다만 돈을 모으는 구조가 약해서, 들어온 돈이 흘러나가기 쉽다. 자동저축부터 시작하는 게 현실적이다."},"modeB":{"action":"오늘 할 일 하나: 당신의 생각을 메모 1개로 남겨두자. 그게 다음 기회의 씨앗이다.","career":"기획하고, 상담하고, 연구하는 일에서 당신의 진가가 나온다. 당신의 직관이 곧 경쟁력이다.","cheerLine":"조용히 내리는 비도 결국 땅을 적신다. 당신의 노력도 그렇다.","love":"깊이 공감하는 사랑이 당신의 가장 큰 매력이다. 조용히 배려하는 당신의 사랑은 상대에게 가장 큰 위로가 된다.","personality":"계수의 가장 큰 강점은 깊이 있는 지혜와 공감이다. 남이 못 보는 흐름을 읽고, 조용히 본질을 꿰뚫는다. 당신의 생각이 곧 힘이다.","shareLine":"내 일주는 계해(계수). 당신의 조용한 지혜가 결국 가장 멀리 간다.","strength":"지혜와 공감, 그리고 흐름을 읽는 눈이 당신의 가장 큰 자산이다.","title":"당신의 조용한 지혜가 결국 가장 멀리 간다.","wealth":"정보와 흐름을 읽는 눈이 당신의 가장 큰 재능이다. 지식에서 나오는 수입은 결국 가장 오래 간다."},"stem":"계","stemElement":"수"},"무진":{"branch":"진","branchElement":"토","dayMaster":"무토","keywords":{"career":["관리형","조직의 중심"],"love":["든든함","오래 가는 신뢰"],"personality":["신뢰","포용력","안정감"],"wealth":["부동산·자산형","안정 축적형"]},"modeA":{"career":"관리·조직·운영 분야에서 강하다. 중심을 잡아주는 역할에서 평가받는다. 다만 새로운 방식을 받아들이는 속도가 느려서, 젊은 조직에서는 답답하다는 평가를 들을 수 있다.","caution":"안정을 추구하다가 기회를 놓치는 경우가 많다. '지금도 괜찮다'는 생각이 성장을 멈추게 한다.","love":"연애에서는 든든함이 가장 큰 강점이다. 다만 표현이 서툴러서 상대가 서운해할 수 있다. 말 한 마디, 작은 행동 하나가 관계를 지킨다.","personality":"일간 무토는 큰 산이다. 신뢰감이 높고 포용력이 있지만, 변화에 대한 저항이 크다. 진토(비견)가 일간을 도와주니 자기 중심이 단단하다. 다만 자기 방식을 고수하다가 흐름을 놓칠 때가 있다.","shareLine":"내 일주는 무진(무토). 산은 움직이지 않지만, 그래서 믿을 수 있다.","solution":"이번 달에 할 일 하나: 새로운 방식 1개를 작게라도 시도해본다. 바꾸는 게 아니라, 더해보는 것이다.","title":"산은 움직이지 않지만, 그래서 믿을 수 있다. 단, 변화는 받아들여라.","wealth":"재물은 안정적으로 쌓이는 편이다. 부동산·장기 자산과 궁합이 좋다. 다만 현금 흐름이 느려서, 급한 지출에는 약할 수 있다. 비상금 통장을 따로 두는 게 현실적인 답이다."},"modeB":{"action":"오늘 할 일 하나: 고마운 사람 1명에게 짧게라도 마음을 표현해보자.","career":"중심을 잡아주는 역할에서 당신의 진가가 나온다. 당신의 안정감이 조직을 지킨다.","cheerLine":"산은 서두르지 않는다. 그래도 가장 오래 남는다.","love":"든든하게 지켜주는 사랑이 당신의 가장 큰 매력이다. 오래 가는 신뢰는 결국 당신의 성실함에서 나온다.","personality":"무토의 가장 큰 강점은 흔들리지 않는 안정감이다. 당신의 포용력이 주변 사람을 편안하게 한다. 당신이 있으면 팀이 안정된다.","shareLine":"내 일주는 무진(무토). 당신은 누군가에게 기댈 수 있는 산 같은 사람이다.","strength":"신뢰와 포용력, 그리고 안정감이 당신의 가장 큰 자산이다.","title":"당신은 누군가에게 기댈 수 있는 산 같은 사람이다.","wealth":"당신은 천천히, 그러나 확실하게 쌓는 사람이다. 안정적인 자산이 모여서 결국 가장 큰 힘이 된다."},"stem":"무","stemElement":"토"},"병인":{"branch":"인","branchElement":"목","dayMaster":"병화","keywords":{"career":["무대형","기획·홍보"],"love":["직진형","뜨거움"],"personality":["열정","표현력","직관"],"wealth":["기회 포착형","활동 수입형"]},"modeA":{"career":"무대·기획·홍보·콘텐츠 분야에서 강하다. 아이디어를 내는 건 잘하지만, 루틴한 반복 업무에서는 지루함을 느낀다. 마무리까지 책임지는 파트너가 있으면 훨씬 안정된다.","caution":"열정이 식으면 아예 손을 놓는 패턴이 있다. 중간에 지쳐도, 하루 10분만이라도 이어가는 습관이 필요하다.","love":"연애는 직진형이다. 뜨겁게 시작하지만, 식는 속도도 빠를 수 있다. 상대의 반응이 느리다고 서운해하기보다, 상대의 온도도 존중해야 한다.","personality":"일간 병화는 태양이다. 밝고 표현력이 좋지만, 감정의 기복이 크다. 인목(편인)이 일간을 생해주니 직관과 아이디어가 많다. 다만 시작한 일을 끝까지 끌고 가는 힘이 약해질 때가 있다.","shareLine":"내 일주는 병인(병화). 태양은 밝지만, 너무 가까이 가면 타버린다.","solution":"이번 달에 할 일 하나: 시작한 일 1개를 끝까지 마무리하는 날짜를 정하고, 달력에 적어둔다.","title":"태양은 밝지만, 너무 가까이 가면 타버린다. 속도 조절이 답이다.","wealth":"재물은 기회가 왔을 때 크게 들어오는 편이다. 다만 들어오는 만큼 나가는 속도도 빠르다. 충동적인 지출이 가장 큰 적이다. 큰 지출은 하루만 미뤄서 결정해라."},"modeB":{"action":"오늘 할 일 하나: 떠오른 아이디어 1개를 메모장에 적어두자. 그게 다음 기회의 시작이다.","career":"무대에 설 때, 아이디어를 펼칠 때 당신의 진가가 나온다. 당신의 표현력이 곧 경쟁력이다.","cheerLine":"당신의 빛은 꺼지지 않는다. 잠깐 구름에 가려질 뿐이다.","love":"뜨겁게 사랑하는 힘이 당신의 가장 큰 매력이다. 진심을 숨기지 않는 사랑은 상대에게 큰 용기가 된다.","personality":"병화의 가장 큰 강점은 사람을 밝게 만드는 에너지다. 직관과 아이디어가 넘쳐서, 남이 못 보는 가능성을 먼저 본다. 당신의 열정은 주변 사람을 움직인다.","shareLine":"내 일주는 병인(병화). 당신의 밝음은 누군가의 하루를 바꾸는 빛이다.","strength":"밝은 에너지와 직관, 그리고 아이디어가 당신의 가장 큰 자산이다.","title":"당신의 밝음은 누군가의 하루를 바꾸는 빛이다.","wealth":"기회를 알아보는 눈이 당신의 가장 큰 재능이다. 움직일 때 돈이 따라온다. 당신의 활동력이 곧 수입이다."},"stem":"병","stemElement":"화"},"을축":{"branch":"축","branchElement":"토","dayMaster":"을목","keywords":{"career":["실무형","디테일 강자"],"love":["배려","오래 가는 인연"],"personality":["유연함","끈기","섬세함"],"wealth":["꾸준한 축적형","실속형"]},"modeA":{"career":"실무·디테일·조율하는 일에서 강하다. 화려한 자리보다 뒤에서 완성도를 높이는 자리에서 평가받는다. 다만 공을 남에게 넘기는 습관은 고쳐야 한다.","caution":"착하게만 있다가 자기 기회를 놓치는 경우가 많다. 거절을 못 해서 맡은 일이 쌓이면 번아웃이 온다.","love":"연애에서는 배려가 강점이다. 다만 속마음을 말하지 않고 참다가 한 번에 터지는 경우가 있다. 불편한 건 그때그때 말하는 연습이 필요하다.","personality":"일간 을목은 덩굴이다. 유연하고 적응력이 좋지만, 자기 주장을 강하게 내세우지 않는다. 축토(편재)가 일간을 받쳐주니 실속은 있다. 다만 남을 배려하느라 자기 몫을 뒤로 미루는 패턴이 있다.","shareLine":"내 일주는 을축(을목). 덩굴은 느려 보여도 결국 가장 멀리 간다.","solution":"이번 주에 할 일 하나: 맡기 싫은 일 1개는 정중하게 거절해본다. 거절도 실력이다.","title":"덩굴은 느려 보여도 결국 가장 멀리 간다. 단, 자기 몫은 챙겨라.","wealth":"재물은 화려하지 않지만 꾸준하게 쌓이는 편이다. 편재가 있어 부수입·기회가 생기지만, 관리가 느슨하면 새는 돈이 많다. 작은 지출부터 점검하는 게 먼저다."},"modeB":{"action":"오늘 할 일 하나: 오늘 당신이 잘 마무리한 일 1개를 스스로 칭찬해주자.","career":"디테일과 완성도에서 당신은 이미 상위권이다. 뒤에서 조용히 완성하는 사람이 결국 팀의 중심이 된다.","cheerLine":"천천히 가도 된다. 덩굴은 결국 가장 멀리 간다.","love":"배려하는 사랑이 당신의 가장 큰 매력이다. 오래 가는 인연은 결국 배려에서 나온다. 당신의 따뜻함이 상대를 머물게 한다.","personality":"을목의 가장 큰 강점은 어떤 환경에서도 적응하고 살아남는 유연함이다. 섬세하게 살피는 눈이 있어 남이 놓치는 디테일을 잡아낸다. 그 끈기가 결국 당신을 멀리 데려간다.","shareLine":"내 일주는 을축(을목). 당신의 유연함은 약함이 아니라 가장 오래 가는 힘이다.","strength":"유연함과 끈기, 그리고 디테일을 보는 눈이 당신의 가장 큰 자산이다.","title":"당신의 유연함은 약함이 아니라 가장 오래 가는 힘이다.","wealth":"당신은 화려하게 벌기보다 꾸준히 쌓는 사람이다. 실속 있는 선택이 모여서 안정적인 자산이 된다. 지금의 꾸준함이 가장 큰 재능이다."},"stem":"을","stemElement":"목"}},"note":"풀이 텍스트는 이 JSON에 있는 것만 사용한다. 없는 일주는 templates.iljuFallback을 사용한다. 새로 지어내지 않는다.","shareCards":{"modeA":{"kakao":"[무료 사주 결과]\n내 일주: {일주} ({일간} {오행})\n{shareLine}\n👉 {siteUrl}?ilju={일주}","x":"내 일주는 {일주}({일간} {오행}). {shareLine} #무료사주 #팩폭사주 #{일주}사주"},"modeB":{"kakao":"[무료 사주 결과]\n내 일주: {일주} ({일간} {오행})\n{shareLine}\n👉 {siteUrl}?ilju={일주}","x":"내 일주는 {일주}({일간} {오행}). {shareLine} #무료사주 #내편사주 #{일주}사주"}},"templates":{"iljuFallback":{"modeA":{"career":"직업은 십신 중 강한 기운이 가리키는 방향을 참고하세요. 실력을 쌓는 것이 가장 확실한 길입니다.","caution":"단정적인 해석은 피하세요. 사주는 성향과 흐름을 보는 도구입니다.","love":"연애는 일지(배우자 자리)의 오행과 십신으로 봅니다. 상대의 속도를 존중하는 것이 오래 가는 인연의 기본입니다.","personality":"일간 {일간}({오행})은 {오행}의 성향을 기본으로 합니다. 지지 {지지}({지지오행})가 더해져 성격의 디테일이 달라집니다. 자세한 풀이는 일주별 데이터를 확인하세요.","shareLine":"내 일주는 {일주}({일간} {오행}).","solution":"이번 주에 할 일 하나: 돈의 흐름을 적는 가계부 앱 1개만 설치하고, 일주일에 한 번만 확인합니다.","title":"{일주} — 일간 {일간}의 기본 성향을 확인하세요.","wealth":"재물은 일간 오행과 재성(토·금 등)의 균형으로 봅니다. 들어오는 돈보다 나가는 구조를 먼저 점검하는 것이 기본입니다."},"modeB":{"action":"오늘 할 일 하나: 당신이 잘하고 있는 일 1개를 메모장에 적어두세요.","career":"당신의 강점이 빛나는 자리가 있습니다. 실력을 쌓으면 그 자리가 보입니다.","cheerLine":"서두르지 않아도 됩니다. 당신은 이미 잘하고 있습니다.","love":"진심으로 사랑하는 힘이 당신의 가장 큰 매력입니다. 당신의 따뜻함이 인연을 만듭니다.","personality":"일간 {일간}({오행})의 가장 큰 강점은 {오행}의 본질에 있습니다. 지지 {지지}가 더해져 당신만의 색이 만들어집니다.","shareLine":"내 일주는 {일주}({일간} {오행}).","strength":"당신의 가장 큰 자산은 당신만의 성향 그 자체입니다.","title":"{일주} — 당신의 강점은 이미 당신 안에 있습니다.","wealth":"당신은 자기만의 방식으로 돈을 모으는 사람입니다. 꾸준함이 가장 큰 재능입니다."}}},"tenGods":{"겁재":{"modeA":"겁재가 강합니다. 경쟁심이 강하고 승부욕이 있습니다. 다만 재물 관리에서 충동적인 지출을 조심해야 합니다.","modeB":"겁재가 강합니다. 승부욕과 추진력이 남다릅니다. 그 에너지가 당신을 앞으로 나아가게 합니다."},"비견":{"modeA":"비견이 강합니다. 자기 주장이 분명하지만, 고집으로 비칠 수 있습니다. 협업에서 양보하는 연습이 필요합니다.","modeB":"비견이 강합니다. 자기 중심이 단단한 사람입니다. 흔들리지 않는 힘이 당신의 가장 큰 강점입니다."},"상관":{"modeA":"상관이 강합니다. 창의력과 직설적인 표현이 있습니다. 다만 윗사람과의 마찰을 조심해야 합니다.","modeB":"상관이 강합니다. 창의력이 넘치는 사람입니다. 당신의 아이디어가 세상을 바꿀 수 있습니다."},"식신":{"modeA":"식신이 강합니다. 표현력과 재능이 있습니다. 다만 편안함을 추구하다가 도전을 미루는 경향이 있습니다.","modeB":"식신이 강합니다. 표현하는 재능이 당신의 가장 큰 무기입니다. 당신의 재능은 충분히 빛날 수 있습니다."},"정관":{"modeA":"정관이 강합니다. 책임감과 규율이 강합니다. 다만 규칙에 얽매여 유연성을 잃지 않도록 주의하세요.","modeB":"정관이 강합니다. 책임감이 강한 사람입니다. 당신의 성실함이 가장 큰 신뢰입니다."},"정인":{"modeA":"정인이 강합니다. 배우는 힘과 귀인운이 있습니다. 다만 의존적인 성향이 생기지 않도록 주의하세요.","modeB":"정인이 강합니다. 배우는 속도가 빠르고 귀인의 도움을 받습니다. 당신의 성장 속도가 가장 큰 강점입니다."},"정재":{"modeA":"정재가 강합니다. 안정적인 재물 관리 능력이 있습니다. 다만 보수적인 성향이 기회를 놓치게 할 수 있습니다.","modeB":"정재가 강합니다. 안정적으로 돈을 모으는 능력이 있습니다. 꾸준함이 당신의 가장 큰 자산입니다."},"편관":{"modeA":"편관이 강합니다. 추진력과 카리스마가 있습니다. 다만 무리한 도전은 피하는 게 좋습니다.","modeB":"편관이 강합니다. 추진력과 리더십이 남다릅니다. 당신의 결단력이 팀을 이끕니다."},"편인":{"modeA":"편인이 강합니다. 직관과 독창성이 있습니다. 다만 현실적인 계획이 부족해질 수 있습니다.","modeB":"편인이 강합니다. 남다른 직관과 통찰력이 있습니다. 당신의 생각이 곧 경쟁력입니다."},"편재":{"modeA":"편재가 강합니다. 기회 포착력이 좋습니다. 다만 들어오는 돈만큼 나가는 돈도 많아 관리가 필요합니다.","modeB":"편재가 강합니다. 기회를 알아보는 눈이 뛰어납니다. 그 눈이 당신에게 부를 가져다줄 것입니다."}},"version":"1.0.0"};
+
+/* 일간·지지 특성표 — fallback(미완성 일주) 조합용 */
+var STEM_INFO = {
+  "갑":{el:"목",name:"갑목",image:"큰 나무",kw:["원칙","성장 지향"],a:"원칙이 분명하고 곧게 뻗는 성향이라, 방향이 정해지면 추진력이 강하다. 다만 자기 방식을 고수하다가 주변과 부딪힐 때가 있다.",b:"곧게 자라는 큰 나무 같은 사람이다. 원칙과 꾸준함이 가장 큰 무기이고, 시간이 지날수록 존재감이 커진다."},
+  "을":{el:"목",name:"을목",image:"덩굴과 풀",kw:["유연함","끈기"],a:"유연하고 적응력이 좋지만 자기 주장을 강하게 내세우지 않는다. 남을 배려하느라 자기 몫을 뒤로 미루는 패턴을 조심해야 한다.",b:"어떤 환경에서도 살아남는 유연함이 가장 큰 강점이다. 섬세하게 살피는 눈으로 남이 놓치는 디테일을 잡아낸다."},
+  "병":{el:"화",name:"병화",image:"태양",kw:["열정","표현력"],a:"밝고 표현력이 좋지만 감정의 기복이 크다. 시작한 일을 끝까지 끌고 가는 힘이 약해질 때가 있어 속도 조절이 필요하다.",b:"사람을 밝게 만드는 에너지가 가장 큰 강점이다. 직관과 아이디어가 넘쳐 남이 못 보는 가능성을 먼저 본다."},
+  "정":{el:"화",name:"정화",image:"촛불과 등불",kw:["섬세함","집중력"],a:"섬세하고 집중력이 좋지만 예민해지면 스스로를 몰아붙인다. 작은 일에 마음이 오래 머무는 패턴을 조심해야 한다.",b:"조용히 오래 빛나는 촛불 같은 사람이다. 한 가지에 깊이 파고드는 집중력이 결국 전문성을 만든다."},
+  "무":{el:"토",name:"무토",image:"큰 산",kw:["신뢰","포용력"],a:"신뢰감이 높고 포용력이 있지만 변화에 대한 저항이 크다. 안정을 추구하다가 기회를 놓치는 경우가 많다.",b:"흔들리지 않는 안정감이 가장 큰 강점이다. 당신이 있으면 팀이 안정되고, 사람들이 기댈 수 있는 중심이 된다."},
+  "기":{el:"토",name:"기토",image:"논밭",kw:["실속","꼼꼼함"],a:"실속 있고 꼼꼼하지만 걱정이 많아 결정을 미룰 때가 있다. 완벽하게 준비하려다 시작이 늦어지는 패턴을 조심해야 한다.",b:"꾸준히 가꾸어 결실을 만드는 사람이다. 실속 있는 선택이 모여 안정적인 자산과 신뢰를 만든다."},
+  "경":{el:"금",name:"경금",image:"단단한 쇠",kw:["결단력","정의감"],a:"결단력이 있고 정의감이 강하지만 완벽주의 때문에 자기 자신과 타인을 몰아붙일 때가 있다. 융통성이 부족하다는 평가를 들을 수 있다.",b:"흔들리지 않는 결단력이 가장 큰 강점이다. 말보다 행동으로 증명하는 사람이라 주변에 안심을 준다."},
+  "신":{el:"금",name:"신금",image:"보석과 바늘",kw:["예리함","완성도"],a:"예리하고 완성도를 따지지만 예민함이 관계에서 날카롭게 드러날 때가 있다. 기준을 상대에게 그대로 요구하면 다툼이 잦아진다.",b:"다듬어질수록 빛나는 보석 같은 사람이다. 예리한 눈과 완성도에 대한 집착이 결국 당신을 전문가로 만든다."},
+  "임":{el:"수",name:"임수",image:"강과 바다",kw:["포용력","추진력"],a:"스케일이 크고 포용력이 있지만 한곳에 머무르기 어려워한다. 벌인 일이 많아 마무리가 흩어지는 패턴을 조심해야 한다.",b:"강처럼 넓게 흐르는 포용력과 추진력이 가장 큰 강점이다. 큰 그림을 보는 눈이 남다르다."},
+  "계":{el:"수",name:"계수",image:"비와 이슬",kw:["지혜","공감"],a:"지혜롭고 공감이 깊지만 속마음을 잘 드러내지 않는다. 혼자 생각하다가 결론을 내리고 공유하지 않는 패턴이 있다.",b:"깊이 있는 지혜와 공감이 가장 큰 강점이다. 남이 못 보는 흐름을 읽고 조용히 본질을 꿰뚫는다."}
+};
+var BRANCH_INFO = {
+  "자":{el:"수",animal:"쥐",kw:"지혜로운 시작"}, "축":{el:"토",animal:"소",kw:"우직한 축적"},
+  "인":{el:"목",animal:"호랑이",kw:"과감한 추진"}, "묘":{el:"목",animal:"토끼",kw:"섬세한 감각"},
+  "진":{el:"토",animal:"용",kw:"큰 포부"}, "사":{el:"화",animal:"뱀",kw:"집요한 집중"},
+  "오":{el:"화",animal:"말",kw:"뜨거운 열정"}, "미":{el:"토",animal:"양",kw:"온화한 배려"},
+  "신":{el:"금",animal:"원숭이",kw:"재빠른 판단"}, "유":{el:"금",animal:"닭",kw:"정교한 마무리"},
+  "술":{el:"토",animal:"개",kw:"의리와 책임"}, "해":{el:"수",animal:"돼지",kw:"넉넉한 복"}
+};
+var STEM_HANJA = {"갑":"甲","을":"乙","병":"丙","정":"丁","무":"戊","기":"己","경":"庚","신":"辛","임":"壬","계":"癸"};
+var BRANCH_HANJA = {"자":"子","축":"丑","인":"寅","묘":"卯","진":"辰","사":"巳","오":"午","미":"未","신":"申","유":"酉","술":"戌","해":"亥"};
+var ELEMENTS = ["목","화","토","금","수"];
+var GEN = {"목":"화","화":"토","토":"금","금":"수","수":"목"};   /* 상생: A가 B를 생함 */
+var CTRL = {"목":"토","토":"수","수":"화","화":"금","금":"목"}; /* 상극: A가 B를 극함 */
+
+var COLUMNS = [
+  {no:"칼럼 1", title:"천간·지지·오행, 60갑자 읽는 법 — 사주의 첫걸음",
+   desc:"사주팔자가 왜 네 개의 기둥인지부터, 10천간·12지지·오행의 상생상극, 60갑자가 만들어지는 원리까지 한 번에 정리합니다.",
+   kw:"천간 지지 · 오행 · 60갑자 · 사주 보는 법",
+   toc:["사주는 왜 4개의 기둥(사주팔자)인가","10천간(갑·을·병·정·무·기·경·신·임·계) 한눈에 보기","12지지(자·축·인·묘·진·사·오·미·신·유·술·해) 한눈에 보기","오행(목·화·토·금·수)의 상생·상극","60갑자는 어떻게 만들어지는가","내 일주 확인하는 법","자주 묻는 질문 (음력·윤달·시간 모름)"]},
+  {no:"칼럼 2", title:"일주만으로 보는 성격·궁합 기초 — 내 일주가 말해주는 것",
+   desc:"왜 일주가 성격의 중심인지, 일간 10가지와 지지 12가지가 조합될 때 무엇이 달라지는지, 궁합을 가볍게 보는 법까지 다룹니다.",
+   kw:"일주 사주 · 일주 성격 · 일주 궁합",
+   toc:["일주란 무엇인가 — 왜 일주가 성격의 중심인가","일간 10가지 성격 키워드 (갑목~계수)","지지 12가지가 성격에 더하는 것","일주 60개 조합을 읽는 요령","일주로 보는 궁합의 기본 (합·충·형·파)","일주만으로 단정하면 안 되는 이유","내 일주 결과와 함께 읽는 법"]},
+  {no:"칼럼 3", title:"십신 10가지 완전 정리 — 비견부터 정인까지",
+   desc:"일간을 기준으로 한 10가지 관계, 십신을 비견·겁재부터 편인·정인까지 직업·재물·인간관계와 연결해 정리합니다.",
+   kw:"십신 · 비견 겁재 · 식신 상관 · 정관 편관",
+   toc:["십신이란 무엇인가 — 일간 기준 10가지 관계","비견·겁재 — 나와 같은 기운","식신·상관 — 내가 만들어내는 기운","편재·정재 — 내가 얻는 기운 (재물)","편관·정관 — 나를 단련하는 기운 (직업·규율)","편인·정인 — 나를 돕는 기운 (학문·귀인)","내 사주에서 강한 십신 2개 찾는 법"]},
+  {no:"칼럼 4", title:"대운·세운 읽는 법 — 10년 흐름과 올해의 흐름",
+   desc:"대운이 어떻게 정해지는지(순행·역행), 대운 간지를 일간과의 관계 5가지로 읽는 법, 세운과의 차이를 설명합니다.",
+   kw:"대운 · 세운 · 대운 보는 법 · 사주 대운",
+   toc:["대운이란 무엇인가 — 10년 단위의 큰 흐름","대운은 어떻게 정해지는가 (순행·역행)","대운 천간·지지를 읽는 법 (관계 5가지)","세운이란 무엇인가 — 올해의 흐름","대운이 바뀔 때 나타나는 신호들","대운이 안 좋을 때 현실적으로 준비하는 법","대운을 맹신하지 않는 법"]},
+  {no:"칼럼 5", title:"사주와 현실 — 재물·직업·연애에 사주를 활용하는 법 (오해와 진실)",
+   desc:"사주는 운명을 정하는가, 성향을 보여주는가. 재물운·직업운·연애운을 현실의 선택과 연결하는 법과 흔한 오해 5가지를 짚습니다.",
+   kw:"사주 재물운 · 사주 직업운 · 사주 연애운",
+   toc:["사주는 운명을 정하는가, 성향을 보여주는가","재물운 — 편재·정재의 차이와 돈 관리","직업운 — 십신으로 보는 일의 방향","연애운 — 배우자 자리(일지)와 인연의 타이밍","사주에서 많이 하는 오해 5가지","사주 결과를 현실에서 쓰는 체크리스트","이 사이트의 풀이를 읽는 법 (팩폭 / 응원 모드)"]}
+];
+
+/* ---------- 상태 ---------- */
+var state = { mode:"A", calendar:"solar", gender:"none", result:null };
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- 계산 (src/lib/saju.ts) ---------- */
+function calculateSaju(input){
+  var M = window.Manseryeok;
+  if(!M) throw new Error("만세력 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.");
+  var hourKnown = input.hour !== "unknown";
+  var base = {
+    year:input.year, month:input.month, day:input.day,
+    hour: hourKnown ? Number(input.hour) : 12, minute:0,
+    isLunar: input.calendar === "lunar",
+    isLeapMonth: input.calendar === "lunar" && input.leap
+  };
+  var first = M.calculateFourPillars(base);
+  /* 성별 미선택이면 순행 기준: 양간→남성, 음간→여성으로 계산해 순행을 만든다 */
+  var gender = input.gender;
+  var genderNote = "";
+  if(gender === "none"){
+    gender = (first.yearYinYang.stem === "양") ? "male" : "female";
+    genderNote = "성별을 선택하지 않아 대운은 순행 기준으로 표시합니다.";
+  }
+  var r = M.calculateFourPillars(Object.assign({}, base, { gender: gender }));
+
+  /* 양력 생일 (나이 계산용) */
+  var solar = base.isLunar ? M.lunarToSolar(input.year, input.month, input.day, base.isLeapMonth)
+                           : { year:input.year, month:input.month, day:input.day };
+  var now = new Date();
+  var age = now.getFullYear() - solar.year;
+  if(now.getMonth()+1 < solar.month || (now.getMonth()+1 === solar.month && now.getDate() < solar.day)) age--;
+
+  var pillars = [
+    { key:"year",  label:"연주", stem:r.year.heavenlyStem,  branch:r.year.earthlyBranch,  el:r.yearElement,  tg:r.tenGods.year },
+    { key:"month", label:"월주", stem:r.month.heavenlyStem, branch:r.month.earthlyBranch, el:r.monthElement, tg:r.tenGods.month },
+    { key:"day",   label:"일주", stem:r.day.heavenlyStem,   branch:r.day.earthlyBranch,   el:r.dayElement,   tg:r.tenGods.day },
+    { key:"hour",  label:"시주", stem:r.hour.heavenlyStem,  branch:r.hour.earthlyBranch,  el:r.hourElement,  tg:r.tenGods.hour }
+  ];
+  var counted = hourKnown ? pillars : pillars.slice(0,3);
+  var counts = { "목":0,"화":0,"토":0,"금":0,"수":0 };
+  counted.forEach(function(p){ counts[p.el.stem]++; counts[p.el.branch]++; });
+
+  /* 강한 십신 2개: 월간·월지 우선, 중복 제거 */
+  var tgOrder = [r.tenGods.month.stem, r.tenGods.month.branch, r.tenGods.year.stem, r.tenGods.day.branch, r.tenGods.year.branch];
+  if(hourKnown) tgOrder.push(r.tenGods.hour.stem, r.tenGods.hour.branch);
+  var topTenGods = [];
+  tgOrder.forEach(function(t){ if(t && t !== "일간" && topTenGods.indexOf(t) < 0 && topTenGods.length < 2) topTenGods.push(t); });
+
+  return {
+    ilju: r.dayString, dayStem: r.day.heavenlyStem, dayBranch: r.day.earthlyBranch,
+    dayElement: r.dayElement.stem, pillars: pillars, counts: counts,
+    countedTotal: counted.length * 2, topTenGods: topTenGods,
+    luck: r.luckPillars, age: age, solar: solar,
+    hourKnown: hourKnown, genderNote: genderNote, iljuOnly:false
+  };
+}
+
+function iljuOnlyResult(ilju){
+  var stem = ilju[0], branch = ilju[1];
+  return { ilju:ilju, dayStem:stem, dayBranch:branch, dayElement:STEM_INFO[stem].el,
+           pillars:null, counts:null, topTenGods:[], luck:null, age:null,
+           hourKnown:false, genderNote:"", iljuOnly:true };
+}
+
+/* ---------- 매칭 (src/lib/match.ts) ---------- */
+function fillTemplate(text, r){
+  return text.replace(/\{일주\}/g, r.ilju)
+             .replace(/\{일간\}/g, r.dayStem)
+             .replace(/\{오행\}/g, r.dayElement)
+             .replace(/\{지지\}/g, r.dayBranch)
+             .replace(/\{지지오행\}/g, BRANCH_INFO[r.dayBranch].el);
+}
+function matchReading(r){
+  var done = SAJU_DATA.ilju[r.ilju];
+  if(done) return { complete:true, keywords:done.keywords, modeA:done.modeA, modeB:done.modeB };
+  var s = STEM_INFO[r.dayStem], b = BRANCH_INFO[r.dayBranch];
+  var fb = SAJU_DATA.templates.iljuFallback;
+  var modeA = {}, modeB = {};
+  Object.keys(fb.modeA).forEach(function(k){ modeA[k] = fillTemplate(fb.modeA[k], r); });
+  Object.keys(fb.modeB).forEach(function(k){ modeB[k] = fillTemplate(fb.modeB[k], r); });
+  modeA.personality = "일간 " + s.name + "은 " + s.image + "다. " + s.a + " 일지 " + r.dayBranch + b.el + "(" + b.animal + ")가 더해져 " + b.kw + "의 결이 성격에 얹힌다.";
+  modeB.personality = s.b + " 일지 " + r.dayBranch + b.el + "(" + b.animal + ")의 " + b.kw + " 기운이 당신만의 색을 만든다.";
+  modeA.title = r.ilju + "일주 — " + s.image + "의 성향, " + b.kw + "의 결";
+  modeB.title = r.ilju + "일주 — 당신의 강점은 이미 당신 안에 있다";
+  modeA.shareLine = "내 일주는 " + r.ilju + "(" + s.name + "). " + s.image + "답게, 방향부터 정하고 움직여라.";
+  modeB.shareLine = "내 일주는 " + r.ilju + "(" + s.name + "). " + s.image + " 같은 당신의 강점은 이미 충분하다.";
+  return { complete:false,
+    keywords:{ personality:s.kw.concat([b.kw]), wealth:["균형 점검형"], love:["속도 존중형"], career:["실력 축적형"] },
+    modeA:modeA, modeB:modeB };
+}
+function elementState(n){ return n===0 ? "missing" : n===1 ? "weak" : n===2 ? "balanced" : "excess"; }
+function elementStateLabel(n){ return ["부족","약함","적정","과다"][Math.min(n,3)]; }
+function daeunRelation(dayEl, daeunEl){
+  if(dayEl === daeunEl) return "동류";
+  if(GEN[daeunEl] === dayEl) return "생";
+  if(CTRL[daeunEl] === dayEl) return "극";
+  if(GEN[dayEl] === daeunEl) return "설기";
+  return "비화";
+}
+
+/* ---------- 렌더링 ---------- */
+function kwHtml(list){ return list.map(function(k){ return "<span>" + esc(k) + "</span>"; }).join(""); }
+
+function render(){
+  var r = state.result; if(!r) return;
+  var reading = matchReading(r);
+  var m = state.mode === "A" ? reading.modeA : reading.modeB;
+  document.body.dataset.mode = state.mode;
+  document.querySelectorAll(".mode-toggle button").forEach(function(btn){
+    btn.setAttribute("aria-pressed", btn.dataset.mode === state.mode ? "true" : "false");
+  });
+
+  $("heroHanja").textContent = STEM_HANJA[r.dayStem] + BRANCH_HANJA[r.dayBranch];
+  $("heroName").textContent = r.ilju + "일주 · 일간 " + STEM_INFO[r.dayStem].name + " (" + BRANCH_INFO[r.dayBranch].animal + "의 자리)";
+  $("heroTitle").textContent = m.title;
+  $("heroBadge").textContent = reading.complete
+    ? "완성 풀이 일주 · 모드 " + state.mode
+    : "기본 템플릿 풀이 (일주별 전문은 확장 예정) · 모드 " + state.mode;
+
+  var notices = [];
+  if(!r.iljuOnly && !r.hourKnown) notices.push("태어난 시간을 몰라 시주는 제외하고 풀이합니다. 일주 중심 풀이입니다.");
+  if(r.genderNote) notices.push(r.genderNote);
+  var noticeEl = $("resultNotice");
+  noticeEl.textContent = notices.join(" ");
+  noticeEl.classList.toggle("show", notices.length > 0);
+
+  var suffix = r.iljuOnly ? "2" : "";
+  $("fullResult").style.display = r.iljuOnly ? "none" : "";
+  $("iljuOnlyResult").style.display = r.iljuOnly ? "" : "none";
+  $("kwPersonality"+suffix).innerHTML = kwHtml(reading.keywords.personality);
+  $("kwWealth"+suffix).innerHTML = kwHtml(reading.keywords.wealth);
+  $("kwLove"+suffix).innerHTML = kwHtml(reading.keywords.love);
+  $("kwCareer"+suffix).innerHTML = kwHtml(reading.keywords.career);
+  $("txtPersonality"+suffix).textContent = m.personality;
+  $("txtWealth"+suffix).textContent = m.wealth;
+  $("txtLove"+suffix).textContent = m.love;
+  $("txtCareer"+suffix).textContent = m.career;
+  $("callout"+suffix).innerHTML = state.mode === "A"
+    ? "<h3>조심할 점</h3><p>" + esc(m.caution) + "</p><h3 style='margin-top:14px'>현실적인 해결책</h3><p>" + esc(m.solution) + "</p>"
+    : "<h3>당신의 가장 큰 강점</h3><p>" + esc(m.strength) + "</p><h3 style='margin-top:14px'>오늘의 작은 행동</h3><p>" + esc(m.action) + "</p><p style='margin-top:10px;font-weight:800'>" + esc(m.cheerLine) + "</p>";
+
+  if(!r.iljuOnly){
+    /* 원국표 */
+    $("pillars").innerHTML = r.pillars.map(function(p){
+      if(p.key === "hour" && !r.hourKnown)
+        return '<div class="pillar empty"><div class="plabel">시주</div><div class="phanja">—</div><div class="pname">시간 모름</div><div class="ptengod">제외</div></div>';
+      return '<div class="pillar' + (p.key==="day" ? " day" : "") + '">' +
+        '<div class="plabel">' + p.label + (p.key==="day" ? " · 나" : "") + '</div>' +
+        '<div class="phanja">' + STEM_HANJA[p.stem] + BRANCH_HANJA[p.branch] + '</div>' +
+        '<div class="pname">' + p.stem + p.branch + '</div>' +
+        '<div><span class="el-chip el-' + p.el.stem + '">' + p.el.stem + '</span><span class="el-chip el-' + p.el.branch + '">' + p.el.branch + '</span></div>' +
+        '<div class="ptengod">' + p.tg.stem + ' · ' + p.tg.branch + '</div></div>';
+    }).join("");
+
+    /* 오행 균형 */
+    $("elBasis").textContent = "(천간·지지 " + r.countedTotal + "개 기준)";
+    var max = Math.max.apply(null, ELEMENTS.map(function(e){ return r.counts[e]; }).concat([3]));
+    $("elBars").innerHTML = ELEMENTS.map(function(e){
+      var n = r.counts[e];
+      return '<div class="el-row"><span class="el-name">' + e + '</span>' +
+        '<div class="el-track"><div class="el-fill" style="width:' + (n/max*100) + '%;background:var(--' +
+        ({목:"mok",화:"hwa",토:"to",금:"geum",수:"su"})[e] + ')"></div></div>' +
+        '<span class="el-state">' + n + '개 · ' + elementStateLabel(n) + '</span></div>';
+    }).join("");
+    var notes = [];
+    ELEMENTS.forEach(function(e){ if(r.counts[e] === 0 && notes.length < 2) notes.push(SAJU_DATA.fiveElements[e].missing); });
+    ELEMENTS.forEach(function(e){ if(r.counts[e] >= 3 && notes.length < 3) notes.push(SAJU_DATA.fiveElements[e].excess); });
+    if(!notes.length) notes.push("오행이 고르게 분포되어 있습니다. 어느 한쪽으로 치우치지 않은 균형이 강점입니다.");
+    $("elNotes").innerHTML = notes.map(function(n){ return "<p>" + esc(n) + "</p>"; }).join("");
+
+    /* 십신 */
+    $("tenGodBox").innerHTML = r.topTenGods.map(function(t){
+      var line = state.mode === "A" ? SAJU_DATA.tenGods[t].modeA : SAJU_DATA.tenGods[t].modeB;
+      return "<p><b>" + t + "</b> — " + esc(line.replace(new RegExp("^" + t + "[이가] 강합니다\\.\\s*"), "")) + "</p>";
+    }).join("");
+
+    /* 대운 */
+    if(r.luck && r.luck.pillars.length){
+      var cur = null, next = null;
+      r.luck.pillars.forEach(function(p, i){
+        if(r.age >= p.age && r.age < p.age + 10){ cur = p; next = r.luck.pillars[i+1] || null; }
+      });
+      var focus = cur || r.luck.pillars[0];
+      var focusEl = STEM_INFO[focus.pillar.heavenlyStem].el;
+      var rel = daeunRelation(r.dayElement, focusEl);
+      var txt = (cur
+        ? "지금은 " + cur.age + "세부터 " + (cur.age+9) + "세까지 이어지는 " + cur.korean + " 대운(" + focusEl + " 기운) 구간입니다. "
+        : "첫 대운은 " + focus.age + "세부터 " + focus.korean + " 대운(" + focusEl + " 기운)으로 시작합니다. ");
+      txt += SAJU_DATA.daeun[rel];
+      if(next) txt += " 다음 대운은 " + next.age + "세부터 " + next.korean + " 대운입니다.";
+      txt += " (" + (r.luck.forward ? "순행" : "역행") + " · 대운수 " + r.luck.startAge + "세)";
+      $("daeunText").textContent = txt;
+      $("daeunList").innerHTML = r.luck.pillars.slice(0,8).map(function(p){
+        var isNow = cur && p.age === cur.age;
+        return '<div class="daeun-item' + (isNow ? " now" : "") + '"><div class="age">' + p.age + '세~</div>' +
+          '<div class="ganji">' + STEM_HANJA[p.pillar.heavenlyStem] + BRANCH_HANJA[p.pillar.earthlyBranch] + '</div>' +
+          '<div>' + p.korean + '</div>' + (isNow ? '<div class="now-tag">지금</div>' : "") + '</div>';
+      }).join("");
+    }
+  }
+
+  /* 공유 카드 */
+  var tags = state.mode === "A"
+    ? "#무료사주 #팩폭사주 #" + r.ilju + "사주"
+    : "#무료사주 #내편사주 #" + r.ilju + "사주";
+  $("scLabel").textContent = state.mode === "A" ? "팩폭 한 줄" : "응원 한 줄";
+  $("scLine").textContent = m.shareLine;
+  $("scTags").textContent = tags;
+  var shareText = m.shareLine + "\n" + tags;
+  $("shareX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText);
+  state.shareText = "[무료 사주 결과]\n내 일주: " + r.ilju + " (" + STEM_INFO[r.dayStem].name + ")\n" + m.shareLine + "\n" + tags;
+}
+
+function showResult(r){
+  state.result = r;
+  render();
+  $("result").classList.add("show");
+  $("result").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+/* ---------- 입력 이벤트 ---------- */
+function setCalendar(cal){
+  state.calendar = cal;
+  $("calSolar").setAttribute("aria-pressed", cal === "solar" ? "true" : "false");
+  $("calLunar").setAttribute("aria-pressed", cal === "lunar" ? "true" : "false");
+  $("leapWrap").style.display = cal === "lunar" ? "flex" : "none";
+}
+$("calSolar").addEventListener("click", function(){ setCalendar("solar"); });
+$("calLunar").addEventListener("click", function(){ setCalendar("lunar"); });
+document.querySelectorAll("[data-gender]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    state.gender = btn.dataset.gender;
+    document.querySelectorAll("[data-gender]").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+  });
+});
+document.querySelectorAll(".mode-toggle button").forEach(function(btn){
+  btn.addEventListener("click", function(){ state.mode = btn.dataset.mode; render(); });
+});
+
+$("sajuForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var msg = $("formMsg");
+  var year = Number($("inYear").value), month = Number($("inMonth").value), day = Number($("inDay").value);
+  function fail(text){ msg.textContent = text; msg.classList.add("show"); }
+  msg.classList.remove("show");
+  if(!year || !month || !day) return fail("생년월일을 모두 입력해 주세요. 예: 1992년 10월 24일");
+  if(year < 1900 || year > 2100) return fail("1900년 이후, 2100년 이전 날짜만 계산할 수 있습니다.");
+  if(month < 1 || month > 12 || day < 1 || day > 31) return fail("월은 1~12, 일은 1~31 사이로 입력해 주세요.");
+  try{
+    var r = calculateSaju({ year:year, month:month, day:day, calendar:state.calendar,
+      leap:$("inLeap").checked, hour:$("inHour").value, gender:state.gender });
+    var today = new Date();
+    var birth = new Date(r.solar.year, r.solar.month-1, r.solar.day);
+    if(birth > today) return fail("미래 날짜는 계산할 수 없습니다. 생년월일을 확인해 주세요.");
+    showResult(r);
+  }catch(e){
+    fail(state.calendar === "lunar"
+      ? "음력 날짜를 확인해 주세요. 그해에 없는 윤달이거나, 없는 날짜일 수 있습니다."
+      : "날짜를 확인해 주세요. 존재하지 않는 날짜일 수 있습니다. (" + e.message + ")");
+  }
+});
+
+$("sampleBtn").addEventListener("click", function(){
+  $("inYear").value = 1992; $("inMonth").value = 10; $("inDay").value = 24;
+  setCalendar("solar"); $("inHour").value = "6";
+  $("sajuForm").dispatchEvent(new Event("submit", { cancelable:true }));
+});
+
+/* 완성 일주 칩 */
+$("iljuChips").innerHTML = Object.keys(SAJU_DATA.ilju).map(function(ilju){
+  return '<button class="chip" type="button" data-ilju="' + ilju + '">' + ilju + '일주</button>';
+}).join(" ");
+document.querySelectorAll("[data-ilju]").forEach(function(btn){
+  btn.addEventListener("click", function(){ showResult(iljuOnlyResult(btn.dataset.ilju)); });
+});
+
+/* 공유 */
+$("shareCopy").addEventListener("click", function(){
+  var text = state.shareText || "";
+  function done(){ toast("공유 문구를 복사했습니다. 카톡이나 X에 붙여넣으세요."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+$("shareNative").addEventListener("click", function(){
+  var text = state.shareText || "";
+  if(navigator.share){
+    navigator.share({ title:"무료 사주 결과", text:text }).catch(function(){});
+  } else {
+    $("shareCopy").click();
+  }
+});
+
+/* 칼럼 카드 */
+$("columns").innerHTML = COLUMNS.map(function(c){
+  return '<article class="column-card"><div class="no">' + c.no + ' · SEO 칼럼</div>' +
+    '<h3>' + esc(c.title) + '</h3><p>' + esc(c.desc) + '</p>' +
+    '<details><summary>목차 보기</summary><ol>' +
+    c.toc.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") +
+    '</ol></details><div class="kw-target">타깃 키워드: ' + esc(c.kw) + '</div></article>';
+}).join("");
+</script>
+</body>
+</html>
