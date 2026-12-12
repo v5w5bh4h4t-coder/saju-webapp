@@ -17,6 +17,7 @@ const ENTRIES = {
   newyear: manifest['src/newyear-main.tsx'],
   gunghap: manifest['src/gunghap-main.tsx'],
   dream: manifest['src/dream-main.tsx'],
+  tarot: manifest['src/tarot-main.tsx'],
 };
 const cssFiles = [...new Set([...(mainEntry.css ?? [])])];
 /** 웹폰트 CSS — 렌더링을 막지 않게 media=print로 받았다가 다 받으면 적용 */

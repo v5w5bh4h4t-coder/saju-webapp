@@ -128,10 +128,10 @@ export function LottoCard({ result, date, toast }: { result: SajuResult | null; 
 
 const FREE: { path: string; title: string; sub: string; icon: string; tone: string }[] = [
   { path: 'gunghap/', title: '궁합 무료로 보기', sub: '두 사람 일주로 보는 궁합 점수', icon: '💞', tone: 'bg-love-soft' },
+  { path: 'tarot/', title: '오늘의 타로', sub: '카드 한 장으로 보는 오늘의 흐름', icon: '🃏', tone: 'bg-teal-soft' },
   { path: 'dream/', title: '꿈해몽 사전', sub: '동물·돈·사람… 상징어로 찾는 꿈풀이', icon: '🌙', tone: 'bg-paper-2' },
   { path: `${NEW_YEAR}/`, title: `${NEW_YEAR} 신년운세`, sub: '정미년, 내 한 해는 어떨까?', icon: '🎍', tone: 'bg-ju-soft' },
   { path: 'tti/', title: '띠별 운세', sub: `12띠와 ${NEW_YEAR} 정미년의 관계`, icon: '🐑', tone: 'bg-hwang-soft' },
-  { path: 'zodiac/', title: '별자리 운세', sub: '12별자리 성격·궁합', icon: '⭐', tone: 'bg-teal-soft' },
   { path: 'ilju/', title: '60일주 도감', sub: '갑자부터 계해까지 일주 풀이', icon: '📖', tone: 'bg-cheong-soft' },
 ];
 
