@@ -127,3 +127,7 @@ html[data-mode="B"] .only-b { display: revert; }
 /* 헤더 '전체 메뉴' (정적 페이지에서도 JS 없이 동작) */
 details.menu > summary { list-style: none; cursor: pointer; }
 details.menu > summary::-webkit-details-marker { display: none; }
+
+/* 오늘의 운세 분야별 카드 — 기본 펼침 화살표 숨김 */
+details.daily-item > summary { list-style: none; }
+details.daily-item > summary::-webkit-details-marker { display: none; }

@@ -83,3 +83,26 @@ describe('공유 문구 해시태그는 양면사주로 통일', () => {
     }
   });
 });
+
+describe('오늘의 운세 (daily-fortune-data.json)', async () => {
+  const { DAILY_SECTIONS, dailyFortuneOf, todayFortune } = await import('./daily');
+  const { getTenGod } = await import('manseryeok');
+  const { STEMS } = await import('./constants');
+  it('모든 일간 × 일진 천간 조합에 십신 데이터가 있다', () => {
+    for (const me of STEMS) for (const day of STEMS) {
+      const f = dailyFortuneOf(getTenGod(me, day));
+      expect(f, `${me}/${day}`).not.toBeNull();
+      expect(f!.headline.length).toBeGreaterThan(0);
+      expect(f!.total.length).toBeGreaterThan(0);
+      for (const [k] of DAILY_SECTIONS) expect(f![k].length, `${me}/${day}/${k}`).toBeGreaterThan(0);
+    }
+  });
+  it('오늘 일진에 맞는 십신을 고른다', () => {
+    const r = iljuOnlyResult('갑자');
+    const day = todayPillar(new Date(2026, 11, 12, 12)); // 경신일 → 갑목에게 경금은 편관
+    expect(day.stem).toBe('경');
+    const t = todayFortune(r, day)!;
+    expect(t.tenGod).toBe('편관');
+    expect(t.fortune.headline).toBe('긴장감이 감도는 날');
+  });
+});
