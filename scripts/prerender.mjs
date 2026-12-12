@@ -19,6 +19,11 @@ const ENTRIES = {
   dream: manifest['src/dream-main.tsx'],
 };
 const cssFiles = [...new Set([...(mainEntry.css ?? [])])];
+/** 웹폰트 CSS — 렌더링을 막지 않게 media=print로 받았다가 다 받으면 적용 */
+const fontCss = manifest['src/fonts.css']?.file;
+const fontLink = fontCss
+  ? `<link rel="stylesheet" href="${BASE}${fontCss}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${BASE}${fontCss}"></noscript>`
+  : '';
 
 const { renderAll } = await import(pathToFileURL(join(root, 'dist-ssr/render.js')).href);
 const pages = await renderAll();
@@ -67,6 +72,7 @@ function htmlDoc(p) {
 <link rel="apple-touch-icon" href="${asset('apple-touch-icon.png')}">
 <link rel="manifest" href="${asset('site.webmanifest')}">
 ${cssFiles.map((c) => `<link rel="stylesheet" href="${asset(c)}">`).join('\n')}
+${fontLink}
 ${headTags()}
 ${p.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
@@ -90,7 +96,8 @@ const indexFile = join(dist, 'index.html');
 let index = readFileSync(indexFile, 'utf8');
 index = index
   .replace('<!--CANONICAL-->', `<link rel="canonical" href="${SITE_URL}">\n  <meta property="og:url" content="${SITE_URL}">`)
-  .replaceAll('content="./og-default.png"', `content="${SITE_URL}og-default.png?v=2"`);
+  .replaceAll('content="./og-default.png"', `content="${SITE_URL}og-default.png?v=2"`)
+  .replace('</head>', `  ${fontLink}\n</head>`);
 writeFileSync(indexFile, index);
 
 // 사주 페이지(/saju/): 메인 앱과 같은 번들, 제목·설명·canonical만 다르게

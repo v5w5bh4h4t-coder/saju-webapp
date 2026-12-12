@@ -16,9 +16,20 @@ export function weekKeyOf(d: Date): string {
   return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-${String(m.getDate()).padStart(2, '0')}`;
 }
 
+/**
+ * 결정적 난수열. 시드 문자열을 한 번 해시한 뒤 mulberry32로 이어 뽑는다.
+ * (예전처럼 '시드#0', '시드#1'을 각각 FNV 해시하면 끝 글자만 달라 값이 0.004씩만 벌어져
+ *  10·11·12처럼 연속 번호가 몰려 나왔다)
+ */
 function rng(seed: string) {
-  let i = 0;
-  return () => hash01(`${seed}#${i++}`);
+  let a = Math.floor(hash01(seed) * 0x100000000) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 0x100000000;
+  };
 }
 
 export function luckyNumbers(r: SajuResult, date: Date): { numbers: number[]; week: string; element: Element } {

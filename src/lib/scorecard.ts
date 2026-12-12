@@ -16,7 +16,7 @@ export interface ScoreCardData {
 
 export const CARD_SIZE = 1080;
 const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-const C = { ink: '#191f28', ink2: '#4e5968', muted: '#8b95a1', line: '#e8ebee', soft: '#f4f5f7', ju: '#f04438', juSoft: '#fff1f0', cheong: '#12a072', cheongSoft: '#e9f8f2' };
+const C = { ink: '#191f28', ink2: '#4e5968', muted: '#66707d', line: '#e8ebee', soft: '#f4f5f7', ju: '#f04438', juSoft: '#fff1f0', cheong: '#12a072', cheongSoft: '#e9f8f2' };
 
 /** 카드에 쓰는 글자만큼 웹폰트 조각을 미리 불러온다 (동적 서브셋이라 글자마다 파일이 다르다) */
 export async function loadCardFonts(d: ScoreCardData) {
@@ -64,7 +64,28 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
   return lines;
 }
 
-export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData) {
+const mascotCache = new Map<string, Promise<HTMLImageElement | null>>();
+/** 카드에 넣을 마스코트 이미지를 불러온다. 실패하면 null — 캐릭터 없이 그린다 */
+export function loadMascotImage(src: string): Promise<HTMLImageElement | null> {
+  if (typeof Image === 'undefined') return Promise.resolve(null);
+  let p = mascotCache.get(src);
+  if (!p) {
+    p = new Promise((res) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => res(img);
+      img.onerror = () => { mascotCache.delete(src); res(null); };
+      img.src = src;
+    });
+    mascotCache.set(src, p);
+  }
+  return p;
+}
+
+/** 마스코트 자리 (오른쪽 위, 일주 글자 옆) */
+export const MASCOT_BOX = { size: 220, right: 70, top: 150 };
+
+export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData, mascot?: HTMLImageElement | null) {
   const S = CARD_SIZE;
   canvas.width = S;
   canvas.height = S;
@@ -97,6 +118,16 @@ export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData) {
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
   ctx.fillText(d.modeName, S - P - bw / 2, ly + 11);
+
+  // 마스코트 — 일주 글자 오른쪽, 연한 모드 색 동그라미 위
+  if (mascot) {
+    const { size, right, top } = MASCOT_BOX;
+    const mx = S - right - size, cx = mx + size / 2, cy = top + size / 2;
+    ctx.fillStyle = accentSoft;
+    ctx.beginPath(); ctx.arc(cx, cy + 6, size * 0.47, 0, Math.PI * 2); ctx.fill();
+    const m = size * 0.86;
+    ctx.drawImage(mascot, cx - m / 2, cy - m / 2 + 4, m, m);
+  }
 
   // 일주
   ctx.textAlign = 'left';

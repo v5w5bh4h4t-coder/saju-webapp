@@ -2,6 +2,7 @@
  * 빌드 시 정적 HTML로 생성하는 페이지들 (SEO용). 일주 풀이 문장은 saju-data-v2.1.json에서 온다.
  * 페이지 안의 상호작용은 모드 전환(작은 인라인 스크립트)과 /2027/ 계산기뿐이다.
  */
+import { Island } from './island';
 import type { ReactNode } from 'react';
 import { getTenGod } from 'manseryeok';
 import { CONTACT_EMAIL, MODE_NAME, NEW_YEAR, SITE_NAME, href } from '../config';
@@ -64,11 +65,11 @@ export function ModeToggle() {
     <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-white px-4 pt-2 pb-3 sm:-mx-6 sm:px-6">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
         <button type="button" data-set-mode="A" aria-pressed="true"
-          className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-ju aria-pressed:text-white">
+          className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-ju-deep aria-pressed:text-white">
           {MODE_NAME.A}
         </button>
         <button type="button" data-set-mode="B" aria-pressed="false"
-          className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-cheong aria-pressed:text-white">
+          className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-cheong-deep aria-pressed:text-white">
           {MODE_NAME.B}
         </button>
       </div>
@@ -110,7 +111,7 @@ export function NewYearPage() {
     <Shell crumbs={[[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]]}>
       <PageTitle kicker={`${NEW_YEAR} 정미(${YEAR_HANJA})년 · 무료`} title={`${NEW_YEAR} 신년운세 — 정미년, 내 한 해는?`}
         lead={<>2027년은 천간 <b>정(丁)화</b>와 지지 <b>미(未)토</b>가 만나는 정미년, 붉은 양의 해예요. 생년월일을 넣으면 정미년의 두 기운이 내 일간에게 어떤 십신으로 들어오는지, 일지와 어떤 관계인지, 오행이 어떻게 달라지는지 계산해 드려요.</>} />
-      <div id="ny-app"><NewYearApp /></div>
+      <Island id="ny-app"><NewYearApp /></Island>
 
       <section className="card mt-6" aria-labelledby="ny-stems">
         <SectionHead id="ny-stems" kicker="일간별 한눈에" title={`일간별 ${NEW_YEAR}년 정(丁)화의 의미`}
@@ -119,7 +120,7 @@ export function NewYearPage() {
           {STEMS.map((s) => (
             <li key={s} className="rounded-2xl bg-paper-2/60 p-4">
               <p className="m-0 flex items-center gap-2 text-[16px] font-extrabold">
-                <ElementChip el={STEM_ELEMENT[s]} /> {s}{STEM_ELEMENT[s]} 일간 → <span className="text-ju">{tg(s)}</span>
+                <ElementChip el={STEM_ELEMENT[s]} /> {s}{STEM_ELEMENT[s]} 일간 → <span className="text-ju-deep">{tg(s)}</span>
               </p>
               <p className="m-0 mt-1.5 text-[15.5px] text-ink-2">{tenGodBody(tg(s), 'A')}</p>
             </li>
@@ -136,7 +137,7 @@ export function NewYearPage() {
               <li key={b}>
                 <a href={href(ttiPath(b))} className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-line bg-card px-3 py-2 text-ink no-underline hover:border-ink-2">
                   <span className="text-[16px] font-extrabold">{BRANCH_ANIMAL[b]}띠 <span className="h-serif text-muted">{BRANCH_HANJA[b]}</span></span>
-                  <span className="text-[13.5px] font-semibold text-ju">{rel.length ? rel.map(relLabel).join('·') : '두드러진 관계 없음'}</span>
+                  <span className="text-[13.5px] font-semibold text-ju-deep">{rel.length ? rel.map(relLabel).join('·') : '두드러진 관계 없음'}</span>
                 </a>
               </li>
             );
@@ -265,12 +266,12 @@ export function IljuPage({ code }: { code: string }) {
             <p className="m-0 mt-2 text-[21px] leading-snug font-extrabold tracking-[-0.03em]">{e.questionCard}</p>
           </article>
           <article className="card">
-            <p className="m-0 text-[14px] font-bold text-hwang">가까이 두면 좋은 물건</p>
+            <p className="m-0 text-[14px] font-bold text-hwang-deep">가까이 두면 좋은 물건</p>
             <p className="m-0 mt-1 text-[21px] font-extrabold">{e.luckyItem.item}</p>
             <p className="m-0 mt-2 text-[15.5px] text-ink-2">{e.luckyItem.why}</p>
           </article>
           <article className="card">
-            <p className="m-0 text-[14px] font-bold text-cheong">오늘 하면 좋은 행동</p>
+            <p className="m-0 text-[14px] font-bold text-cheong-deep">오늘 하면 좋은 행동</p>
             <p className="m-0 mt-1 text-[21px] font-extrabold">{e.goodAction.action}</p>
             <p className="m-0 mt-2 text-[15.5px] text-ink-2">{e.goodAction.why}</p>
           </article>
@@ -309,7 +310,7 @@ export function IljuPage({ code }: { code: string }) {
         <figure className="m-0 rounded-[20px] bg-ink p-5 text-center text-white">
           <Dual as="div" className="h-serif text-[20px] leading-snug font-black" a={e.modeA.shareLine} b={e.modeB.shareLine} />
         </figure>
-        <p className="m-0 mt-3 text-[14px] text-muted">결과 공유 링크: <a href={href(`?ilju=${code}`)} className="font-bold text-ju">{code}일주 결과 바로 보기</a></p>
+        <p className="m-0 mt-3 text-[14px] text-muted">결과 공유 링크: <a href={href(`saju/?ilju=${encodeURIComponent(code)}`)} className="font-bold text-ju-deep">{code}일주 결과 바로 보기</a></p>
       </section>
 
       <section className="card mt-4" aria-labelledby="ilju-zodiac">
@@ -364,7 +365,7 @@ export function TtiIndexPage() {
                 <span>
                   <span className="block text-[18px] font-extrabold">{BRANCH_ANIMAL[b]}띠 ({b})</span>
                   <span className="block text-[14px] text-muted">{birthYearsOf(b).slice(0, 4).reverse().join(' · ')}년생 …</span>
-                  <span className="block text-[14.5px] font-bold text-ju">정미년과 {rel.length ? rel.map(relLabel).join('·') : '두드러진 관계 없음'}</span>
+                  <span className="block text-[14.5px] font-bold text-ju-deep">정미년과 {rel.length ? rel.map(relLabel).join('·') : '두드러진 관계 없음'}</span>
                 </span>
               </a>
             </li>

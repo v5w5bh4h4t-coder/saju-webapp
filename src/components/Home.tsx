@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Mascot } from './Mascot';
 import { MODE_NAME, NEW_YEAR, href } from '../config';
 import type { Mode } from '../lib/match';
 import { LOTTO_DISCLAIMER, ballTone, luckyNumbers } from '../lib/lotto';
@@ -24,17 +25,16 @@ export function ModeEntryCards({ onPick, heading = true }: { onPick: (m: Mode) =
           const a = m === 'A';
           return (
             <button key={m} type="button" onClick={() => onPick(m)}
-              className={`group flex min-h-[148px] flex-col items-start rounded-[24px] p-6 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] ${a ? 'bg-ju shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20" aria-hidden>
-                {a ? (
-                  <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                ) : (
-                  <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" fill="#fff" /></svg>
-                )}
+              className={`group flex min-h-[148px] items-center gap-4 rounded-[24px] p-6 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] ${a ? 'bg-ju-deep shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong-deep shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
+              <span className="flex min-w-0 flex-1 flex-col items-start self-stretch">
+                <span className="text-[23px] font-extrabold tracking-[-0.03em]">{MODE_NAME[m]}</span>
+                <span className="mt-1 text-[15px] font-medium text-white/90">{MODE_DESC[m]}</span>
+                <span className="mt-auto pt-3 text-[15px] font-bold">시작하기 →</span>
               </span>
-              <span className="mt-4 text-[23px] font-extrabold tracking-[-0.03em]">{MODE_NAME[m]}</span>
-              <span className="mt-1 text-[15px] font-medium text-white/90">{MODE_DESC[m]}</span>
-              <span className="mt-auto pt-3 text-[15px] font-bold">시작하기 →</span>
+              {/* 같은 색 배경에 캐릭터가 묻히지 않게 흰 동그라미 위에 올린다 */}
+              <span className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] transition group-hover:scale-105 sm:h-[104px] sm:w-[104px]" aria-hidden>
+                <Mascot mode={m} size={76} className="h-[76px] w-[76px] sm:h-[86px] sm:w-[86px]" />
+              </span>
             </button>
           );
         })}

@@ -106,3 +106,29 @@ describe('오늘의 운세 (daily-fortune-data.json)', async () => {
     expect(t.fortune.headline).toBe('긴장감이 감도는 날');
   });
 });
+
+describe('마스코트 이미지', () => {
+  it('두 모드 캐릭터 파일이 모두 있다', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const f of ['direct', 'direct-256', 'cheer', 'cheer-256']) {
+      expect(existsSync(new URL(`../../public/mascot/${f}.webp`, import.meta.url)), f).toBe(true);
+    }
+  });
+});
+
+describe('광고 슬롯 스위치', () => {
+  it('site.config.json의 ADS_ENABLED가 꺼져 있으면 모든 자리가 꺼진다', async () => {
+    const { ADS_ENABLED, adSlotId } = await import('../config');
+    const cfg = JSON.parse(readFileSync(new URL('../../site.config.json', import.meta.url), 'utf8'));
+    expect(ADS_ENABLED).toBe(cfg.ADS_ENABLED);
+    for (const k of ['top', 'middle', 'bottom'] as const) {
+      expect(adSlotId(k)).toBe(cfg.ADS_ENABLED ? cfg.AD_SLOTS[k] : '');
+    }
+  });
+  it('자동 광고(페이지 수준 광고)를 켜는 코드가 없다', () => {
+    for (const f of ['scripts/site.mjs', 'scripts/prerender.mjs', 'src/components/ui.tsx', 'index.html']) {
+      const s = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+      expect(s, f).not.toMatch(/enable_page_level_ads|google_ad_client|data-ad-format="autorelaxed"/);
+    }
+  });
+});

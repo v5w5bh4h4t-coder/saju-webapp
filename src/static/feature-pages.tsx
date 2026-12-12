@@ -2,6 +2,7 @@
  * 3단계 정적 페이지 — 별자리 12개 + 목록, 궁합, 꿈해몽 사전.
  * 별자리·꿈 문장은 zodiac-data.json / dream-dictionary-data.json에서 온다.
  */
+import { Island } from './island';
 import { MODE_NAME, href } from '../config';
 import { DreamApp } from '../components/Dream';
 import { GunghapApp } from '../components/Gunghap';
@@ -74,7 +75,7 @@ export function ZodiacPage({ sign: z }: { sign: ZodiacSign }) {
           {z.keywords.personality.map((k) => <li key={k} className="soft !py-3 text-[16px] font-semibold">· {k}</li>)}
         </ul>
         <p className="m-0 mt-4 flex flex-wrap gap-2">
-          {z.keywords.strength.map((k) => <span key={k} className="tag bg-cheong-soft px-3 py-1 text-cheong">강점 #{k}</span>)}
+          {z.keywords.strength.map((k) => <span key={k} className="tag bg-cheong-soft px-3 py-1 text-cheong-deep">강점 #{k}</span>)}
           {z.keywords.caution.map((k) => <span key={k} className="tag bg-ju-soft px-3 py-1 text-ju-deep">주의 #{k}</span>)}
         </p>
       </section>
@@ -163,7 +164,7 @@ export function GunghapPage() {
     <Shell current="gunghap" crumbs={[['gunghap/', '궁합']]}>
       <PageTitle kicker="생년월일 궁합 · 무료" title="궁합 무료로 보기"
         lead="두 사람 생년월일만 넣으면 일주로 궁합 점수와 한 줄 풀이를 보여 줘요. 직설 말투와 응원 말투 중에 골라서 읽을 수 있어요." />
-      <div id="gunghap-app"><GunghapApp /></div>
+      <Island id="gunghap-app"><GunghapApp /></Island>
       <AdSlot slot="middle" label="본문 중간" isStatic />
       <section className="card mt-6" aria-labelledby="gh-how">
         <SectionHead id="gh-how" kicker="계산 방법" title="일주 궁합은 이렇게 봐요" />
@@ -200,7 +201,7 @@ export function DreamPage() {
     <Shell current="dream" crumbs={[['dream/', '꿈해몽']]}>
       <PageTitle kicker={`상징어 ${DREAM_SYMBOLS.length}개 · 무료`} title="꿈해몽 사전 — 상징어로 찾는 꿈풀이"
         lead={`${DREAM_CATEGORIES.join('·')}. 꿈에 나온 것을 단어로 찾으면 전통 풀이와 함께 ${MODE_NAME.A.replace(' 사주', '')}·${MODE_NAME.B.replace(' 사주', '')} 한 줄 풀이를 보여 줘요.`} />
-      <div id="dream-app"><DreamApp /></div>
+      <Island id="dream-app"><DreamApp /></Island>
       <p className="m-0 mt-6 text-center text-[13px] text-muted">{DREAM_DISCLAIMER}</p>
       <Cta />
     </Shell>

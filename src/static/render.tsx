@@ -36,6 +36,17 @@ const crumbLd = (items: [string, string][]) => ({
   itemListElement: [['', '홈'] as [string, string], ...items].map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absUrl(p) })),
 });
 
+/** 메타 설명은 155자 안에서 문장 끝(. ! ?)으로 자른다. 문장 끝이 없으면 단어 경계에서 자르고 … */
+export function clipDesc(text: string, max = 155): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.endsWith('.') ? cut.length - 1 : -1);
+  if (end >= 60) return cut.slice(0, end + 1);
+  const sp = cut.lastIndexOf(' ');
+  return `${cut.slice(0, sp > 60 ? sp : max - 1)}…`;
+}
+
 function page(path: string, title: string, description: string, el: ReactElement, extra: Partial<StaticPage> = {}): StaticPage {
   return { path, title, description, body: renderToStaticMarkup(el), jsonLd: [], priority: 0.6, ...extra };
 }
@@ -45,8 +56,8 @@ export async function renderAll(): Promise<StaticPage[]> {
   const data = sajuData();
   const pages: StaticPage[] = [];
 
-  pages.push(page(`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세 무료 — 정미년 내 사주로 보는 한 해 | ${SITE_NAME}`,
-    `${NEW_YEAR}년 정미(丁未)년 신년운세를 무료로. 생년월일만 넣으면 정미년이 내 일간에게 어떤 십신인지, 일지와의 합·충, 오행 변화, 대운까지 계산합니다. 가입 없음.`,
+  pages.push(page(`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세 무료 — 정미년(붉은 양의 해) 내 사주 풀이 | ${SITE_NAME}`,
+    `${NEW_YEAR}년 정미년(丁未年, 붉은 양의 해) 신년운세를 무료로 봐요. 생년월일만 넣으면 정미년이 내 일간에게 어떤 십신인지, 일지와의 합·충, 오행 변화와 대운까지 계산해 드려요. 가입 없음.`,
     <NewYearPage />, { entry: 'newyear', priority: 1, jsonLd: [faqLd(NEW_YEAR_FAQ), crumbLd([[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]])] }));
 
   pages.push(page('ilju/', `60일주 풀이 — 일주별 성격·재물·연애·직업 | ${SITE_NAME}`,
@@ -55,12 +66,12 @@ export async function renderAll(): Promise<StaticPage[]> {
   for (const code of SIXTY) {
     const e = data.ilju[code];
     pages.push(page(iljuPath(code), `${code}일주 성격·재물·연애·직업 풀이 (${e.dayMaster}) | ${SITE_NAME}`,
-      `${code}일주(${e.dayMaster}, 일지 ${code[1]}${e.branchElement}) — ${e.modeA.title} ${e.modeA.personality}`.slice(0, 155),
+      clipDesc(`${code}일주(${e.dayMaster}, 일지 ${code[1]}${e.branchElement}) — ${e.modeA.title} ${e.modeA.personality}`),
       <IljuPage code={code} />, { priority: 0.7, jsonLd: [crumbLd([['ilju/', '60일주'], [iljuPath(code), `${code}일주`]])] }));
   }
 
   pages.push(page('tti/', `띠별 운세 ${NEW_YEAR} — 12띠와 정미년(양띠 해) | ${SITE_NAME}`,
-    `${NEW_YEAR} 정미년 12띠별 합·충·형 관계와 출생 연도, 같은 지지를 가진 일주 풀이를 정리했습니다.`,
+    `${NEW_YEAR} 정미년 12띠별 합·충·형 관계와 출생 연도, 같은 지지를 가진 일주 풀이를 정리했어요.`,
     <TtiIndexPage />, { priority: 0.9, jsonLd: [crumbLd([['tti/', '띠별 운세']])] }));
   for (const b of BRANCHES as Branch[]) {
     const a = BRANCH_ANIMAL[b];
@@ -93,7 +104,7 @@ export async function renderAll(): Promise<StaticPage[]> {
     <ZodiacIndexPage />, { priority: 0.8, jsonLd: [crumbLd([['zodiac/', '별자리 운세']])] }));
   for (const z of SIGNS) {
     pages.push(page(zodiacPath(z), `${z.name} 운세 · 성격 · 궁합 (${z.dates}) | ${SITE_NAME}`,
-      `${z.name}(${z.dates}, ${z.element}) 성격과 궁합, 행운의 색 ${z.lucky.color}·숫자 ${z.lucky.number}. ${z.modeA.line}`.slice(0, 155),
+      clipDesc(`${z.name}(${z.dates}, ${z.element}) 성격과 궁합, 행운의 색 ${z.lucky.color}·숫자 ${z.lucky.number}. ${z.modeA.line}`),
       <ZodiacPage sign={z} />, { priority: 0.7, jsonLd: [crumbLd([['zodiac/', '별자리 운세'], [zodiacPath(z), z.name]])] }));
   }
 
@@ -101,9 +112,9 @@ export async function renderAll(): Promise<StaticPage[]> {
     `동물·자연·돈·사람·몸·장소·행동·음식 상징어 ${DREAM_SYMBOLS.length}개로 찾는 꿈해몽 사전. 전통 풀이와 직설·응원 한 줄 풀이를 무료로.`,
     <DreamPage />, { entry: 'dream', priority: 0.8, jsonLd: [crumbLd([['dream/', '꿈해몽']])] }));
 
-  pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME} — 가입 없는 무료 사주. 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
-  pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저에서만 계산하며 저장·전송하지 않습니다. 광고(Google AdSense)·방문 통계(Google Analytics) 쿠키 안내.', <PrivacyPage />, { priority: 0.3 }));
-  pages.push(page('contact/', `문의 | ${SITE_NAME}`, `${SITE_NAME} 문의 안내.`, <ContactPage />, { priority: 0.3 }));
+  pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME}는 가입 없이 생년월일만으로 보는 무료 사주 사이트예요. 같은 사주를 ${MODE_NAME.A}와 ${MODE_NAME.B}로 풀어 주는 이유, 계산 방식, 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
+  pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않아요. 광고(Google AdSense)와 방문 통계(Google Analytics) 쿠키 사용 안내.', <PrivacyPage />, { priority: 0.3 }));
+  pages.push(page('contact/', `문의 | ${SITE_NAME}`, `${SITE_NAME} 이용 문의, 오류 제보, 제휴 문의 안내. 사주 풀이 개별 상담은 하지 않으며, 문의할 때 생년월일 같은 개인정보는 적지 않아도 돼요.`, <ContactPage />, { priority: 0.3 }));
   return pages;
 }
 

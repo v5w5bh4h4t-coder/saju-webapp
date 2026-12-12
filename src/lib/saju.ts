@@ -87,8 +87,8 @@ export function iljuOnlyResult(ilju: string): SajuResult {
 export function validateInput(input: BirthInput, today = new Date()): void {
   const { year, month, day } = input;
   if (!year || !month || !day) throw new InputError('생년월일을 모두 입력해 주세요. 예: 1992년 10월 24일');
-  if (year < 1900) throw new InputError('1900년 이후 날짜만 계산할 수 있습니다.');
-  if (year > today.getFullYear()) throw new InputError('미래 날짜는 계산할 수 없습니다. 생년월일을 확인해 주세요.');
+  if (year < 1900) throw new InputError('1900년 이후 날짜만 계산할 수 있어요.');
+  if (year > today.getFullYear()) throw new InputError('미래 날짜는 계산할 수 없어요. 생년월일을 확인해 주세요.');
   if (month < 1 || month > 12 || day < 1 || day > 31) throw new InputError('월은 1~12, 일은 1~31 사이로 입력해 주세요.');
 }
 
@@ -108,12 +108,12 @@ export function calculateSaju(input: BirthInput, today = new Date()): SajuResult
     }
   } catch {
     throw new InputError(isLunar
-      ? '음력 날짜를 확인해 주세요. 그해에 없는 윤달이거나, 없는 날짜일 수 있습니다.'
-      : '날짜를 확인해 주세요. 존재하지 않는 날짜입니다.');
+      ? '음력 날짜를 확인해 주세요. 그해에 없는 윤달이거나, 없는 날짜일 수 있어요.'
+      : '날짜를 확인해 주세요. 달력에 없는 날짜예요.');
   }
   const birth = new Date(solar.year, solar.month - 1, solar.day);
   const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  if (birth > todayMidnight) throw new InputError('미래 날짜는 계산할 수 없습니다. 생년월일을 확인해 주세요.');
+  if (birth > todayMidnight) throw new InputError('미래 날짜는 계산할 수 없어요. 생년월일을 확인해 주세요.');
 
   const hourOpt = HOUR_OPTIONS.find((h) => h.value === input.hour);
   const hourKnown = !!hourOpt;

@@ -2,3 +2,5 @@
 declare const __SITE_URL__: string;
 declare const __GA_MEASUREMENT_ID__: string;
 declare const __ADSENSE_CLIENT__: string;
+declare const __ADS_ENABLED__: boolean;
+declare const __AD_SLOTS__: Record<'top' | 'middle' | 'bottom', string>;

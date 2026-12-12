@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, MODE_NAME, SITE_NAME, href } from './config';
 import { FreeSection, LottoCard, ModeEntryCards, ZodiacTodayCard } from './components/Home';
 import { Columns, Footer, Header, Page, TabBar } from './components/Layout';
+import { Mascot } from './components/Mascot';
 import { Result } from './components/Result';
 import { SajuForm } from './components/SajuForm';
 import { TodayHero } from './components/TodayHero';
@@ -159,7 +160,10 @@ export default function App() {
             ) : (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`tag px-3 py-1 text-[13px] text-white ${mode === 'A' ? 'bg-ju' : 'bg-cheong'}`}>{MODE_NAME[mode]}</span>
+                  <span className="flex items-center gap-2">
+                    <Mascot mode={mode} size={40} className="h-10 w-10" />
+                    <span className={`tag px-3 py-1 text-[13px] text-white ${mode === 'A' ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>{MODE_NAME[mode]}</span>
+                  </span>
                   <button type="button" className="text-[14px] font-semibold text-muted underline-offset-4 hover:underline" onClick={() => navigate('saju', { mode: null, replace: true })}>
                     말투 바꾸기
                   </button>
