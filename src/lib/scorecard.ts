@@ -12,6 +12,10 @@ export interface ScoreCardData {
   total: number | null;
   items: { label: string; value: number; color: string }[];
   site: string;
+  /** 게이지 안 라벨 (기본 '종합'). 일주만 아는 경우 '일주 종합' */
+  totalLabel?: string;
+  /** 분야별 점수가 없을 때 막대 자리에 쓰는 안내 */
+  note?: string;
 }
 
 export const CARD_SIZE = 1080;
@@ -21,7 +25,7 @@ const C = { ink: '#191f28', ink2: '#4e5968', muted: '#66707d', line: '#e8ebee', 
 /** 카드에 쓰는 글자만큼 웹폰트 조각을 미리 불러온다 (동적 서브셋이라 글자마다 파일이 다르다) */
 export async function loadCardFonts(d: ScoreCardData) {
   if (typeof document === 'undefined' || !document.fonts?.load) return;
-  const text = [d.modeName, d.ilju, '일주', d.hanja, d.sub, d.line, d.site, '양면사주 종합 점 무료 사주 #', ...d.items.map((i) => i.label), '0123456789'].join('');
+  const text = [d.modeName, d.ilju, '일주', d.hanja, d.sub, d.line, d.site, d.totalLabel ?? '', d.note ?? '', '양면사주 종합 점 무료 사주 #', ...d.items.map((i) => i.label), '0123456789'].join('');
   try {
     await Promise.all([800, 700, 600].map((w) => document.fonts.load(`${w} 40px ${FONT}`, text)));
   } catch { /* 글꼴을 못 불러와도 시스템 글꼴로 그린다 */ }
@@ -137,12 +141,17 @@ export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData, masco
     ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct); ctx.stroke();
     ctx.textAlign = 'center';
     ctx.fillStyle = C.muted; ctx.font = font(700, 28);
-    ctx.fillText('종합', cx, cy - 46);
+    ctx.fillText(d.totalLabel ?? '종합', cx, cy - 46);
     ctx.fillStyle = C.ink; ctx.font = font(800, 104);
     ctx.fillText(String(d.total), cx, cy + 46);
 
-    // 지표 막대 3개
+    // 지표 막대 3개 (분야별 점수가 없으면 그 자리에 안내 한 줄)
     const bx = P + 370, bwid = S - P - bx;
+    if (!d.items.length && d.note) {
+      ctx.textAlign = 'left'; ctx.fillStyle = C.ink2; ctx.font = font(700, 34);
+      const nl = wrapText(ctx, d.note, bwid, 3);
+      nl.forEach((l, i) => ctx.fillText(l, bx, cy - ((nl.length - 1) * 50) / 2 + 12 + i * 50));
+    }
     d.items.slice(0, 3).forEach((it, i) => {
       const y = 470 + i * 100;
       ctx.textAlign = 'left';

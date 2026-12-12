@@ -41,9 +41,8 @@ export function Shell({ current, crumbs, children }: { current?: TabKey; crumbs?
             </ol>
           </nav>
         )}
-        <AdSlot slot="top" label="상단 배너" isStatic />
         {children}
-        <AdSlot slot="bottom" label="하단 배너" isStatic />
+        <AdSlot slot="bottom" label="페이지 하단 광고" isStatic />
       </main>
       <Footer />
       <TabBar current={current} />
@@ -285,7 +284,6 @@ export function IljuPage({ code }: { code: string }) {
         </section>
       )}
 
-      <AdSlot slot="middle" label="본문 중간" isStatic />
 
       <section className="card mt-4" aria-labelledby="ilju-2027">
         <SectionHead id="ilju-2027" kicker={`${NEW_YEAR} 정미년`} title={`${code}일주에게 ${NEW_YEAR}년은?`}
@@ -431,7 +429,6 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
         <p className="m-0 mt-4 text-[14px] text-muted">띠로 보는 운세는 태어난 해 한 글자만 본 큰 흐름이에요. 생년월일을 넣으면 내 일간 기준으로 더 자세히 볼 수 있어요.</p>
       </section>
 
-      <AdSlot slot="middle" label="본문 중간" isStatic />
 
       <section className="mt-6" aria-labelledby="tti-ilju">
         <SectionHead id="tti-ilju" kicker={`${b}(${BRANCH_HANJA[b]})를 일지로 가진 일주`} title={`${animal}의 자리에 선 일주 5가지`}
@@ -522,7 +519,7 @@ export function ColumnPage({ col }: { col: Column }) {
                 </table>
               </div>
             )}
-            {i === 2 && <AdSlot slot="middle" label="본문 중간" isStatic />}
+            {i === 2 && <AdSlot slot="columnMiddle" label="칼럼 중간 광고" isStatic />}
           </section>
         ))}
         <p className="m-0 mt-6 text-[17px] font-bold">

@@ -3,11 +3,18 @@
   "SITE_URL": "https://yangmyeonsaju.kr/",
   "GA_MEASUREMENT_ID": "G-DH7GKBE3R0",
   "ADSENSE_CLIENT": "ca-pub-2750000457808966",
-  "$comment_ads": "광고: ADS_ENABLED를 true로 바꾸면 AD_SLOTS에 ID가 들어간 자리(top·middle·bottom)에 한꺼번에 광고가 켜진다. ID는 AdSense 콘솔 > 광고 > 광고 단위에서 만든 숫자. 자동 광고는 코드에서 켜지 않으며, AdSense 콘솔에서도 꺼 둔 상태로 둔다.",
+  "$comment_verification": "검색 등록 소유확인: 구글 서치콘솔·네이버 서치어드바이저가 주는 메타 태그의 content 값만 넣는다 (태그 전체를 붙여 넣어도 content 값만 골라 쓴다). 비어 있으면 그 메타 태그는 출력하지 않는다.",
+  "GOOGLE_SITE_VERIFICATION": "",
+  "NAVER_SITE_VERIFICATION": "",
+  "$comment_contact": "문의 이메일: 넣으면 문의 페이지에 이메일이 보이고, 비어 있으면 GitHub 이슈 링크로 안내한다.",
+  "CONTACT_EMAIL": "",
+  "$comment_ads": "광고(수동 슬롯 5개): ADS_ENABLED를 true로 바꾸면 AD_SLOTS에 ID가 들어간 자리에만 광고가 나온다. ID가 빈 자리는 아무것도 그리지 않는다(빈 공간 없음). homeTop=홈 상단, resultMiddle=사주 결과 중간, resultBottom=사주 결과 맨 아래, columnMiddle=칼럼 본문 중간, bottom=페이지 하단(홈·정적 페이지 끝). ID는 AdSense 콘솔 > 광고 > 광고 단위에서 만든 숫자. 자동 광고는 코드에서 켜지 않으며, AdSense 콘솔에서도 꺼 둔 상태로 둔다.",
   "ADS_ENABLED": false,
   "AD_SLOTS": {
-    "top": "",
-    "middle": "",
+    "homeTop": "",
+    "resultMiddle": "",
+    "resultBottom": "",
+    "columnMiddle": "",
     "bottom": ""
   }
 }

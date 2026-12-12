@@ -26,11 +26,13 @@ export const GA_MEASUREMENT_ID: string = __GA_MEASUREMENT_ID__;
  * 자동 광고(페이지 수준 광고)는 코드에서 켜지 않는다 — AdSense 콘솔에서도 꺼 둔 상태로 둔다.
  */
 export const ADS_ENABLED: boolean = __ADS_ENABLED__;
-export const AD_SLOTS: Record<'top' | 'middle' | 'bottom', string> = __AD_SLOTS__;
+/** 수동 광고 자리 5개: 홈 상단 · 결과 중간 · 결과 하단 · 칼럼 중간 · 페이지 하단 */
+export type AdSlotName = 'homeTop' | 'resultMiddle' | 'resultBottom' | 'columnMiddle' | 'bottom';
+export const AD_SLOTS: Record<AdSlotName, string> = __AD_SLOTS__;
 /** 실제로 광고를 넣을 자리의 ID (꺼져 있으면 '') */
-export const adSlotId = (slot: keyof typeof AD_SLOTS): string => (ADS_ENABLED ? AD_SLOTS[slot] : '');
+export const adSlotId = (slot: AdSlotName): string => (ADS_ENABLED ? AD_SLOTS[slot] ?? '' : '');
 
-/** 문의 이메일 — 운영자가 직접 채워 넣는다. 비어 있으면 문의 페이지에 GitHub 이슈 링크로 안내 */
-export const CONTACT_EMAIL = '';
+/** 문의 이메일 (site.config.json의 CONTACT_EMAIL). 비어 있으면 문의 페이지에 GitHub 이슈 링크로 안내 */
+export const CONTACT_EMAIL: string = __CONTACT_EMAIL__;
 
 export const NEW_YEAR = 2027;

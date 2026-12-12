@@ -121,8 +121,17 @@ describe('광고 슬롯 스위치', () => {
     const { ADS_ENABLED, adSlotId } = await import('../config');
     const cfg = JSON.parse(readFileSync(new URL('../../site.config.json', import.meta.url), 'utf8'));
     expect(ADS_ENABLED).toBe(cfg.ADS_ENABLED);
-    for (const k of ['top', 'middle', 'bottom'] as const) {
+    for (const k of ['homeTop', 'resultMiddle', 'resultBottom', 'columnMiddle', 'bottom'] as const) {
       expect(adSlotId(k)).toBe(cfg.ADS_ENABLED ? cfg.AD_SLOTS[k] : '');
+    }
+    expect(Object.keys(cfg.AD_SLOTS).sort()).toEqual(['bottom', 'columnMiddle', 'homeTop', 'resultBottom', 'resultMiddle']);
+  });
+  it('ID가 빈 자리는 아무것도 그리지 않는다 (빈 상자 없음)', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { AdSlot } = await import('../components/ui');
+    for (const k of ['homeTop', 'resultMiddle', 'resultBottom', 'columnMiddle', 'bottom'] as const) {
+      expect(renderToStaticMarkup(createElement(AdSlot, { slot: k, label: k, isStatic: true }))).toBe('');
     }
   });
   it('자동 광고(페이지 수준 광고)를 켜는 코드가 없다', () => {
@@ -130,5 +139,17 @@ describe('광고 슬롯 스위치', () => {
       const s = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
       expect(s, f).not.toMatch(/enable_page_level_ads|google_ad_client|data-ad-format="autorelaxed"/);
     }
+  });
+});
+
+describe('검색 소유확인 메타 태그', () => {
+  it('값이 비어 있으면 출력하지 않고, 넣으면 그 태그만 나온다', async () => {
+    const { verificationMeta, parseVerification } = await import('../../scripts/site.mjs');
+    expect(verificationMeta({ google: '', naver: '' })).toEqual([]);
+    expect(verificationMeta({ google: 'abc123' })).toEqual(['<meta name="google-site-verification" content="abc123">']);
+    expect(verificationMeta({ naver: 'n1' })).toEqual(['<meta name="naver-site-verification" content="n1">']);
+    // 태그를 통째로 붙여 넣어도 content 값만
+    expect(parseVerification('<meta name="naver-site-verification" content="xyz_9" />')).toBe('xyz_9');
+    expect(parseVerification('  ')).toBe('');
   });
 });

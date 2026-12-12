@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
-import { ADSENSE_CLIENT, ADS_ENABLED, AD_SLOTS, BASE_PATH, GA_MEASUREMENT_ID, SITE_URL, headTags } from './scripts/site.mjs';
+import { ADSENSE_CLIENT, ADS_ENABLED, AD_SLOTS, BASE_PATH, CONTACT_EMAIL, GA_MEASUREMENT_ID, SITE_URL, headTags } from './scripts/site.mjs';
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -15,6 +15,7 @@ export default defineConfig({
     __ADSENSE_CLIENT__: JSON.stringify(ADSENSE_CLIENT),
     __ADS_ENABLED__: JSON.stringify(ADS_ENABLED),
     __AD_SLOTS__: JSON.stringify(AD_SLOTS),
+    __CONTACT_EMAIL__: JSON.stringify(CONTACT_EMAIL),
   },
   plugins: [
     react(),

@@ -3,7 +3,7 @@ import { MODE_NAME, SITE_URL } from '../config';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import type { Mode, Reading } from '../lib/match';
 import type { SajuResult } from '../lib/saju';
-import type { ScoreItem } from '../lib/score';
+import { iljuBaseScore, type ScoreItem } from '../lib/score';
 import { canvasToBlob, drawScoreCard, loadCardFonts, loadMascotImage, type ScoreCardData } from '../lib/scorecard';
 import { mascotSrc } from './Mascot';
 import { copyText, sharePageUrl, shareOrCopy, shareTexts, shareWithCard } from '../lib/share';
@@ -35,7 +35,9 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     hanja: STEM_HANJA[result.dayStem] + BRANCH_HANJA[result.dayBranch],
     sub: `일간 ${result.dayStem}${result.dayElement} · ${BRANCH_ANIMAL[result.dayBranch]}의 자리`,
     line: s.core,
-    total: scores ? scores[0].value : null,
+    // 공유 링크로 들어와 일주만 아는 경우에도 게이지는 그린다 (일주만으로 본 점수 — 링크 미리보기 이미지와 같은 값)
+    total: scores ? scores[0].value : iljuBaseScore(result.ilju).value,
+    ...(scores ? {} : { totalLabel: '일주 종합', note: '재물·연애·직업 점수는 생년월일을 넣으면 나와요' }),
     items: scores ? scores.slice(1).map((x) => ({ label: x.label, value: x.value, color: CARD_COLOR[x.key] })) : [],
     site: SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), // 정식 주소 (site.config.json)
   };

@@ -16,20 +16,49 @@ export const GA_MEASUREMENT_ID = String(raw.GA_MEASUREMENT_ID || '').trim();
 export const ADSENSE_CLIENT = String(raw.ADSENSE_CLIENT || '').trim();
 /** 광고 슬롯 마스터 스위치 — true여야 AD_SLOTS의 자리에 광고가 나온다 */
 export const ADS_ENABLED = raw.ADS_ENABLED === true;
+/** 수동 광고 자리 5개 — src/config.ts의 AdSlotName과 같은 순서 */
+export const AD_SLOT_NAMES = ['homeTop', 'resultMiddle', 'resultBottom', 'columnMiddle', 'bottom'];
+for (const k of Object.keys(raw.AD_SLOTS ?? {})) {
+  if (!AD_SLOT_NAMES.includes(k)) throw new Error(`site.config.json AD_SLOTS에 모르는 자리 이름이 있어요: ${k} (쓸 수 있는 이름: ${AD_SLOT_NAMES.join(', ')})`);
+}
 /** 광고 단위 ID (숫자). 비어 있는 자리는 꺼진다 */
-export const AD_SLOTS = Object.fromEntries(['top', 'middle', 'bottom'].map((k) => {
+export const AD_SLOTS = Object.fromEntries(AD_SLOT_NAMES.map((k) => {
   const v = String(raw.AD_SLOTS?.[k] ?? '').trim();
   if (v && !/^\d{6,}$/.test(v)) throw new Error(`site.config.json AD_SLOTS.${k} 는 AdSense 광고 단위의 숫자 ID여야 해요: ${v}`);
   return [k, v];
 }));
+
+/** 메타 태그를 통째로 붙여 넣어도 content 값만 쓴다 */
+export const parseVerification = (v) => {
+  const s = String(v ?? '').trim();
+  const m = s.match(/content\s*=\s*["']([^"']*)["']/i);
+  const out = (m ? m[1] : s).trim();
+  if (out && !/^[\w.\-+=/]+$/.test(out)) throw new Error(`site.config.json 소유확인 값 형식이 이상해요: ${out}`);
+  return out;
+};
+/** 검색 등록 소유확인 (구글 서치콘솔·네이버 서치어드바이저). 비어 있으면 메타 태그를 넣지 않는다 */
+export const GOOGLE_SITE_VERIFICATION = parseVerification(raw.GOOGLE_SITE_VERIFICATION);
+export const NAVER_SITE_VERIFICATION = parseVerification(raw.NAVER_SITE_VERIFICATION);
+
+/** 소유확인 메타 태그 — 값이 빈 쪽은 출력하지 않는다 */
+export function verificationMeta({ google = '', naver = '' } = {}) {
+  const tags = [];
+  if (google) tags.push(`<meta name="google-site-verification" content="${google}">`);
+  if (naver) tags.push(`<meta name="naver-site-verification" content="${naver}">`);
+  return tags;
+}
+
+/** 문의 이메일 — 비어 있으면 문의 페이지는 GitHub 이슈 링크로 안내 */
+export const CONTACT_EMAIL = String(raw.CONTACT_EMAIL ?? '').trim();
+if (CONTACT_EMAIL && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(CONTACT_EMAIL)) throw new Error(`site.config.json CONTACT_EMAIL 형식이 이상해요: ${CONTACT_EMAIL}`);
 /** github.io가 아닌 자체 도메인이면 GitHub Pages용 CNAME 내용 */
 export const CUSTOM_DOMAIN = /\.github\.io$/i.test(new URL(SITE_URL).hostname) ? '' : new URL(SITE_URL).hostname;
 
 const ID_RE = /^G-[A-Z0-9]+$/i;
 
-/** <head>에 넣을 외부 태그: AdSense, (ID가 있을 때만) GA4 */
+/** <head>에 넣을 태그: (값이 있을 때만) 검색 소유확인 메타, AdSense, GA4 */
 export function headTags() {
-  const tags = [];
+  const tags = verificationMeta({ google: GOOGLE_SITE_VERIFICATION, naver: NAVER_SITE_VERIFICATION });
   if (ADSENSE_CLIENT) {
     tags.push(`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`);
   }
