@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { href } from '../config';
+import { MODE_NAME, href } from '../config';
 import { RELATION_DESC } from '../lib/branch-relations';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import { ELEMENT_STATE_LABEL, loadSajuData, matchReading, tenGodBody, type Mode } from '../lib/match';
@@ -48,11 +48,11 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
 
   return (
     <section id="ny-result" aria-labelledby="ny-result-title" className="rise py-4">
-      <div className="sticky top-[104px] z-20 -mx-4 bg-paper/92 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-[60px]">
+      <div className="sticky top-[60px] z-20 -mx-4 bg-white/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
-          {([['A', '정통 팩폭 사주', '지적 + 해결책', 'border-ju bg-ju'], ['B', '내 편 응원 사주', '강점 + 작은 행동', 'border-cheong bg-cheong']] as const).map(([m, t, s, on]) => (
+          {([['A', MODE_NAME.A, '지적 + 해결책', 'bg-ju'], ['B', MODE_NAME.B, '강점 + 작은 행동', 'bg-cheong']] as const).map(([m, t, s, on]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={`min-h-[60px] rounded-2xl border-2 px-2 py-2 text-[16px] font-extrabold transition ${mode === m ? `${on} text-white` : 'border-line bg-card text-ink-2'}`}>
+              className={`min-h-[60px] rounded-2xl px-2 py-2 text-[16px] font-extrabold transition ${mode === m ? `${on} text-white` : 'bg-paper-2 text-ink-2'}`}>
               {t}<small className={`block text-[12.5px] font-semibold ${mode === m ? 'text-white/85' : 'text-muted'}`}>{s}</small>
             </button>
           ))}
@@ -120,8 +120,8 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
         </article>
       )}
 
-      <aside className={`mt-4 rounded-[22px] border p-5 ${mode === 'A' ? 'border-ju/35 bg-ju-soft' : 'border-cheong/35 bg-cheong-soft'}`}>
-        <h3 className={`m-0 text-[15px] font-extrabold ${mode === 'A' ? 'text-ju-deep' : 'text-cheong'}`}>{YEAR}년을 위한 {mode === 'A' ? '팩폭' : '응원'} — {r.ilju}일주</h3>
+      <aside className={`mt-4 rounded-[24px] p-6 ${mode === 'A' ? 'bg-ju-soft' : 'bg-cheong-soft'}`}>
+        <h3 className={`m-0 text-[15px] font-extrabold ${mode === 'A' ? 'text-ju-deep' : 'text-cheong'}`}>{YEAR}년을 위한 {mode === 'A' ? '직설' : '응원'} — {r.ilju}일주</h3>
         {mode === 'A' ? (
           <>
             <p className="m-0 mt-2 text-[17px] font-semibold">{A.caution}</p>
@@ -137,14 +137,13 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
       </aside>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <a className="btn bg-ink text-paper" target="_blank" rel="noopener noreferrer"
+        <a className="btn bg-ink text-white" target="_blank" rel="noopener noreferrer"
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`}>X에 공유하기</a>
         <button type="button" className="btn bg-[#fee500] text-[#191919]" onClick={share}>카톡으로 공유하기</button>
-        <a className="btn-ghost" href={href('') + '#sec-input'}>전체 사주 풀이 보기</a>
+        <a className="btn-ghost" href={href('saju/')}>전체 사주 풀이 보기</a>
       </div>
       <p className="m-0 mt-3 text-[13px] text-muted">
         {BRANCH_ANIMAL[r.dayBranch]}의 자리에 선 {r.ilju}일주의 일주 풀이 전체는 <a className="font-bold text-ju" href={href(iljuPath(r.ilju))}>{r.ilju}일주 페이지</a>에서도 볼 수 있어요.
-        본 풀이는 오락·참고용이며 한 해를 단정하지 않아요.
       </p>
     </section>
   );

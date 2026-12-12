@@ -1,91 +1,179 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Feed, FreeSection } from './components/Feed';
-import { Columns, Footer, Header } from './components/Layout';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BASE, MODE_NAME, SITE_NAME, href } from './config';
+import { FreeSection, LottoCard, ModeEntryCards, ZodiacTodayCard } from './components/Home';
+import { Columns, Footer, Header, Page, TabBar } from './components/Layout';
 import { Result } from './components/Result';
 import { SajuForm } from './components/SajuForm';
 import { TodayHero } from './components/TodayHero';
 import { AdSlot, useToast } from './components/ui';
 import { isDataReady, loadSajuData, matchReading, type Mode } from './lib/match';
-import { iljuOnlyResult, isValidIlju, todayPillar, type SajuResult } from './lib/saju';
-import { computeScores } from './lib/score';
+import { iljuOnlyResult, isValidIlju, todayPillar, type BirthInput, type SajuResult } from './lib/saju';
 
-function initialResult(): SajuResult | null {
-  const code = new URLSearchParams(location.search).get('ilju');
-  return isValidIlju(code) ? iljuOnlyResult(code) : null;
+type Route = 'home' | 'saju';
+
+/** 홈(/)과 사주(/saju/)는 한 앱 안에서 페이지를 바꾼다 — 입력한 생년월일을 다시 묻지 않으려고 (메모리에만 보관) */
+function routeOf(pathname: string): Route {
+  const rest = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname.replace(/^\//, '');
+  return /^saju\/?/.test(rest) ? 'saju' : 'home';
 }
+const parseMode = (v: string | null): Mode | null => (v === 'A' || v === 'B' ? v : null);
 
-const BASE_TITLE = document.title;
+const TITLES: Record<Route, string> = {
+  home: `${SITE_NAME} — 무료 사주 · 오늘의 운세 · 궁합 · 별자리 · 꿈해몽`,
+  saju: `무료 사주 풀이 — ${MODE_NAME.A} · ${MODE_NAME.B} | ${SITE_NAME}`,
+};
+
 // 첫 화면을 그리는 동안 풀이 데이터를 미리 받아 둔다
 const dataPromise = loadSajuData();
 
+function initial() {
+  const q = new URLSearchParams(location.search);
+  const ilju = q.get('ilju');
+  let route = routeOf(location.pathname);
+  // 예전 공유 링크(/?ilju=갑자)는 사주 페이지로 옮긴다
+  if (route === 'home' && isValidIlju(ilju)) {
+    route = 'saju';
+    history.replaceState(null, '', href('saju/') + location.search);
+  }
+  const shared = route === 'saju' && isValidIlju(ilju) ? iljuOnlyResult(ilju) : null;
+  return { route, shared, mode: parseMode(q.get('mode')) ?? (shared ? 'A' : null) };
+}
+
 export default function App() {
-  const [result, setResult] = useState<SajuResult | null>(initialResult);
-  const [mode, setMode] = useState<Mode>('A');
+  const init = useMemo(initial, []);
+  const [route, setRoute] = useState<Route>(init.route);
+  const [mode, setMode] = useState<Mode | null>(init.mode);
+  /** 홈 오늘 점수용 (생년월일만) */
+  const [birth, setBirth] = useState<{ input: BirthInput; result: SajuResult } | null>(null);
+  /** 사주 페이지 결과 (시간·성별까지) */
+  const [result, setResult] = useState<SajuResult | null>(init.shared);
   const [ready, setReady] = useState(isDataReady);
+  const toast = useToast();
+  const date = useMemo(() => new Date(), []);
+  const today = useMemo(() => todayPillar(date), [date]);
+
   useEffect(() => {
     let alive = true;
     dataPromise.then(() => alive && setReady(true), () => alive && setReady(false));
     return () => { alive = false; };
   }, []);
-  const toast = useToast();
-  const date = useMemo(() => new Date(), []);
-  const today = useMemo(() => todayPillar(date), [date]);
 
-  // 결과 객체는 한 번만 계산 — 모드 전환은 텍스트 필드만 바꾼다
+  const navigate = useCallback((to: Route, opts: { mode?: Mode | null; replace?: boolean } = {}) => {
+    const m = opts.mode !== undefined ? opts.mode : mode;
+    const url = to === 'home' ? href('') : href('saju/') + (m ? `?mode=${m}` : '');
+    history[opts.replace ? 'replaceState' : 'pushState'](null, '', url);
+    setRoute(to);
+    if (opts.mode !== undefined) setMode(opts.mode);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [mode]);
+
+  // 뒤로 가기 / 앞으로 가기
+  useEffect(() => {
+    const onPop = () => {
+      setRoute(routeOf(location.pathname));
+      setMode(parseMode(new URLSearchParams(location.search).get('mode')));
+    };
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, []);
+
+  // 탭바·헤더의 홈/사주 링크는 페이지를 새로 불러오지 않고 앱 안에서 이동
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest?.('a[data-spa]') as HTMLAnchorElement | null;
+      if (!a) return;
+      e.preventDefault();
+      a.closest('details')?.removeAttribute('open');
+      const to = routeOf(new URL(a.href).pathname);
+      navigate(to, to === 'saju' ? { mode: result ? mode : null } : {});
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [navigate, result, mode]);
+
+  useEffect(() => {
+    document.title = route === 'saju' && result && !result.full ? `내 일주는 ${result.ilju} — 무료 사주 | ${SITE_NAME}` : TITLES[route];
+  }, [route, result]);
+
   const reading = useMemo(() => (result && ready ? matchReading(result) : null), [result, ready]);
-  const scores = useMemo(() => (result ? computeScores(result) : null), [result]);
 
-  useEffect(() => {
-    document.title = result && !result.full ? `내 일주는 ${result.ilju} — 무료 팩폭 사주` : BASE_TITLE;
-  }, [result]);
-
-  // ?ilju= 로 들어오면 입력 폼을 건너뛰고 결과로 바로 이동
-  useEffect(() => {
-    if (ready && result && !result.full) requestAnimationFrame(() => scrollTo('sec-result'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
-
-  function scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function pickMode(m: Mode) {
+    navigate('saju', { mode: m });
   }
-  function goForm() {
-    scrollTo('sec-input');
-    window.setTimeout(() => document.querySelector<HTMLInputElement>('#sec-input input')?.focus({ preventScroll: true }), 450);
-  }
-  function go(id: string, needsFull?: boolean) {
-    const resultSection = id.startsWith('sec-') && !['sec-today', 'sec-input', 'sec-free', 'sec-columns', 'sec-feed'].includes(id);
-    if ((needsFull && !result?.full) || (resultSection && !result)) return goForm();
-    if (id === 'sec-input') return goForm();
-    scrollTo(id);
-  }
-  function showResult(r: SajuResult) {
+  function showResult(r: SajuResult, input: BirthInput) {
     setResult(r);
-    if (r.full && location.search) history.replaceState(null, '', location.pathname + location.hash);
-    dataPromise.then(() => requestAnimationFrame(() => scrollTo('sec-result')));
+    setBirth({ input, result: r });
+    history.replaceState(null, '', href('saju/') + (mode ? `?mode=${mode}` : ''));
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
+  function flip() {
+    const next: Mode = mode === 'A' ? 'B' : 'A';
+    setMode(next);
+    history.replaceState(null, '', href('saju/') + `?mode=${next}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function retry() {
+    setResult(null);
+    history.replaceState(null, '', href('saju/') + (mode ? `?mode=${mode}` : ''));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  const todayResult = result?.full ? result : birth?.result ?? null;
 
   return (
     <>
-      <Header />
-      <main className="mx-auto max-w-[1040px] px-4 sm:px-6">
-        <TodayHero today={today} date={date} result={ready ? result : null} mode={mode} onStart={goForm} onSeeResult={() => scrollTo('sec-result')} />
-        <AdSlot slot="top" label="상단 배너 광고 (모바일 320×100 · PC 728×90)" />
-        <div className="mx-auto max-w-[720px]">
-          <SajuForm onResult={showResult} />
-        </div>
-        {result && reading && (
-          <Result
-            key={result.ilju + (result.full?.seedKey ?? '')}
-            result={result} reading={reading} scores={scores} mode={mode} setMode={setMode}
-            onRetry={goForm} toast={toast.show}
-          />
+      <Header current={route} />
+      <Page>
+        {route === 'home' ? (
+          <>
+            <TodayHero today={today} date={date} result={todayResult} mode={mode ?? 'A'} ready={ready}
+              onBirth={(r, input) => setBirth({ input, result: r })}
+              onSeeSaju={() => navigate('saju', { mode: null })}
+              onReset={() => { setBirth(null); setResult(null); }} />
+            <LottoCard result={todayResult} date={date} toast={toast.show} />
+            <AdSlot slot="top" label="상단 배너 광고 (모바일 320×100 · PC 728×90)" />
+            <ModeEntryCards onPick={pickMode} />
+            <ZodiacTodayCard result={todayResult} date={date} />
+            <FreeSection />
+            <AdSlot slot="bottom" label="하단 배너 광고" />
+            <Columns />
+          </>
+        ) : (
+          <div className="mx-auto max-w-[760px] pt-6">
+            {!mode ? (
+              <>
+                <header className="pb-1">
+                  <p className="kicker m-0">무료 사주 풀이</p>
+                  <h1 className="m-0 mt-1 text-[30px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[36px]">어떤 말투로 들을까요?</h1>
+                  <p className="m-0 mt-2 text-[16px] text-ink-2">같은 사주를 두 가지로 풀어요. 하나를 고르면 그 버전으로만 보여 드려요.</p>
+                </header>
+                <ModeEntryCards onPick={pickMode} heading={false} />
+              </>
+            ) : result && reading ? (
+              <Result key={result.ilju + (result.full?.seedKey ?? '')} result={result} reading={reading} mode={mode}
+                onFlip={flip} onRetry={retry} toast={toast.show} />
+            ) : result ? (
+              <p className="py-20 text-center text-muted">풀이를 불러오는 중이에요…</p>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`tag px-3 py-1 text-[13px] text-white ${mode === 'A' ? 'bg-ju' : 'bg-cheong'}`}>{MODE_NAME[mode]}</span>
+                  <button type="button" className="text-[14px] font-semibold text-muted underline-offset-4 hover:underline" onClick={() => navigate('saju', { mode: null, replace: true })}>
+                    말투 바꾸기
+                  </button>
+                </div>
+                <SajuForm key={birth ? 'prefill' : 'empty'} initial={birth?.input} onResult={showResult}
+                  title={birth ? '시간·성별만 더하면 끝' : '생년월일을 알려 주세요'}
+                  desc={birth ? '홈에서 넣은 생년월일을 그대로 가져왔어요. 태어난 시간을 알면 더 자세히 볼 수 있어요.' : '생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.'}
+                  submitLabel={`${MODE_NAME[mode]} 보기`} />
+              </>
+            )}
+          </div>
         )}
-        <Feed result={result} go={go} />
-        <FreeSection />
-        <AdSlot slot="bottom" label="하단 배너 광고" />
-        <Columns />
-      </main>
+      </Page>
       <Footer />
+      <TabBar current={route} />
       {toast.node}
     </>
   );

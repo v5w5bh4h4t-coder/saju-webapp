@@ -3,7 +3,7 @@
  */
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
-import { NEW_YEAR, SITE_NAME, absUrl } from '../config';
+import { MODE_NAME, NEW_YEAR, SITE_NAME, absUrl } from '../config';
 import { COLUMNS, columnPath } from '../content/columns';
 import { BRANCHES, BRANCH_ANIMAL, BRANCH_HANJA, SIXTY, type Branch } from '../lib/constants';
 import { loadSajuData, sajuData } from '../lib/match';
@@ -12,6 +12,9 @@ import {
   AboutPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
   PrivacyPage, TtiIndexPage, TtiPage, birthYearsOf,
 } from './pages';
+import { DreamPage, GUNGHAP_FAQ, GunghapPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
+import { DREAM_SYMBOLS } from '../lib/dream';
+import { SIGNS, zodiacPath } from '../lib/zodiac';
 
 export interface StaticPage {
   path: string; // 'ilju/gap-ja/' 형태 (앞 슬래시 없음)
@@ -20,7 +23,7 @@ export interface StaticPage {
   body: string;
   jsonLd: object[];
   /** 클라이언트 스크립트가 필요한 페이지 */
-  entry?: 'newyear';
+  entry?: 'newyear' | 'gunghap' | 'dream';
   priority: number;
 }
 
@@ -47,7 +50,7 @@ export async function renderAll(): Promise<StaticPage[]> {
     <NewYearPage />, { entry: 'newyear', priority: 1, jsonLd: [faqLd(NEW_YEAR_FAQ), crumbLd([[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]])] }));
 
   pages.push(page('ilju/', `60일주 풀이 — 일주별 성격·재물·연애·직업 | ${SITE_NAME}`,
-    '갑자일주부터 계해일주까지 60일주의 성격·재물·연애·직업 풀이를 정통 팩폭 모드와 응원 모드로 무료 제공합니다.',
+    `갑자일주부터 계해일주까지 60일주의 성격·재물·연애·직업 풀이를 ${MODE_NAME.A}와 ${MODE_NAME.B} 두 가지로 무료로 볼 수 있어요.`,
     <IljuIndexPage />, { priority: 0.8, jsonLd: [crumbLd([['ilju/', '60일주']])] }));
   for (const code of SIXTY) {
     const e = data.ilju[code];
@@ -81,7 +84,24 @@ export async function renderAll(): Promise<StaticPage[]> {
     }));
   }
 
-  pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME} — 가입 없는 무료 사주. 운영 목적과 원칙, 면책 안내.`, <AboutPage />, { priority: 0.3 }));
+  pages.push(page('gunghap/', `궁합 무료로 보기 — 생년월일 일주 궁합 점수 | ${SITE_NAME}`,
+    '두 사람 생년월일만 넣으면 일주로 궁합 점수(60~99점)와 한 줄 풀이를 무료로. 일간 상생·상극, 천간합, 일지 합·충, 오행 보완으로 계산해요. 가입 없음.',
+    <GunghapPage />, { entry: 'gunghap', priority: 0.9, jsonLd: [faqLd(GUNGHAP_FAQ), crumbLd([['gunghap/', '궁합']])] }));
+
+  pages.push(page('zodiac/', `별자리 운세 — 12별자리 성격·궁합·행운 색 | ${SITE_NAME}`,
+    '양자리부터 물고기자리까지 12별자리의 성격, 잘 맞는 별자리, 행운의 색·숫자·요일을 정리했어요. 사주 일주와 이어서 볼 수 있어요.',
+    <ZodiacIndexPage />, { priority: 0.8, jsonLd: [crumbLd([['zodiac/', '별자리 운세']])] }));
+  for (const z of SIGNS) {
+    pages.push(page(zodiacPath(z), `${z.name} 운세 · 성격 · 궁합 (${z.dates}) | ${SITE_NAME}`,
+      `${z.name}(${z.dates}, ${z.element}) 성격과 궁합, 행운의 색 ${z.lucky.color}·숫자 ${z.lucky.number}. ${z.modeA.line}`.slice(0, 155),
+      <ZodiacPage sign={z} />, { priority: 0.7, jsonLd: [crumbLd([['zodiac/', '별자리 운세'], [zodiacPath(z), z.name]])] }));
+  }
+
+  pages.push(page('dream/', `꿈해몽 사전 — 뱀꿈·돼지꿈·이빨 빠지는 꿈 풀이 | ${SITE_NAME}`,
+    `동물·자연·돈·사람·몸·장소·행동·음식 상징어 ${DREAM_SYMBOLS.length}개로 찾는 꿈해몽 사전. 전통 풀이와 직설·응원 한 줄 풀이를 무료로.`,
+    <DreamPage />, { entry: 'dream', priority: 0.8, jsonLd: [crumbLd([['dream/', '꿈해몽']])] }));
+
+  pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME} — 가입 없는 무료 사주. 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
   pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저에서만 계산하며 저장·전송하지 않습니다. 광고 쿠키(Google AdSense) 안내.', <PrivacyPage />, { priority: 0.3 }));
   pages.push(page('contact/', `문의 | ${SITE_NAME}`, `${SITE_NAME} 문의 안내.`, <ContactPage />, { priority: 0.3 }));
   return pages;

@@ -1,122 +1,169 @@
 import type { ReactNode } from 'react';
+import { MODE_NAME, href } from '../config';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_ELEMENT, STEM_HANJA } from '../lib/constants';
 import { daeunReading, tenGodBody, type Mode, type Reading } from '../lib/match';
 import type { SajuResult } from '../lib/saju';
-import type { ScoreItem } from '../lib/score';
+import { cautionIndicator, scoresForModeA, scoresForModeB, type ScoreItem } from '../lib/score';
+import { signOf, zodiacPath } from '../lib/zodiac';
 import { ElementNotes, ElementPentagon, ElementRatio } from './FiveElements';
 import { ShareCard } from './ShareCard';
+import { ScoreDial } from './TodayHero';
 import { AdSlot, ElementChip, SectionHead } from './ui';
-
-import { DISCLAIMER } from './disclaimer';
 
 interface Props {
   result: SajuResult;
   reading: Reading;
-  scores: ScoreItem[] | null;
   mode: Mode;
-  setMode: (m: Mode) => void;
+  onFlip: () => void;
   onRetry: () => void;
   toast: (m: string) => void;
 }
 
-export function Result({ result: r, reading, scores, mode, setMode, onRetry, toast }: Props) {
-  const m = mode === 'A' ? reading.modeA : reading.modeB;
-  const mA = reading.modeA, mB = reading.modeB;
+export const SCORE_BASIS_LINE = '오행 균형과 십신 배치, 지금 대운으로 계산한 참고용 점수예요.';
+
+const BAR_COLOR: Record<ScoreItem['key'], string> = {
+  total: 'var(--color-ink)', wealth: 'var(--color-hwang)', love: 'var(--color-love)', career: 'var(--color-teal)',
+  strength: 'var(--color-cheong)', potential: 'var(--color-hwang)', resilience: 'var(--color-teal)',
+};
+
+/** 결과 — 고른 모드로만 보여 주는 '운세 보고서' */
+export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Props) {
+  const A = mode === 'A';
+  const m = A ? reading.modeA : reading.modeB;
   const full = r.full;
+  const scores = A ? scoresForModeA(r) : scoresForModeB(r);
+  const caution = A && scores ? cautionIndicator(r, scores) : null;
+  const ex = reading.extra;
+  const accent = A ? 'var(--color-ju)' : 'var(--color-cheong)';
   const notices: string[] = [];
-  if (full && !full.hourKnown) notices.push('시간을 몰라 시주는 제외하고 풀이합니다. 일주 중심 풀이입니다.');
-  if (full && !full.genderSelected) notices.push('성별 미선택 — 순행 기준으로 표시합니다.');
-  const score = (k: ScoreItem['key']) => scores?.find((s) => s.key === k)?.value;
+  if (full && !full.hourKnown) notices.push('태어난 시간을 몰라 시주는 빼고 봤어요.');
+  if (full && !full.genderSelected) notices.push('성별을 고르지 않아 대운은 순행으로 계산했어요.');
+  const sign = full ? signOf(full.solar.month, full.solar.day) : null;
 
   return (
-    <section id="sec-result" aria-labelledby="result-title" className={`rise py-4 ${mode === 'A' ? 'mode-a' : 'mode-b'}`}>
-      <h2 id="result-title" className="sr-only">사주 결과</h2>
-
-      {/* 모드 토글 — 상단 고정 */}
-      <div className="sticky top-[104px] md:top-[60px] z-20 -mx-4 bg-paper/92 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
-          <ModeButton active={mode === 'A'} onClick={() => setMode('A')} tone="ju" title="정통 팩폭 사주" sub="지적 + 해결책" />
-          <ModeButton active={mode === 'B'} onClick={() => setMode('B')} tone="cheong" title="내 편 응원 사주" sub="강점 + 작은 행동" />
+    <section id="sec-result" aria-labelledby="result-title" className={`rise pb-4 ${A ? 'mode-a' : 'mode-b'}`}>
+      {/* 1. 보고서 머리 + 점수 */}
+      <article className="card mt-2">
+        <div className="flex items-center justify-between gap-3">
+          <span className={`tag px-3 py-1 text-[13px] text-white ${A ? 'bg-ju' : 'bg-cheong'}`}>{MODE_NAME[mode]}</span>
+          <span className="text-[13px] font-semibold text-muted">{full ? `${full.solar.year}.${full.solar.month}.${full.solar.day} 양력 · 만 ${full.age}세` : '일주 풀이'}</span>
         </div>
-      </div>
-
-      {notices.length > 0 && (
-        <p className="m-0 mt-2 rounded-2xl border border-hwang/40 bg-hwang-soft px-4 py-3 text-[15px] font-semibold text-ink-2">
-          {notices.join(' ')}
-        </p>
-      )}
-
-      {/* 일주 요약 카드 */}
-      <article className="card mt-4 text-center">
-        <div className="seal mx-auto h-[92px] w-[92px] text-[40px] leading-none">
-          <span className="flex flex-col leading-[1.05]">
-            <span>{STEM_HANJA[r.dayStem]}</span><span>{BRANCH_HANJA[r.dayBranch]}</span>
-          </span>
-        </div>
-        <p className="m-0 mt-4 text-[15px] font-bold text-muted">
-          {r.ilju}일주 · 일간 {r.dayStem}{r.dayElement} · {BRANCH_ANIMAL[r.dayBranch]}의 자리
-        </p>
-        <p className="h-serif accent-text m-0 mt-2 text-[24px] leading-snug font-black sm:text-[28px]">{m.title}</p>
+        <h2 id="result-title" className="m-0 mt-5 text-[32px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[38px]">
+          {r.ilju}일주 <span className="text-[18px] font-semibold text-muted">{STEM_HANJA[r.dayStem]}{BRANCH_HANJA[r.dayBranch]}</span>
+        </h2>
+        <p className="m-0 mt-1 text-[15px] font-semibold text-muted">일간 {r.dayStem}{r.dayElement} · {BRANCH_ANIMAL[r.dayBranch]}의 자리</p>
+        <p className="accent-text m-0 mt-4 text-[22px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[25px]">{m.title}</p>
         {reading.keywords && (
-          <ul className="m-0 mt-4 flex list-none flex-wrap justify-center gap-2 p-0">
+          <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
             {reading.keywords.personality.map((k) => <li key={k} className="tag bg-paper-2 px-3 py-1 text-[14px] text-ink-2">#{k}</li>)}
           </ul>
         )}
+
+        {scores ? (
+          <div className="mt-7 grid items-center gap-6 border-t border-line pt-7 sm:grid-cols-[auto_1fr]" id="sec-score">
+            <ScoreDial value={scores[0].value} label="종합" color={accent} size={168} />
+            <ul className="m-0 grid list-none gap-4 p-0">
+              {scores.slice(1).map((s) => (
+                <li key={s.key}>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[16px] font-bold">{s.label}</span>
+                    <span className="text-[22px] font-extrabold tabular-nums">{s.value}<small className="ml-0.5 text-[13px] font-bold text-muted">점</small></span>
+                  </div>
+                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-paper-2" role="img" aria-label={`${s.label} ${s.value}점`}>
+                    <div className="h-full rounded-full" style={{ width: `${s.value}%`, background: BAR_COLOR[s.key], transition: 'width .8s ease' }} />
+                  </div>
+                  <p className="m-0 mt-1 text-[12.5px] text-muted">{s.basis.join(' · ')}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {caution && (
+          <p className="m-0 mt-5 flex gap-2 rounded-2xl bg-ju-soft px-4 py-3 text-[15px] font-semibold text-ju-deep">
+            <span aria-hidden>⚠︎</span><span><b>주의 지표</b> · {caution}</span>
+          </p>
+        )}
+        {scores && <p className="m-0 mt-4 text-[13px] text-muted">{SCORE_BASIS_LINE}{notices.length ? ` ${notices.join(' ')}` : ''}</p>}
         {!full && (
-          <div className="mt-5 rounded-2xl bg-paper-2/60 p-4">
+          <div className="mt-6 rounded-2xl bg-paper-2 p-4">
             <p className="m-0 text-[15px] text-ink-2">공유 링크로 들어와 <b>일주 풀이만</b> 보고 있어요. 점수·오행·대운은 생년월일이 있어야 계산돼요.</p>
-            <button type="button" className="btn-primary mt-3 w-full" onClick={onRetry}>내 생년월일로 다시 보기</button>
+            <button type="button" className="btn-primary mt-3 w-full" onClick={onRetry}>내 생년월일로 보기</button>
           </div>
         )}
       </article>
 
-      {/* 점수 카드 */}
-      {scores && (
-        <article className="card mt-4" id="sec-score">
-          <SectionHead kicker="참고용 점수" title="내 사주 점수표" desc="오행 균형·십신 분포·현재 대운 관계로 계산한 참고용 지표예요. 같은 생년월일이면 언제나 같은 점수가 나와요." />
-          <div className="grid grid-cols-2 gap-3">
-            {scores.map((s) => (
-              <div key={s.key} className={`rounded-2xl border p-4 ${s.key === 'total' ? 'border-ju/40 bg-ju-soft' : 'border-line bg-paper-2/40'}`}>
-                <p className="m-0 text-[15px] font-bold text-ink-2">{s.label}</p>
-                <p className="m-0 flex items-baseline gap-1">
-                  <span className="h-serif text-[42px] leading-tight font-black">{s.value}</span>
-                  <span className="text-[14px] font-bold text-muted">점</span>
-                </p>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-card">
-                  <div className="h-full rounded-full bg-ju" style={{ width: `${s.value}%` }} />
-                </div>
-                <p className="m-0 mt-2 text-[12.5px] leading-snug text-muted">{s.basis.join(' · ')}</p>
-              </div>
-            ))}
-          </div>
-          <p className="m-0 mt-3 text-[13px] text-muted">※ 점수는 운명을 정하는 값이 아니라 지금의 흐름을 가늠하는 참고용이에요.</p>
+      {/* 2. 질문형 카드 */}
+      {ex && (
+        <article className={`mt-4 rounded-[24px] p-6 sm:p-7 ${A ? 'bg-ink text-white' : 'bg-cheong-soft text-ink'}`}>
+          <p className={`m-0 text-[14px] font-bold ${A ? 'text-white/70' : 'text-cheong'}`}>Q. 나한테 묻는 질문</p>
+          <p className="m-0 mt-2 text-[22px] leading-snug font-extrabold tracking-[-0.03em]">{ex.questionCard}</p>
+          <p className={`m-0 mt-4 border-t pt-4 text-[16px] leading-relaxed ${A ? 'border-white/15 text-white/90' : 'border-cheong/20 text-ink-2'}`}>
+            <b className={A ? 'text-white' : 'text-cheong'}>A.</b> {A ? reading.modeA.caution : reading.modeB.strength}
+          </p>
         </article>
       )}
 
-      {/* 사주 원국 */}
+      {/* 3. 고민별 상황 카드 */}
+      <div className="mt-10">
+        <SectionHead kicker="고민별 풀이" title={A ? '돌려 말하지 않는 내 사주' : '무조건 내 편, 내 사주'} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <SituationCard icon="me" tone="ink" title="나는 어떤 사람일까?" tag="성격" keywords={reading.keywords?.personality} text={m.personality} />
+          <SituationCard icon="love" tone="love" title="내 연애 스타일은?" tag="썸·연애·재회" keywords={reading.keywords?.love} text={m.love} score={A ? scoreOf(scores, 'love') : undefined} />
+          <SituationCard icon="money" tone="hwang" title="돈은 어떻게 모일까?" tag="재물" keywords={reading.keywords?.wealth} text={m.wealth} score={A ? scoreOf(scores, 'wealth') : undefined} />
+          <SituationCard icon="work" tone="teal" title="일은 어디서 빛날까?" tag="커리어" keywords={reading.keywords?.career} text={m.career} score={A ? scoreOf(scores, 'career') : undefined} />
+        </div>
+        {A ? (
+          <Callout tone="ju" items={[['조심할 점', reading.modeA.caution], ['현실적인 해결책 하나', reading.modeA.solution]]} />
+        ) : (
+          <Callout tone="cheong" items={[['당신의 가장 큰 강점', reading.modeB.strength], ['지금 할 수 있는 작은 행동', reading.modeB.action]]} footer={reading.modeB.cheerLine} />
+        )}
+      </div>
+
+      {/* 4. 행운 아이템 · 좋은 행동 · 신강/신약 경향 */}
+      {ex && (
+        <div className="mt-10">
+          <SectionHead kicker="오늘 바로 써먹기" title="가까이 두면 좋은 것" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <article className="card">
+              <p className="m-0 text-[14px] font-bold text-hwang">가까이 두면 좋은 물건</p>
+              <p className="m-0 mt-1 text-[22px] font-extrabold tracking-[-0.03em]">{ex.luckyItem.item}</p>
+              <p className="m-0 mt-2 text-[15.5px] text-ink-2">{ex.luckyItem.why}</p>
+            </article>
+            <article className="card">
+              <p className="m-0 text-[14px] font-bold text-cheong">오늘 하면 좋은 행동</p>
+              <p className="m-0 mt-1 text-[22px] font-extrabold tracking-[-0.03em]">{ex.goodAction.action}</p>
+              <p className="m-0 mt-2 text-[15.5px] text-ink-2">{ex.goodAction.why}</p>
+            </article>
+          </div>
+          <StrengthCard tendency={ex.strengthTendency} stage={ex.twelveStage} ilju={r.ilju} />
+        </div>
+      )}
+
+      <AdSlot slot="middle" label="결과 중간 광고 (300×250 / 336×280)" />
+
+      {/* 5. 사주 원국 */}
       {full && (
-        <article className="card mt-4" id="sec-pillars">
-          <SectionHead kicker="사주팔자" title="사주 원국" desc={`${full.solar.year}년 ${full.solar.month}월 ${full.solar.day}일(양력) 기준 · 만 ${full.age}세`} />
+        <article className="card mt-10" id="sec-pillars">
+          <SectionHead kicker="사주팔자" title="사주 원국" desc="칸 위·아래 작은 글씨는 일간 기준 십신(천간·지지 본기)이에요." />
           <div className="grid grid-cols-4 gap-2">
             {[...full.pillars].reverse().map((p) => {
               const hidden = p.key === 'hour' && !full.hourKnown;
               const me = p.key === 'day';
               return (
-                <div key={p.key} className={`rounded-2xl border px-1 py-3 text-center ${me ? 'border-ju bg-ju-soft' : 'border-line bg-paper-2/40'}`}>
-                  <p className="m-0 text-[13px] font-bold text-muted">{p.label}{me && ' · 나'}</p>
+                <div key={p.key} className={`rounded-2xl px-1 py-3 text-center ${me ? 'bg-ink text-white' : 'bg-paper-2'}`}>
+                  <p className={`m-0 text-[13px] font-bold ${me ? 'text-white/70' : 'text-muted'}`}>{p.label}{me && ' · 나'}</p>
                   {hidden ? (
                     <>
-                      <p className="h-serif m-0 mt-2 text-[30px] text-muted">—</p>
-                      <p className="m-0 text-[13px] text-muted">시간 모름</p>
+                      <p className="m-0 mt-3 text-[28px] text-muted">—</p>
+                      <p className="m-0 text-[12px] text-muted">시간 모름</p>
                     </>
                   ) : (
                     <>
-                      <p className="m-0 mt-1 text-[12px] text-muted">{p.stemTenGod}</p>
-                      <p className="h-serif m-0 text-[30px] leading-tight font-black">{STEM_HANJA[p.stem]}</p>
-                      <p className="h-serif m-0 text-[30px] leading-tight font-black">{BRANCH_HANJA[p.branch]}</p>
-                      <p className="m-0 text-[12px] text-muted">{p.branchTenGod}</p>
-                      <p className="m-0 mt-1 text-[15px] font-bold">{p.stem}{p.branch}</p>
-                      <div className="mt-1.5 flex justify-center gap-1">
+                      <p className={`m-0 mt-1 text-[12px] ${me ? 'text-white/70' : 'text-muted'}`}>{p.stemTenGod}</p>
+                      <p className="m-0 text-[26px] leading-tight font-extrabold">{p.stem}</p>
+                      <p className="m-0 text-[26px] leading-tight font-extrabold">{p.branch}</p>
+                      <p className={`m-0 text-[12px] ${me ? 'text-white/70' : 'text-muted'}`}>{p.branchTenGod}</p>
+                      <div className="mt-2 flex justify-center gap-1">
                         <ElementChip el={p.stemElement} /><ElementChip el={p.branchElement} />
                       </div>
                     </>
@@ -125,48 +172,28 @@ export function Result({ result: r, reading, scores, mode, setMode, onRetry, toa
               );
             })}
           </div>
-          <p className="m-0 mt-3 text-[13px] text-muted">칸 위·아래 작은 글씨는 일간 기준 십신(천간·지지 본기)이에요.</p>
         </article>
       )}
 
-      {/* 오행 균형 */}
+      {/* 6. 오행 균형 */}
       {full && (
         <article className="card mt-4" id="sec-ohaeng">
           <SectionHead kicker="오행 균형" title="내 사주에 어떤 기운이 부족할까?" desc={`천간·지지 ${full.countedTotal}개 기준`} />
           <ElementRatio counts={full.counts} total={full.countedTotal} />
-          <div className="my-5 border-t border-dashed border-line" />
+          <div className="my-6 border-t border-line" />
           <ElementPentagon counts={full.counts} dayElement={r.dayElement} />
           <div className="mt-5"><ElementNotes counts={full.counts} /></div>
         </article>
       )}
 
-      <AdSlot slot="middle" label="결과 중간 광고 (300×250 / 336×280)" />
-
-      {/* 고민별 상황 카드 */}
-      <div className="mt-6">
-        <SectionHead kicker="고민별 풀이" title={mode === 'A' ? '돌려 말하지 않는 내 사주' : '무조건 내 편, 내 사주'} />
-        <div className="grid gap-4 md:grid-cols-2">
-          <SituationCard emoji="🪞" title="나는 어떤 사람일까?" tag="성격" keywords={reading.keywords?.personality} text={m.personality} />
-          <SituationCard emoji="💌" title="내 연애 스타일은?" tag="썸·연애·재회" keywords={reading.keywords?.love} text={m.love} score={score('love')} />
-          <SituationCard emoji="💰" title="돈은 어떻게 모일까?" tag="재물·커리어" keywords={reading.keywords?.wealth} text={m.wealth} score={score('wealth')} />
-          <SituationCard emoji="🧭" title="일은 어디서 빛날까?" tag="재물·커리어" keywords={reading.keywords?.career} text={m.career} score={score('career')} />
-        </div>
-
-        {mode === 'A' ? (
-          <Callout tone="ju" items={[['조심할 점', mA.caution], ['현실적인 해결책 1개', mA.solution]]} />
-        ) : (
-          <Callout tone="cheong" items={[['당신의 가장 큰 강점', mB.strength], ['지금 할 수 있는 작은 행동', mB.action]]} footer={mB.cheerLine} />
-        )}
-      </div>
-
-      {/* 십신 */}
+      {/* 7. 십신 */}
       {full && full.topTenGods.length > 0 && (
         <article className="card mt-4" id="sec-sipsin">
-          <SectionHead kicker="십신" title="나를 움직이는 십신 2가지" desc="월간·월지를 우선으로 가장 두드러진 십신을 골랐어요." />
+          <SectionHead kicker="십신" title="나를 움직이는 십신 2가지" desc="월간·월지를 먼저 보고 가장 두드러진 십신을 골랐어요." />
           <ul className="m-0 grid list-none gap-3 p-0">
             {full.topTenGods.map((t) => (
-              <li key={t} className="rounded-2xl bg-paper-2/60 p-4">
-                <p className="h-serif m-0 text-[20px] font-black">{t}</p>
+              <li key={t} className="soft">
+                <p className="m-0 text-[19px] font-extrabold">{t}</p>
                 <p className="m-0 mt-1 text-[16px]">{tenGodBody(t, mode)}</p>
               </li>
             ))}
@@ -174,48 +201,81 @@ export function Result({ result: r, reading, scores, mode, setMode, onRetry, toa
         </article>
       )}
 
-      {/* 대운 */}
+      {/* 8. 대운 */}
       {full && <DaeunCard r={r} />}
 
-      {/* 오늘의 한 줄 + 공유 */}
+      {/* 9. 공유 */}
       <ShareCard result={r} reading={reading} mode={mode} toast={toast} />
 
-      <p className="m-0 mt-5 rounded-2xl border border-line bg-card px-4 py-3 text-center text-[14px] text-muted">{DISCLAIMER}</p>
+      {/* 10. 보너스 별자리 */}
+      {sign && (
+        <article className="card mt-4" aria-labelledby="bonus-zodiac">
+          <SectionHead kicker="보너스로 보는 별자리" title={`양력 생일로 보면 ${sign.name}`} id="bonus-zodiac" desc={`${sign.dates} · ${sign.element}의 별자리`} />
+          <div className="flex gap-4">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[34px]" aria-hidden>{sign.symbol}</span>
+            <div>
+              <p className="m-0 text-[18px] font-extrabold">{A ? sign.modeA.title : sign.modeB.title}</p>
+              <p className="m-0 mt-1 text-[16px] text-ink-2">{A ? sign.modeA.line : sign.modeB.line}</p>
+              <a href={href(zodiacPath(sign))} className="mt-2 inline-block text-[15px] font-bold text-ink no-underline">{sign.name} 운세·성격·궁합 →</a>
+            </div>
+          </div>
+        </article>
+      )}
+
+      {/* 11. 반대 버전 */}
+      <aside className={`mt-8 rounded-[24px] p-6 text-center sm:p-8 ${A ? 'bg-cheong-soft' : 'bg-ju-soft'}`}>
+        <p className="m-0 text-[15px] font-semibold text-ink-2">같은 사주, 다른 말투로 들어 볼까요?</p>
+        <button type="button" onClick={onFlip} className={`btn mt-3 w-full text-white sm:w-auto ${A ? 'bg-cheong' : 'bg-ju'}`}>
+          반대 버전도 보기 — {MODE_NAME[A ? 'B' : 'A']}
+        </button>
+        <button type="button" onClick={onRetry} className="mt-3 block w-full text-[15px] font-semibold text-muted underline-offset-4 hover:underline">다른 생년월일로 보기</button>
+      </aside>
     </section>
   );
 }
 
-function ModeButton({ active, onClick, tone, title, sub }: { active: boolean; onClick: () => void; tone: 'ju' | 'cheong'; title: string; sub: string }) {
-  const on = tone === 'ju' ? 'border-ju bg-ju text-white' : 'border-cheong bg-cheong text-white';
+const scoreOf = (scores: ScoreItem[] | null, k: ScoreItem['key']) => scores?.find((s) => s.key === k)?.value;
+
+const TONE: Record<string, { bg: string; fg: string }> = {
+  ink: { bg: 'bg-paper-2', fg: 'text-ink' },
+  love: { bg: 'bg-love-soft', fg: 'text-love' },
+  hwang: { bg: 'bg-hwang-soft', fg: 'text-hwang' },
+  teal: { bg: 'bg-teal-soft', fg: 'text-teal' },
+};
+
+function SituationIcon({ icon }: { icon: 'me' | 'love' | 'money' | 'work' }) {
+  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <button type="button" aria-pressed={active} onClick={onClick}
-      className={`min-h-[60px] rounded-2xl border-2 px-2 py-2 text-[16px] font-extrabold transition ${active ? on : 'border-line bg-card text-ink-2'}`}>
-      {title}
-      <small className={`block text-[12.5px] font-semibold ${active ? 'text-white/85' : 'text-muted'}`}>{sub}</small>
-    </button>
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+      {icon === 'me' && <><circle {...p} cx="12" cy="8.5" r="3.5" /><path {...p} d="M5 19.5a7 7 0 0 1 14 0" /></>}
+      {icon === 'love' && <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.7 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor" />}
+      {icon === 'money' && <><circle {...p} cx="12" cy="12" r="8" /><path {...p} d="M9.5 9.2 12 13l2.5-3.8M9.5 13h5M12 13v3.5" /></>}
+      {icon === 'work' && <><rect {...p} x="4" y="8" width="16" height="11" rx="2" /><path {...p} d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 13h16" /></>}
+    </svg>
   );
 }
 
-function SituationCard({ emoji, title, tag, keywords, text, score }: {
-  emoji: string; title: string; tag: string; keywords?: string[]; text: string; score?: number;
+function SituationCard({ icon, tone, title, tag, keywords, text, score }: {
+  icon: 'me' | 'love' | 'money' | 'work'; tone: keyof typeof TONE; title: string; tag: string; keywords?: string[]; text: string; score?: number;
 }) {
+  const t = TONE[tone];
   return (
     <article className="card flex flex-col">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="tag bg-paper-2 text-ink-2">{tag}</span>
-          <h3 className="h-serif m-0 mt-2 text-[21px] leading-snug font-black"><span aria-hidden className="mr-1.5">{emoji}</span>{title}</h3>
+        <div className="flex items-center gap-3">
+          <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${t.bg} ${t.fg}`}><SituationIcon icon={icon} /></span>
+          <div>
+            <p className={`m-0 text-[13px] font-bold ${t.fg}`}>{tag}</p>
+            <h3 className="m-0 text-[19px] leading-snug font-extrabold tracking-[-0.03em]">{title}</h3>
+          </div>
         </div>
         {score != null && (
-          <div className="shrink-0 rounded-2xl bg-ju-soft px-3 py-1.5 text-center">
-            <span className="h-serif block text-[24px] leading-none font-black text-ju">{score}</span>
-            <span className="text-[11px] font-bold text-ju">참고 점수</span>
-          </div>
+          <span className={`shrink-0 text-[24px] font-extrabold tabular-nums ${t.fg}`}>{score}<small className="text-[12px]">점</small></span>
         )}
       </div>
       {keywords && (
-        <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
-          {keywords.map((k) => <li key={k} className="tag accent-text bg-card ring-1 ring-line">#{k}</li>)}
+        <ul className="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0">
+          {keywords.map((k) => <li key={k} className={`tag ${t.bg} text-ink-2`}>#{k}</li>)}
         </ul>
       )}
       <p className="m-0 mt-3 text-[17px] leading-[1.75]">{text}</p>
@@ -224,17 +284,41 @@ function SituationCard({ emoji, title, tag, keywords, text, score }: {
 }
 
 function Callout({ tone, items, footer }: { tone: 'ju' | 'cheong'; items: [string, string][]; footer?: ReactNode }) {
-  const cls = tone === 'ju' ? 'border-ju/35 bg-ju-soft' : 'border-cheong/35 bg-cheong-soft';
+  const cls = tone === 'ju' ? 'bg-ju-soft' : 'bg-cheong-soft';
   return (
-    <aside className={`mt-4 rounded-[22px] border p-5 ${cls}`}>
+    <aside className={`mt-4 rounded-[24px] p-6 ${cls}`}>
       {items.map(([h, t], i) => (
-        <div key={h} className={i ? 'mt-4' : ''}>
-          <h3 className={`m-0 text-[15px] font-extrabold ${tone === 'ju' ? 'text-ju-deep' : 'text-cheong'}`}>{h}</h3>
+        <div key={h} className={i ? 'mt-5' : ''}>
+          <h3 className={`m-0 text-[15px] font-bold ${tone === 'ju' ? 'text-ju-deep' : 'text-cheong'}`}>{h}</h3>
           <p className="m-0 mt-1 text-[17px] font-semibold">{t}</p>
         </div>
       ))}
-      {footer && <p className="h-serif m-0 mt-4 text-[19px] font-black text-cheong">“{footer}”</p>}
+      {footer && <p className="m-0 mt-5 text-[19px] font-extrabold tracking-[-0.03em] text-cheong">“{footer}”</p>}
     </aside>
+  );
+}
+
+/** 신강/신약 경향 — 일주만으로 본 경향이라는 단서를 꼭 붙인다 */
+function StrengthCard({ tendency, stage, ilju }: { tendency: string; stage: string; ilju: string }) {
+  const pos = tendency.includes('신약') ? 0 : tendency.includes('신강') ? 2 : 1;
+  const labels = ['신약', '중화', '신강'];
+  return (
+    <article className="card mt-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="m-0 text-[14px] font-bold text-ink-2">내 일주의 힘</p>
+        <p className="m-0 text-[13px] text-muted">십이운성 · {stage}</p>
+      </div>
+      <p className="m-0 mt-1 text-[22px] font-extrabold tracking-[-0.03em]">{tendency}</p>
+      <div className="mt-4 grid grid-cols-3 gap-1.5" role="img" aria-label={`신약·중화·신강 중 ${labels[pos]} 쪽`}>
+        {labels.map((l, i) => (
+          <div key={l} className="text-center">
+            <div className={`h-2.5 rounded-full ${i === pos ? 'bg-ink' : 'bg-paper-2'}`} />
+            <span className={`mt-1 block text-[13px] font-semibold ${i === pos ? 'text-ink' : 'text-muted'}`}>{l}</span>
+          </div>
+        ))}
+      </div>
+      <p className="m-0 mt-3 text-[14px] text-muted">{ilju}일주 한 자리만 보고 짚은 경향이에요. 월지와 나머지 글자까지 보면 달라질 수 있어요.</p>
+    </article>
   );
 }
 
@@ -249,11 +333,11 @@ function DaeunCard({ r }: { r: SajuResult }) {
     <article className="card mt-4" id="sec-daeun">
       <SectionHead kicker="대운 흐름" title="지금 내 대운은 어떤 흐름일까?"
         desc={`${full.luck.forward ? '순행' : '역행'} · 대운수 ${full.luck.startAge}세 · 만 ${full.age}세 기준`} />
-      <div className="rounded-2xl bg-paper-2/60 p-4">
+      <div className="soft">
         <p className="m-0 text-[15px] font-bold text-ink-2">현재 대운 · 일간과 <span className="text-ju">{d.relation}</span></p>
         <p className="m-0 mt-1 text-[17px]">{intro} {d.text}</p>
         {d.next && (
-          <p className="m-0 mt-3 border-t border-dashed border-line pt-3 text-[16px] text-ink-2">
+          <p className="m-0 mt-3 border-t border-line pt-3 text-[16px] text-ink-2">
             <b>다음 대운</b> · {d.next.age}세부터 {d.next.korean} 대운({nextEl} 기운)
           </p>
         )}
@@ -262,10 +346,10 @@ function DaeunCard({ r }: { r: SajuResult }) {
         {full.luck.pillars.slice(0, 8).map((p, i) => {
           const now = d.started && i === full.luck.pillars.indexOf(d.current);
           return (
-            <li key={p.age} className={`min-w-[70px] rounded-2xl border px-2 py-2.5 text-center ${now ? 'border-ju bg-ju text-white' : 'border-line bg-card'}`}>
-              <p className={`m-0 text-[12px] font-bold ${now ? 'text-white/85' : 'text-muted'}`}>{p.age}세~</p>
-              <p className="h-serif m-0 text-[22px] leading-tight font-black">{STEM_HANJA[p.pillar.heavenlyStem]}{BRANCH_HANJA[p.pillar.earthlyBranch]}</p>
-              <p className="m-0 text-[13px] font-semibold">{p.korean}</p>
+            <li key={p.age} className={`min-w-[72px] rounded-2xl px-2 py-3 text-center ${now ? 'bg-ink text-white' : 'bg-paper-2'}`}>
+              <p className={`m-0 text-[12px] font-bold ${now ? 'text-white/70' : 'text-muted'}`}>{p.age}세~</p>
+              <p className="m-0 text-[20px] leading-tight font-extrabold">{p.korean}</p>
+              <p className={`m-0 text-[12px] ${now ? 'text-white/70' : 'text-muted'}`}>{STEM_HANJA[p.pillar.heavenlyStem]}{BRANCH_HANJA[p.pillar.earthlyBranch]}</p>
               {now && <p className="m-0 text-[11px] font-extrabold">지금</p>}
             </li>
           );

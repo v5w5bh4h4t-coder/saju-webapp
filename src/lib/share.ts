@@ -1,7 +1,8 @@
 /**
  * 공유 문구 — 명세 5절. shareCards 포맷 + 일주 데이터의 shareLine을 그대로 쓴다.
- * URL에는 일주 코드만 넣는다 (?ilju=갑자). 생년월일은 절대 넣지 않는다.
+ * URL에는 일주 코드와 모드만 넣는다 (saju/?ilju=갑자&mode=A). 생년월일은 절대 넣지 않는다.
  */
+import { href } from '../config';
 import { sajuData, type Mode, type Reading } from './match';
 import type { SajuResult } from './saju';
 
@@ -25,15 +26,17 @@ export function shareTexts(r: SajuResult, reading: Reading, mode: Mode, siteUrl:
   const m = mode === 'A' ? reading.modeA : reading.modeB;
   const card = sajuData().shareCards[mode === 'A' ? 'modeA' : 'modeB'];
   const core = shareCore(m.shareLine);
-  const x = fillCard(card.x, r, core, siteUrl).replace(/\s{2,}/g, ' ');
-  const kakao = fillCard(card.kakao, r, core, siteUrl);
-  const url = shareUrl(r.ilju, siteUrl);
-  const tags = mode === 'A' ? `#무료사주 #팩폭사주 #${r.ilju}사주` : `#무료사주 #내편사주 #${r.ilju}사주`;
-  return { x, kakao, url, core, tags, xIntent: `https://twitter.com/intent/tweet?text=${encodeURIComponent(x)}&url=${encodeURIComponent(url)}` };
+  // 데이터의 '#팩폭사주' 해시태그는 사이트 이름(양면사주)으로 바꿔 쓴다
+  const rename = (t: string) => t.replace(/#팩폭사주/g, '#양면사주');
+  const x = rename(fillCard(card.x, r, core, siteUrl)).replace(/\s{2,}/g, ' ');
+  const kakao = rename(fillCard(card.kakao, r, core, siteUrl)).replace(`?ilju=${r.ilju}`, `?ilju=${encodeURIComponent(r.ilju)}&mode=${mode}`);
+  const url = shareUrl(r.ilju, siteUrl, mode);
+  const tags = mode === 'A' ? `#무료사주 #양면사주 #${r.ilju}사주` : `#무료사주 #내편사주 #${r.ilju}사주`;
+  return { x, kakao, url, core, tags, xIntent: xIntentUrl(x, url) };
 }
 
-export function shareUrl(ilju: string, siteUrl: string) {
-  return `${siteUrl}?ilju=${encodeURIComponent(ilju)}`;
+export function shareUrl(ilju: string, siteUrl: string, mode?: 'A' | 'B') {
+  return `${siteUrl}?ilju=${encodeURIComponent(ilju)}${mode ? `&mode=${mode}` : ''}`;
 }
 
 /** 현재 페이지의 쿼리·해시를 뺀 주소 */
@@ -41,6 +44,29 @@ export function currentSiteUrl(): string {
   if (typeof location === 'undefined') return 'https://example.com/';
   return location.origin + location.pathname;
 }
+
+/** 사주 페이지 주소 (공유 링크의 기준) */
+export function sajuPageUrl(): string {
+  if (typeof location === 'undefined') return 'https://example.com/saju/';
+  return location.origin + href('saju/');
+}
+
+/** 공유 버튼 공통: navigator.share → 안 되면 클립보드 복사 */
+export async function shareOrCopy(title: string, text: string, toast: (m: string) => void, url?: string) {
+  if (typeof navigator !== 'undefined' && navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return;
+    } catch (e) {
+      if ((e as DOMException)?.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(url ? `${text}\n${url}` : text);
+  toast(ok ? '복사했어요. 카톡 대화창에 붙여넣어 주세요.' : '복사에 실패했어요. 길게 눌러 직접 복사해 주세요.');
+}
+
+export const xIntentUrl = (text: string, url: string) =>
+  `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
 
 export async function copyText(text: string): Promise<boolean> {
   try {

@@ -1,5 +1,5 @@
 /**
- * 매칭 모듈 — 명세 3.3. 풀이 텍스트는 saju-data.json에 있는 것만 쓴다.
+ * 매칭 모듈 — 명세 3.3. 풀이 텍스트는 saju-data-v2.1.json에 있는 것만 쓴다.
  * 결과 객체는 한 번만 만들고, 모드 전환은 modeA / modeB 필드만 바꿔 읽는다.
  */
 import { getTenGod, type TenGod } from 'manseryeok';
@@ -18,7 +18,18 @@ export interface ModeBText {
 }
 export interface Keywords { personality: string[]; wealth: string[]; love: string[]; career: string[] }
 
-interface IljuEntry {
+/** v2.1에서 추가된 일주 필드 */
+export interface IljuExtra {
+  /** 십이운성 */
+  twelveStage: string;
+  /** 신강/신약/중화 경향 — 일주만으로 본 경향 */
+  strengthTendency: string;
+  /** 질문형 카드 한 줄 */
+  questionCard: string;
+  luckyItem: { item: string; why: string };
+  goodAction: { action: string; why: string };
+}
+export interface IljuEntry extends IljuExtra {
   stem: string; branch: string; stemElement: string; branchElement: string; dayMaster: string;
   keywords: Keywords; modeA: ModeAText; modeB: ModeBText;
 }
@@ -34,10 +45,10 @@ interface SajuData {
 let DATA: SajuData | null = null;
 let loading: Promise<SajuData> | null = null;
 
-/** 풀이 데이터(약 250KB)는 첫 화면 번들과 분리해 비동기로 불러온다 */
+/** 풀이 데이터(약 270KB, v2.1)는 첫 화면 번들과 분리해 비동기로 불러온다 */
 export function loadSajuData(): Promise<SajuData> {
   if (DATA) return Promise.resolve(DATA);
-  loading ??= import('../data/saju-data.json').then((m) => (DATA = m.default as unknown as SajuData));
+  loading ??= import('../../saju-data-v2.1.json').then((m) => (DATA = m.default as unknown as SajuData));
   return loading;
 }
 export function isDataReady() { return DATA !== null; }
@@ -52,6 +63,8 @@ export interface Reading {
   keywords: Keywords | null;
   modeA: ModeAText;
   modeB: ModeBText;
+  /** v2.1 추가 필드 (일주 데이터가 없으면 null) */
+  extra: IljuExtra | null;
 }
 
 function fill(text: string, r: SajuResult): string {
@@ -66,7 +79,11 @@ function fill(text: string, r: SajuResult): string {
 /** 일주 풀이: 있으면 JSON 일주 데이터, 없으면 templates.iljuFallback (치환만, 문장 생성 없음) */
 export function matchReading(r: SajuResult): Reading {
   const entry = sajuData().ilju[r.ilju];
-  if (entry) return { complete: true, keywords: entry.keywords, modeA: entry.modeA, modeB: entry.modeB };
+  if (entry) {
+    const { twelveStage, strengthTendency, questionCard, luckyItem, goodAction } = entry;
+    const extra = questionCard ? { twelveStage, strengthTendency, questionCard, luckyItem, goodAction } : null;
+    return { complete: true, keywords: entry.keywords, modeA: entry.modeA, modeB: entry.modeB, extra };
+  }
   const fb = sajuData().templates.iljuFallback;
   const map = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, r)]));
   return {
@@ -74,6 +91,7 @@ export function matchReading(r: SajuResult): Reading {
     keywords: null,
     modeA: map(fb.modeA) as unknown as ModeAText,
     modeB: map(fb.modeB) as unknown as ModeBText,
+    extra: null,
   };
 }
 

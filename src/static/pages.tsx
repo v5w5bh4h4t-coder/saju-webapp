@@ -1,13 +1,14 @@
 /**
- * 빌드 시 정적 HTML로 생성하는 페이지들 (SEO용). 모든 풀이 문장은 saju-data.json에서 온다.
+ * 빌드 시 정적 HTML로 생성하는 페이지들 (SEO용). 일주 풀이 문장은 saju-data-v2.1.json에서 온다.
  * 페이지 안의 상호작용은 모드 전환(작은 인라인 스크립트)과 /2027/ 계산기뿐이다.
  */
 import type { ReactNode } from 'react';
 import { getTenGod } from 'manseryeok';
-import { CONTACT_EMAIL, NEW_YEAR, SITE_NAME, href } from '../config';
-import { Columns, Footer, Header } from '../components/Layout';
+import { CONTACT_EMAIL, MODE_NAME, NEW_YEAR, SITE_NAME, href } from '../config';
+import { Columns, Footer, Header, TabBar, type TabKey } from '../components/Layout';
 import { NewYearApp } from '../components/NewYear';
 import { DISCLAIMER } from '../components/disclaimer';
+import { ELEMENT_BRIDGE_NOTE, signsForElement, zodiacPath } from '../lib/zodiac';
 import { AdSlot, ElementChip, SectionHead } from '../components/ui';
 import { COLUMNS, columnPath, type Column } from '../content/columns';
 import { RELATION_DESC, branchRelations } from '../lib/branch-relations';
@@ -21,7 +22,7 @@ import { iljuPath, ttiPath } from '../lib/slugs';
 
 /* ---------- 공통 ---------- */
 
-export function Shell({ current, crumbs, children }: { current?: string; crumbs?: [string, string][]; children: ReactNode }) {
+export function Shell({ current, crumbs, children }: { current?: TabKey; crumbs?: [string, string][]; children: ReactNode }) {
   return (
     <>
       <Header current={current} />
@@ -43,31 +44,32 @@ export function Shell({ current, crumbs, children }: { current?: string; crumbs?
         <AdSlot slot="bottom" label="하단 배너" isStatic />
       </main>
       <Footer />
+      <TabBar current={current} />
     </>
   );
 }
 
-function PageTitle({ kicker, title, lead }: { kicker: string; title: string; lead?: ReactNode }) {
+export function PageTitle({ kicker, title, lead }: { kicker: string; title: string; lead?: ReactNode }) {
   return (
-    <header className="pt-5 pb-2">
+    <header className="pt-7 pb-3">
       <p className="kicker m-0">{kicker}</p>
-      <h1 className="h-serif m-0 mt-1 text-[30px] leading-tight font-black sm:text-[38px]">{title}</h1>
+      <h1 className="m-0 mt-1 text-[30px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[40px]">{title}</h1>
       {lead && <p className="m-0 mt-3 max-w-[720px] text-[17px] text-ink-2">{lead}</p>}
     </header>
   );
 }
 
-function ModeToggle() {
+export function ModeToggle() {
   return (
-    <div className="sticky top-[104px] z-20 -mx-4 bg-paper/92 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-[60px]">
+    <div className="sticky top-[60px] z-20 -mx-4 bg-white/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
         <button type="button" data-set-mode="A" aria-pressed="true"
-          className="min-h-[56px] rounded-2xl border-2 border-line bg-card px-2 text-[16px] font-extrabold text-ink-2 aria-pressed:border-ju aria-pressed:bg-ju aria-pressed:text-white">
-          정통 팩폭 사주
+          className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-ju aria-pressed:text-white">
+          {MODE_NAME.A}
         </button>
         <button type="button" data-set-mode="B" aria-pressed="false"
-          className="min-h-[56px] rounded-2xl border-2 border-line bg-card px-2 text-[16px] font-extrabold text-ink-2 aria-pressed:border-cheong aria-pressed:bg-cheong aria-pressed:text-white">
-          내 편 응원 사주
+          className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-cheong aria-pressed:text-white">
+          {MODE_NAME.B}
         </button>
       </div>
     </div>
@@ -75,7 +77,7 @@ function ModeToggle() {
 }
 
 /** 모드별 텍스트 — 정적 HTML에 둘 다 넣고 CSS로 전환 */
-function Dual({ a, b, as: Tag = 'p', className = '' }: { a: ReactNode; b: ReactNode; as?: 'p' | 'span' | 'div'; className?: string }) {
+export function Dual({ a, b, as: Tag = 'p', className = '' }: { a: ReactNode; b: ReactNode; as?: 'p' | 'span' | 'div'; className?: string }) {
   return (
     <>
       <Tag className={`only-a ${className}`}>{a}</Tag>
@@ -84,13 +86,13 @@ function Dual({ a, b, as: Tag = 'p', className = '' }: { a: ReactNode; b: ReactN
   );
 }
 
-function Cta({ ilju }: { ilju?: string }) {
+export function Cta({ ilju }: { ilju?: string }) {
   return (
     <aside className="card mt-6 text-center">
-      <p className="h-serif m-0 text-[22px] font-black">{ilju ? `${ilju}일주, 내 사주 전체는 어떨까?` : '내 사주는 어떨까?'}</p>
-      <p className="m-0 mt-1.5 text-[15px] text-ink-2">생년월일만 넣으면 사주 원국·오행 균형·십신·대운과 오늘의 점수까지 무료로 볼 수 있어요.</p>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <a href={href('') + '#sec-input'} className="btn-primary">내 사주 보러 가기</a>
+      <p className="m-0 text-[22px] font-extrabold tracking-[-0.03em]">{ilju ? `${ilju}일주, 내 사주 전체는 어떨까?` : '내 사주는 어떨까?'}</p>
+      <p className="m-0 mt-1.5 text-[15px] text-ink-2">생년월일만 넣으면 사주 원국·오행 균형·십신·대운과 점수까지 무료로 볼 수 있어요.</p>
+      <div className="mt-5 grid gap-2 sm:grid-cols-2">
+        <a href={href('saju/')} className="btn-primary">내 사주 보러 가기</a>
         <a href={href(`${NEW_YEAR}/`)} className="btn-ghost">{NEW_YEAR} 신년운세 보기</a>
       </div>
     </aside>
@@ -105,7 +107,7 @@ const BRANCH_YANG = new Set<Branch>(['자', '인', '진', '오', '신', '술']);
 export function NewYearPage() {
   const tg = (s: Stem) => getTenGod(s, '정');
   return (
-    <Shell current={`${NEW_YEAR}/`} crumbs={[[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]]}>
+    <Shell crumbs={[[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]]}>
       <PageTitle kicker={`${NEW_YEAR} 정미(${YEAR_HANJA})년 · 무료`} title={`${NEW_YEAR} 신년운세 — 정미년, 내 한 해는?`}
         lead={<>2027년은 천간 <b>정(丁)화</b>와 지지 <b>미(未)토</b>가 만나는 정미년, 붉은 양의 해예요. 생년월일을 넣으면 정미년의 두 기운이 내 일간에게 어떤 십신으로 들어오는지, 일지와 어떤 관계인지, 오행이 어떻게 달라지는지 계산해 드려요.</>} />
       <div id="ny-app" className="mx-auto max-w-[760px]"><NewYearApp /></div>
@@ -158,7 +160,7 @@ export const NEW_YEAR_FAQ = [
   { q: '점수가 낮으면 나쁜 해인가요?', a: '아닙니다. 점수는 세운과 원국의 관계를 수치로 옮긴 참고용 지표일 뿐이며, 한 해의 결과를 정하지 않습니다.' },
 ];
 
-function Faq({ items }: { items: { q: string; a: string }[] }) {
+export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
     <dl className="m-0 grid gap-3">
       {items.map((f) => (
@@ -176,9 +178,9 @@ function Faq({ items }: { items: { q: string; a: string }[] }) {
 export function IljuIndexPage() {
   const data = sajuData();
   return (
-    <Shell current="ilju/" crumbs={[['ilju/', '60일주']]}>
+    <Shell crumbs={[['ilju/', '60일주']]}>
       <PageTitle kicker="60갑자 일주 도감" title="60일주 풀이 — 내 일주는 어떤 사람?"
-        lead="태어난 날의 간지인 일주는 사주에서 '나'를 가장 직접적으로 보여 주는 자리예요. 60개 일주의 성격·재물·연애·직업 풀이를 팩폭 모드와 응원 모드로 볼 수 있어요." />
+        lead="태어난 날의 간지인 일주는 사주에서 '나'를 가장 직접적으로 보여 주는 자리예요. 60개 일주의 성격·재물·연애·직업 풀이를 직설 버전과 응원 버전으로 볼 수 있어요." />
       {STEMS.map((s) => (
         <section key={s} className="mt-6" aria-labelledby={`stem-${s}`}>
           <h2 id={`stem-${s}`} className="h-serif m-0 mb-3 flex items-center gap-2 text-[22px] font-black">
@@ -188,7 +190,7 @@ export function IljuIndexPage() {
             {SIXTY.filter((c) => c[0] === s).map((c) => (
               <li key={c}>
                 <a href={href(iljuPath(c))} className="card flex h-full gap-3 !p-4 text-ink no-underline hover:-translate-y-0.5">
-                  <span className="seal h-12 w-12 shrink-0 text-[17px] leading-none">{STEM_HANJA[c[0] as Stem]}{BRANCH_HANJA[c[1] as Branch]}</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[16px] font-extrabold" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[c[0] as Stem]]})` }}>{c}</span>
                   <span>
                     <span className="block text-[17px] font-extrabold">{c}일주</span>
                     <span className="mt-0.5 block text-[14.5px] text-ink-2">{data.ilju[c].modeA.title}</span>
@@ -214,13 +216,11 @@ export function IljuPage({ code }: { code: string }) {
     ['🪞', '성격', 'personality'], ['💰', '재물', 'wealth'], ['💌', '연애', 'love'], ['🧭', '직업', 'career'],
   ];
   return (
-    <Shell current="ilju/" crumbs={[['ilju/', '60일주'], [iljuPath(code), `${code}일주`]]}>
-      <header className="pt-5 pb-2 text-center">
-        <div className="seal mx-auto h-[92px] w-[92px] text-[40px] leading-none">
-          <span className="flex flex-col leading-[1.05]"><span>{STEM_HANJA[s]}</span><span>{BRANCH_HANJA[b]}</span></span>
-        </div>
-        <p className="kicker m-0 mt-4">{code}({STEM_HANJA[s]}{BRANCH_HANJA[b]})일주 · 일간 {s}{STEM_ELEMENT[s]} · 일지 {b}{BRANCH_ELEMENT[b]}({BRANCH_ANIMAL[b]})</p>
-        <h1 className="h-serif m-0 mt-2 text-[28px] leading-snug font-black sm:text-[34px]">{code}일주 성격·재물·연애·직업 풀이</h1>
+    <Shell crumbs={[['ilju/', '60일주'], [iljuPath(code), `${code}일주`]]}>
+      <header className="pt-7 pb-3 text-center">
+        <p className="m-0 text-[15px] font-semibold text-muted" aria-hidden>{STEM_HANJA[s]}{BRANCH_HANJA[b]}</p>
+        <p className="kicker m-0 mt-1">{code}({STEM_HANJA[s]}{BRANCH_HANJA[b]})일주 · 일간 {s}{STEM_ELEMENT[s]} · 일지 {b}{BRANCH_ELEMENT[b]}({BRANCH_ANIMAL[b]})</p>
+        <h1 className="m-0 mt-2 text-[30px] leading-snug font-extrabold tracking-[-0.04em] sm:text-[38px]">{code}일주 성격·재물·연애·직업 풀이</h1>
         <Dual className="h-serif m-0 mt-3 text-[20px] font-black text-ju" a={e.modeA.title} b={<span className="text-cheong">{e.modeB.title}</span>} />
         <ul className="m-0 mt-4 flex list-none flex-wrap justify-center gap-2 p-0">
           {e.keywords.personality.map((k) => <li key={k} className="tag bg-paper-2 px-3 py-1 text-[14px] text-ink-2">#{k}</li>)}
@@ -258,6 +258,30 @@ export function IljuPage({ code }: { code: string }) {
         </aside>
       </div>
 
+      {e.questionCard && (
+        <section className="mt-4 grid gap-4 sm:grid-cols-2" aria-label={`${code}일주 한눈에`}>
+          <article className="rounded-[24px] bg-ink p-6 text-white sm:col-span-2">
+            <p className="m-0 text-[14px] font-bold text-white/70">Q. {code}일주에게 묻는 질문</p>
+            <p className="m-0 mt-2 text-[21px] leading-snug font-extrabold tracking-[-0.03em]">{e.questionCard}</p>
+          </article>
+          <article className="card">
+            <p className="m-0 text-[14px] font-bold text-hwang">가까이 두면 좋은 물건</p>
+            <p className="m-0 mt-1 text-[21px] font-extrabold">{e.luckyItem.item}</p>
+            <p className="m-0 mt-2 text-[15.5px] text-ink-2">{e.luckyItem.why}</p>
+          </article>
+          <article className="card">
+            <p className="m-0 text-[14px] font-bold text-cheong">오늘 하면 좋은 행동</p>
+            <p className="m-0 mt-1 text-[21px] font-extrabold">{e.goodAction.action}</p>
+            <p className="m-0 mt-2 text-[15.5px] text-ink-2">{e.goodAction.why}</p>
+          </article>
+          <article className="card sm:col-span-2">
+            <p className="m-0 text-[14px] font-bold text-ink-2">일주의 힘 · 십이운성 {e.twelveStage}</p>
+            <p className="m-0 mt-1 text-[21px] font-extrabold">{e.strengthTendency}</p>
+            <p className="m-0 mt-2 text-[14px] text-muted">{code}일주 한 자리만 보고 짚은 경향이에요. 월지와 나머지 글자까지 보면 달라질 수 있어요.</p>
+          </article>
+        </section>
+      )}
+
       <AdSlot slot="middle" label="본문 중간" isStatic />
 
       <section className="card mt-4" aria-labelledby="ilju-2027">
@@ -282,10 +306,21 @@ export function IljuPage({ code }: { code: string }) {
 
       <section className="card mt-4" aria-labelledby="ilju-share">
         <SectionHead id="ilju-share" kicker="공유용 한 줄" title={`${code}일주를 한 줄로`} />
-        <figure className="m-0 rounded-[20px] bg-ink p-5 text-center text-paper">
+        <figure className="m-0 rounded-[20px] bg-ink p-5 text-center text-white">
           <Dual as="div" className="h-serif text-[20px] leading-snug font-black" a={e.modeA.shareLine} b={e.modeB.shareLine} />
         </figure>
         <p className="m-0 mt-3 text-[14px] text-muted">결과 공유 링크: <a href={href(`?ilju=${code}`)} className="font-bold text-ju">{code}일주 결과 바로 보기</a></p>
+      </section>
+
+      <section className="card mt-4" aria-labelledby="ilju-zodiac">
+        <SectionHead id="ilju-zodiac" kicker="별자리로 이어 보기" title={`${STEM_ELEMENT[s]} 기운과 닮은 별자리`}
+          desc={signsForElement(STEM_ELEMENT[s]).length ? ELEMENT_BRIDGE_NOTE[signsForElement(STEM_ELEMENT[s])[0].element] : undefined} />
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {signsForElement(STEM_ELEMENT[s]).map((z) => (
+            <li key={z.id}><a href={href(zodiacPath(z))} className="chip no-underline"><span aria-hidden className="mr-1">{z.symbol}</span>{z.name} 운세</a></li>
+          ))}
+          <li><a href={href('zodiac/')} className="chip no-underline">12별자리 전체</a></li>
+        </ul>
       </section>
 
       <nav className="card mt-4" aria-labelledby="ilju-more">
@@ -302,7 +337,6 @@ export function IljuPage({ code }: { code: string }) {
         </div>
       </nav>
       <Cta ilju={code} />
-      <p className="m-0 mt-4 text-center text-[13px] text-muted">{DISCLAIMER}</p>
     </Shell>
   );
 }
@@ -317,7 +351,7 @@ export const birthYearsOf = (b: Branch) => {
 
 export function TtiIndexPage() {
   return (
-    <Shell current="tti/" crumbs={[['tti/', '띠별 운세']]}>
+    <Shell crumbs={[['tti/', '띠별 운세']]}>
       <PageTitle kicker={`${NEW_YEAR} 정미년 · 12띠`} title={`띠별 ${NEW_YEAR} 정미년 — 내 띠와 양띠 해의 관계`}
         lead="띠는 태어난 해의 지지(연지)예요. 2027년 정미년의 지지 미(未)와 12띠 사이의 합·충·형 관계를 정리하고, 같은 지지를 가진 일주 풀이로 이어 드려요." />
       <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -349,7 +383,7 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
   const data = sajuData();
   const animal = BRANCH_ANIMAL[b];
   return (
-    <Shell current="tti/" crumbs={[['tti/', '띠별 운세'], [ttiPath(b), `${animal}띠`]]}>
+    <Shell crumbs={[['tti/', '띠별 운세'], [ttiPath(b), `${animal}띠`]]}>
       <PageTitle kicker={`${NEW_YEAR} 정미년 띠별`} title={`${animal}띠 ${NEW_YEAR}년 — 정미년과 ${animal}띠(${b}${BRANCH_HANJA[b]})`}
         lead={`${animal}띠는 지지 ${b}(${BRANCH_HANJA[b]})에 해당해요. 오행은 ${BRANCH_ELEMENT[b]}(${ELEMENT_HANJA[BRANCH_ELEMENT[b]]}), 음양은 ${BRANCH_YANG.has(b) ? '양' : '음'}이에요.`} />
 
@@ -388,7 +422,7 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
           {iljus.map((c) => (
             <li key={c}>
               <a href={href(iljuPath(c))} className="card flex h-full gap-3 !p-4 text-ink no-underline hover:-translate-y-0.5">
-                <span className="seal h-12 w-12 shrink-0 text-[17px]">{STEM_HANJA[c[0] as Stem]}{BRANCH_HANJA[b]}</span>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[16px] font-extrabold" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[c[0] as Stem]]})` }}>{c}</span>
                 <span>
                   <span className="block text-[17px] font-extrabold">{c}일주</span>
                   <span className="mt-0.5 block text-[14.5px] text-ink-2">{data.ilju[c].modeB.title}</span>
@@ -407,7 +441,6 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
           ))}
         </ul>
       </nav>
-      <p className="m-0 mt-4 text-center text-[13px] text-muted">{DISCLAIMER}</p>
     </Shell>
   );
 }
@@ -416,7 +449,7 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
 
 export function ColumnsIndexPage() {
   return (
-    <Shell current="columns/" crumbs={[['columns/', '사주 칼럼']]}>
+    <Shell crumbs={[['columns/', '사주 칼럼']]}>
       <PageTitle kicker="사주 기초 읽을거리" title="사주 칼럼 — 처음 읽는 사주 기초 5편"
         lead="천간·지지와 오행부터 일주, 십신, 대운·세운, 그리고 사주를 현실에서 쓰는 법까지 순서대로 읽어 보세요." />
       <ol className="m-0 mt-4 grid list-none gap-3 p-0">
@@ -438,7 +471,7 @@ export function ColumnsIndexPage() {
 export function ColumnPage({ col }: { col: Column }) {
   const n = COLUMNS.indexOf(col) + 1;
   return (
-    <Shell current="columns/" crumbs={[['columns/', '사주 칼럼'], [columnPath(col.slug), `칼럼 ${n}`]]}>
+    <Shell crumbs={[['columns/', '사주 칼럼'], [columnPath(col.slug), `칼럼 ${n}`]]}>
       <article className="mx-auto max-w-[760px]">
         <header className="pt-5 pb-2">
           <p className="kicker m-0">칼럼 {n} · {col.keywords.join(' · ')}</p>
@@ -505,11 +538,11 @@ export function AboutPage() {
     <Shell crumbs={[['about/', '사이트 소개']]}>
       <PageTitle kicker="About" title={`${SITE_NAME} 소개`} />
       <Prose>
-        <p>{SITE_NAME}는 가입 없이 누구나 무료로 쓰는 사주 풀이 사이트입니다. 생년월일을 넣으면 사주 원국, 오행 균형, 십신, 대운을 계산하고, 같은 결과를 두 가지 톤으로 보여 줍니다.</p>
+        <p>{SITE_NAME}는 가입 없이 누구나 무료로 쓰는 사주 사이트예요. 생년월일을 넣으면 사주 원국, 오행 균형, 십신, 대운을 계산하고, 같은 결과를 두 가지 말투로 보여 줘요. 이름처럼 한 사주의 양면, 아픈 데와 좋은 데를 같이 봐요. 궁합, 별자리, 꿈해몽 사전도 무료로 열어 두었어요.</p>
         <h2>두 가지 모드</h2>
         <ul>
-          <li><b>정통 팩폭 사주</b> — 원국·오행·십신·대운을 근거로 돌려 말하지 않고, 조심할 점과 현실적인 해결책 1개를 함께 제시합니다.</li>
-          <li><b>무조건 내 편 응원 사주</b> — 같은 사주를 강점으로 읽고, 지금 할 수 있는 작은 행동과 응원 한 줄을 전합니다.</li>
+          <li><b>{MODE_NAME.A}</b> — 원국·오행·십신·대운을 근거로 돌려 말하지 않고, 조심할 점과 현실적인 해결책 하나를 같이 짚어 줘요.</li>
+          <li><b>{MODE_NAME.B}</b> — 같은 사주를 강점으로 읽고, 지금 할 수 있는 작은 행동과 응원 한 줄을 건네요.</li>
         </ul>
         <h2>운영 원칙</h2>
         <ul>
@@ -519,7 +552,7 @@ export function AboutPage() {
           <li>사이트 운영비는 광고(Google AdSense)로 충당합니다. 유료 결제나 회원가입은 없습니다.</li>
         </ul>
         <h2>면책</h2>
-        <p>{DISCLAIMER} 건강·투자·법률 등 중요한 결정은 반드시 전문가와 상의해 주세요.</p>
+        <p>{DISCLAIMER}</p>
       </Prose>
     </Shell>
   );
@@ -533,11 +566,11 @@ export function PrivacyPage() {
         <h2>1. 수집하는 개인정보</h2>
         <p>{SITE_NAME}(이하 &quot;사이트&quot;)는 회원가입이 없으며 이름, 연락처 등 개인정보를 수집하지 않습니다.</p>
         <h2>2. 생년월일 처리 방식</h2>
-        <p>생년월일, 태어난 시간, 성별은 이용자의 브라우저 안에서만 사주 계산에 사용됩니다. 이 정보는 서버로 전송되지 않으며, 쿠키나 브라우저 저장소(localStorage 등)에도 저장되지 않습니다. 페이지를 닫으면 사라집니다. 결과 공유 링크에는 일주(예: 갑자) 두 글자만 담기며 생년월일은 포함되지 않습니다.</p>
+        <p>생년월일, 태어난 시간, 성별(궁합의 상대방 생년월일 포함)은 이용자의 브라우저 안에서만 계산에 사용됩니다. 이 정보는 서버로 전송되지 않으며, 쿠키나 브라우저 저장소(localStorage 등)에도 저장되지 않습니다. 페이지를 닫으면 사라집니다. 결과 공유 링크에는 일주(예: 갑자) 두 글자와 풀이 모드만 담기며 생년월일은 포함되지 않습니다.</p>
         <h2>3. 광고와 쿠키</h2>
         <p>사이트는 운영비 마련을 위해 Google AdSense 광고를 게재합니다. Google을 비롯한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 제공할 수 있습니다. 이용자는 <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있으며, Google의 광고 쿠키 사용에 관한 자세한 내용은 <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer" target="_blank">Google 광고 정책</a>에서 확인할 수 있습니다.</p>
         <h2>4. 외부 리소스</h2>
-        <p>사이트는 글꼴 표시를 위해 Google Fonts를 불러옵니다. 이 과정에서 이용자의 IP 주소 등 일반적인 접속 정보가 Google에 전달될 수 있으나, 생년월일 등 입력 정보는 전달되지 않습니다.</p>
+        <p>사이트 글꼴(Pretendard)은 사이트 서버에서 직접 제공하며 외부 글꼴 서비스를 쓰지 않습니다. 광고 스크립트(Google AdSense) 외에 생년월일 등 입력 정보를 외부로 전달하는 리소스는 없습니다.</p>
         <h2>5. 문의</h2>
         <p>개인정보 관련 문의는 <a href={href('contact/')}>문의 페이지</a>를 이용해 주세요.</p>
         <h2>6. 변경</h2>
