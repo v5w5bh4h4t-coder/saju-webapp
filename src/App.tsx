@@ -7,6 +7,7 @@ import { SajuForm } from './components/SajuForm';
 import { TodayHero } from './components/TodayHero';
 import { AdSlot, useToast } from './components/ui';
 import { isDataReady, loadSajuData, matchReading, type Mode } from './lib/match';
+import { useToday } from './lib/today';
 import { iljuOnlyResult, isValidIlju, todayPillar, type BirthInput, type SajuResult } from './lib/saju';
 
 type Route = 'home' | 'saju';
@@ -49,7 +50,7 @@ export default function App() {
   const [result, setResult] = useState<SajuResult | null>(init.shared);
   const [ready, setReady] = useState(isDataReady);
   const toast = useToast();
-  const date = useMemo(() => new Date(), []);
+  const date = useToday(); // 자정이 지나면 바뀐다 → 오늘의 운세·별자리·행운 번호 다시 계산
   const today = useMemo(() => todayPillar(date), [date]);
 
   useEffect(() => {
@@ -140,7 +141,7 @@ export default function App() {
             <Columns />
           </>
         ) : (
-          <div className="mx-auto max-w-[760px] pt-6">
+          <div className="pt-6">
             {!mode ? (
               <>
                 <header className="pb-1">
@@ -154,7 +155,7 @@ export default function App() {
               <Result key={result.ilju + (result.full?.seedKey ?? '')} result={result} reading={reading} mode={mode}
                 onFlip={flip} onRetry={retry} toast={toast.show} />
             ) : result ? (
-              <p className="py-20 text-center text-muted">풀이를 불러오는 중이에요…</p>
+              <Loading label="풀이를 불러오는 중이에요" />
             ) : (
               <>
                 <div className="flex items-center justify-between gap-2">
@@ -176,5 +177,15 @@ export default function App() {
       <TabBar current={route} />
       {toast.node}
     </>
+  );
+}
+
+/** 풀이 데이터(약 260KB)를 받는 동안 보여 주는 로딩 표시 */
+function Loading({ label }: { label: string }) {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-4 py-24">
+      <span className="h-12 w-12 animate-spin rounded-full border-4 border-paper-2 border-t-ju" aria-hidden />
+      <p className="m-0 text-[15px] font-semibold text-muted">{label}</p>
+    </div>
   );
 }

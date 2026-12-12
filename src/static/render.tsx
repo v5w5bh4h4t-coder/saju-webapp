@@ -102,7 +102,7 @@ export async function renderAll(): Promise<StaticPage[]> {
     <DreamPage />, { entry: 'dream', priority: 0.8, jsonLd: [crumbLd([['dream/', '꿈해몽']])] }));
 
   pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME} — 가입 없는 무료 사주. 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
-  pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저에서만 계산하며 저장·전송하지 않습니다. 광고 쿠키(Google AdSense) 안내.', <PrivacyPage />, { priority: 0.3 }));
+  pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저에서만 계산하며 저장·전송하지 않습니다. 광고(Google AdSense)·방문 통계(Google Analytics) 쿠키 안내.', <PrivacyPage />, { priority: 0.3 }));
   pages.push(page('contact/', `문의 | ${SITE_NAME}`, `${SITE_NAME} 문의 안내.`, <ContactPage />, { priority: 0.3 }));
   return pages;
 }

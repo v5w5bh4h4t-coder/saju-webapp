@@ -3,7 +3,7 @@ import { MODE_NAME } from '../config';
 import { computeGunghap, gunghapLine, type GunghapResult } from '../lib/gunghap';
 import type { Mode } from '../lib/match';
 import { calculateSaju, InputError, type Calendar, type SajuResult } from '../lib/saju';
-import { shareOrCopy, xIntentUrl } from '../lib/share';
+import { SITE_TAG, sharePageUrl, shareOrCopy, xIntentUrl } from '../lib/share';
 import { ScoreDial } from './TodayHero';
 import { useToast } from './ui';
 
@@ -58,8 +58,8 @@ export function GunghapApp() {
     }
   }
 
-  const pageUrl = typeof location !== 'undefined' ? location.origin + location.pathname : '';
-  const shareText = out ? `우리 궁합 ${out.g.score}점이야 💞 (${out.a.ilju}일주 × ${out.b.ilju}일주) 너도 무료로 봐 봐! #궁합 #양면사주` : '';
+  const pageUrl = sharePageUrl('gunghap/');
+  const shareText = out ? `우리 궁합 ${out.g.score}점이야 💞 (${out.a.ilju}일주 × ${out.b.ilju}일주) 너도 무료로 봐 봐! #궁합 ${SITE_TAG}` : '';
 
   return (
     <>
@@ -72,8 +72,10 @@ export function GunghapApp() {
             ))}
           </div>
         </div>
-        <PersonFields id="gh-me" label="나" p={me} set={setMe} />
-        <PersonFields id="gh-you" label="상대" p={you} set={setYou} />
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+          <PersonFields id="gh-me" label="나" p={me} set={setMe} />
+          <PersonFields id="gh-you" label="상대" p={you} set={setYou} />
+        </div>
         {error && <p role="alert" className="m-0 rounded-2xl bg-ju-soft px-4 py-3 text-[15px] font-semibold text-ju-deep">{error}</p>}
         <button type="submit" className="btn-primary w-full text-[18px]">궁합 점수 보기</button>
         <p className="m-0 -mt-2 text-center text-[13px] text-muted">두 사람의 생년월일은 이 브라우저 안에서만 계산하고 저장하지 않아요.</p>

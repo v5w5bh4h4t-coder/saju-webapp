@@ -21,10 +21,30 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
 
 - **GitHub Pages**: `.github/workflows/deploy.yml` — `main`에 푸시하면 자동 배포.
   처음 한 번 저장소 Settings → Pages → Source를 **GitHub Actions**로 바꿔야 한다.
-- **Cloudflare Pages**: 빌드 명령 `npm run build`, 출력 폴더 `dist`, 환경변수 `VITE_SITE_URL=https://도메인/`.
-- 커스텀 도메인을 쓰면 `BASE_PATH=/`, `VITE_SITE_URL=https://도메인/`으로 빌드한다 (AdSense ads.txt는 도메인 루트에 있어야 함).
+- **Cloudflare Pages**: 빌드 명령 `npm run build`, 출력 폴더 `dist`. 환경변수는 필요 없다.
 
-## 설정 (`src/config.ts`)
+## 사이트 주소 · GA · AdSense (`site.config.json` — 여기 한 곳만 고친다)
+
+```json
+{
+  "SITE_URL": "https://v5w5bh4h4t-coder.github.io/saju-webapp/",
+  "GA_MEASUREMENT_ID": "",
+  "ADSENSE_CLIENT": "ca-pub-2750000457808966"
+}
+```
+
+- `SITE_URL` — 정식 주소(끝에 `/`). canonical, og:url·og:image, sitemap.xml, robots.txt, 공유 링크(X·카톡·행운 번호·궁합·신년운세)가 모두 이 값으로 만들어진다.
+  배포 경로(vite `base`)도 주소의 경로 부분에서 자동으로 정해진다 (`…/saju-webapp/` → `/saju-webapp/`, 도메인 루트 → `/`).
+- `GA_MEASUREMENT_ID` — Google Analytics 4 측정 ID(`G-XXXXXXXXXX`). **비어 있으면 GA 태그를 넣지 않는다.** 넣으면 모든 페이지 `<head>`에 gtag가 들어간다.
+- `ADSENSE_CLIENT` — AdSense 게시자 ID.
+
+**yangmyeonsaju.kr로 옮길 때**: `SITE_URL`을 `"https://yangmyeonsaju.kr/"`로 바꾸고 `main`에 푸시하면 끝.
+빌드가 `dist/CNAME`도 자동으로 만든다. 그 밖에 할 일은 코드 밖의 설정뿐이다 —
+저장소 Settings → Pages → Custom domain에 도메인 입력, DNS 연결, `public/ads.txt`가 도메인 루트(`https://yangmyeonsaju.kr/ads.txt`)에서 열리는지 확인, Search Console·AdSense 사이트 목록에 새 도메인 추가.
+
+임시로 다른 주소로 빌드할 때만 환경변수 `SITE_URL=https://…/ npm run build`로 덮어쓸 수 있다.
+
+## 그 밖의 설정 (`src/config.ts`)
 
 - `AD_SLOTS` — AdSense 광고 단위 ID (비어 있으면 해당 자리는 숨김, 자동 광고는 스크립트가 배치)
 - `CONTACT_EMAIL` — 문의 이메일 (**현재 비어 있음** — 운영자가 직접 넣기. 비어 있으면 GitHub 이슈 링크로 안내)
@@ -48,6 +68,7 @@ src/
   lib/zodiac.ts         # 별자리 판정·오늘의 한 줄·원소 궁합·오행 연결
   lib/dream.ts          # 꿈해몽 키워드 검색
   lib/lotto.ts          # 이번 주 행운 번호 (일주·오행 + 주간, 결정적)
+  lib/scorecard.ts      # 결과 점수 카드 이미지 (1080×1080 canvas, 외부 라이브러리 없음)
   lib/share.ts, newyear.ts, branch-relations.ts, constants.ts, slugs.ts
   components/           # Layout(헤더·하단 탭바·푸터), Home, TodayHero, SajuForm, Result, Gunghap, Dream, NewYear …
   static/               # 정적 페이지 (pages.tsx, feature-pages.tsx) + 생성 엔트리(render.tsx)
@@ -70,6 +91,11 @@ scripts/prerender.mjs   # 정적 HTML·sitemap 생성
 | `/about/`, `/privacy/`, `/contact/` | 사이트 소개 · 개인정보처리방침 · 문의 |
 
 모바일은 하단 탭바 [홈·사주·궁합·별자리·꿈해몽], 데스크톱은 상단 메뉴. 나머지 페이지는 헤더 '전체 메뉴'와 푸터에서 들어가요.
+
+## 아이콘 · 공유 이미지
+
+`public/`의 `favicon.svg`·`favicon.ico`·`favicon-32.png`·`favicon-192.png`·`icon-512.png`·`apple-touch-icon.png`·`og-default.png`(1200×630)는 모두 반반 동그라미 로고예요.
+OG 이미지를 바꾸면 `scripts/prerender.mjs`의 `og-default.png?v=2` 숫자를 올려 주세요 (카카오톡·X가 예전 이미지를 캐시해서).
 
 ## 문서
 

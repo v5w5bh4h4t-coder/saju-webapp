@@ -53,7 +53,14 @@ body {
   -webkit-font-smoothing: antialiased;
   /* 모바일 하단 탭바 높이만큼 */
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  /* 내용이 짧아도 푸터가 화면 바닥에 붙도록 */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
+#root { flex: 1 0 auto; display: flex; flex-direction: column; }
+body > main, #root > main { flex: 1 0 auto; }
 @media (min-width: 768px) { body { padding-bottom: 0; } }
 :focus-visible { outline: 3px solid var(--color-ju); outline-offset: 2px; border-radius: 8px; }
 section[id], [id^="sec-"], h2[id] { scroll-margin-top: 84px; }
@@ -80,7 +87,7 @@ html[data-mode="B"] .only-b { display: revert; }
   .btn-dark { @apply btn bg-ink text-white hover:bg-ink-2; }
   .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink-2; }
   .chip {
-    @apply inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-line bg-white px-4 text-[15px] font-semibold text-ink-2 transition;
+    @apply inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-line bg-white px-4 text-[15px] font-semibold whitespace-nowrap text-ink-2 transition;
   }
   .chip[aria-pressed="true"], .chip[aria-current="true"] { @apply border-ink bg-ink text-white; }
   .seg { @apply flex rounded-2xl bg-paper-2 p-1; }

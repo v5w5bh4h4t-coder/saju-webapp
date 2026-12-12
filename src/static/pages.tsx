@@ -26,7 +26,7 @@ export function Shell({ current, crumbs, children }: { current?: TabKey; crumbs?
   return (
     <>
       <Header current={current} />
-      <main className="mx-auto max-w-[1040px] px-4 sm:px-6">
+      <main className="mx-auto w-full max-w-[1040px] px-4 sm:px-6">
         {crumbs && (
           <nav aria-label="현재 위치" className="pt-4 text-[14px] text-muted">
             <ol className="m-0 flex list-none flex-wrap gap-1 p-0">
@@ -61,7 +61,7 @@ export function PageTitle({ kicker, title, lead }: { kicker: string; title: stri
 
 export function ModeToggle() {
   return (
-    <div className="sticky top-[60px] z-20 -mx-4 bg-white/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+    <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-white px-4 pt-2 pb-3 sm:-mx-6 sm:px-6">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
         <button type="button" data-set-mode="A" aria-pressed="true"
           className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-ju aria-pressed:text-white">
@@ -110,7 +110,7 @@ export function NewYearPage() {
     <Shell crumbs={[[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]]}>
       <PageTitle kicker={`${NEW_YEAR} 정미(${YEAR_HANJA})년 · 무료`} title={`${NEW_YEAR} 신년운세 — 정미년, 내 한 해는?`}
         lead={<>2027년은 천간 <b>정(丁)화</b>와 지지 <b>미(未)토</b>가 만나는 정미년, 붉은 양의 해예요. 생년월일을 넣으면 정미년의 두 기운이 내 일간에게 어떤 십신으로 들어오는지, 일지와 어떤 관계인지, 오행이 어떻게 달라지는지 계산해 드려요.</>} />
-      <div id="ny-app" className="mx-auto max-w-[760px]"><NewYearApp /></div>
+      <div id="ny-app"><NewYearApp /></div>
 
       <section className="card mt-6" aria-labelledby="ny-stems">
         <SectionHead id="ny-stems" kicker="일간별 한눈에" title={`일간별 ${NEW_YEAR}년 정(丁)화의 의미`}
@@ -472,7 +472,7 @@ export function ColumnPage({ col }: { col: Column }) {
   const n = COLUMNS.indexOf(col) + 1;
   return (
     <Shell crumbs={[['columns/', '사주 칼럼'], [columnPath(col.slug), `칼럼 ${n}`]]}>
-      <article className="mx-auto max-w-[760px]">
+      <article className="max-w-[760px]">
         <header className="pt-5 pb-2">
           <p className="kicker m-0">칼럼 {n} · {col.keywords.join(' · ')}</p>
           <h1 className="h-serif m-0 mt-1 text-[28px] leading-snug font-black sm:text-[34px]">{col.title}</h1>
@@ -561,19 +561,23 @@ export function AboutPage() {
 export function PrivacyPage() {
   return (
     <Shell crumbs={[['privacy/', '개인정보처리방침']]}>
-      <PageTitle kicker="Privacy" title="개인정보처리방침" lead={`시행일: ${NEW_YEAR - 1}년 12월 11일`} />
+      <PageTitle kicker="Privacy" title="개인정보처리방침" lead={`시행일: ${NEW_YEAR - 1}년 12월 12일`} />
       <Prose>
         <h2>1. 수집하는 개인정보</h2>
-        <p>{SITE_NAME}(이하 &quot;사이트&quot;)는 회원가입이 없으며 이름, 연락처 등 개인정보를 수집하지 않습니다.</p>
+        <p>{SITE_NAME}(이하 &quot;사이트&quot;)는 회원가입이 없으며 이름, 연락처 등 개인정보를 수집하지 않습니다. 다만 방문 통계와 광고를 위해 아래 3·4항의 Google 서비스가 쿠키 등으로 방문 정보를 자동 수집할 수 있습니다.</p>
         <h2>2. 생년월일 처리 방식</h2>
         <p>생년월일, 태어난 시간, 성별(궁합의 상대방 생년월일 포함)은 이용자의 브라우저 안에서만 계산에 사용됩니다. 이 정보는 서버로 전송되지 않으며, 쿠키나 브라우저 저장소(localStorage 등)에도 저장되지 않습니다. 페이지를 닫으면 사라집니다. 결과 공유 링크에는 일주(예: 갑자) 두 글자와 풀이 모드만 담기며 생년월일은 포함되지 않습니다.</p>
         <h2>3. 광고와 쿠키</h2>
         <p>사이트는 운영비 마련을 위해 Google AdSense 광고를 게재합니다. Google을 비롯한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 제공할 수 있습니다. 이용자는 <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있으며, Google의 광고 쿠키 사용에 관한 자세한 내용은 <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer" target="_blank">Google 광고 정책</a>에서 확인할 수 있습니다.</p>
-        <h2>4. 외부 리소스</h2>
-        <p>사이트 글꼴(Pretendard)은 사이트 서버에서 직접 제공하며 외부 글꼴 서비스를 쓰지 않습니다. 광고 스크립트(Google AdSense) 외에 생년월일 등 입력 정보를 외부로 전달하는 리소스는 없습니다.</p>
-        <h2>5. 문의</h2>
+        <h2>4. 방문 통계 (Google Analytics)</h2>
+        <p>사이트는 어떤 페이지가 많이 읽히는지 등 방문 통계를 파악해 서비스를 개선하려고 Google LLC의 Google Analytics 4를 사용합니다. Google Analytics는 쿠키(_ga 등)를 이용해 방문한 페이지 주소, 유입 경로, 브라우저·기기 종류, 화면 크기, 대략적인 지역(국가·도시 수준), 방문 시각 같은 정보를 수집하며, 이 정보는 개인을 식별하지 않는 통계 형태로만 확인합니다. IP 주소는 Google Analytics 4에서 저장되지 않습니다.</p>
+        <p>생년월일, 태어난 시간, 성별 등 이용자가 입력한 값은 Google Analytics로 보내지 않습니다. 사이트 주소에도 입력값이 들어가지 않으므로(공유 링크에는 일주 두 글자와 풀이 모드만 담김) 페이지 주소를 통해 입력값이 전달되는 일도 없습니다.</p>
+        <p>수집된 정보는 Google Analytics의 데이터 보관 기간 설정에 따라 보관된 뒤 삭제됩니다. 통계 수집을 원하지 않으면 브라우저 설정에서 쿠키를 차단하거나 <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer" target="_blank">Google Analytics 차단 브라우저 부가기능</a>을 설치하면 됩니다. Google의 정보 처리 방식은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">Google 파트너 사이트 데이터 사용 안내</a>에서 확인할 수 있습니다.</p>
+        <h2>5. 외부 리소스</h2>
+        <p>사이트 글꼴(Pretendard)은 사이트 서버에서 직접 제공하며 외부 글꼴 서비스를 쓰지 않습니다. 사이트가 불러오는 외부 스크립트는 광고(Google AdSense)와 방문 통계(Google Analytics)뿐이며, 이 스크립트를 포함해 생년월일 등 입력 정보를 외부로 전달하는 리소스는 없습니다.</p>
+        <h2>6. 문의</h2>
         <p>개인정보 관련 문의는 <a href={href('contact/')}>문의 페이지</a>를 이용해 주세요.</p>
-        <h2>6. 변경</h2>
+        <h2>7. 변경</h2>
         <p>이 방침이 바뀌는 경우 이 페이지에 시행일과 함께 공지합니다.</p>
       </Prose>
     </Shell>

@@ -49,7 +49,7 @@ function TabIcon({ k, active }: { k: TabKey; active: boolean }) {
 /** current: 현재 탭 (aria-current 표시용) */
 export function Header({ current }: { current?: TabKey }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-white">
       <div className="mx-auto flex h-[60px] max-w-[1040px] items-center gap-2 px-4 sm:px-6">
         <a href={href('')} data-spa className="flex items-center gap-2 text-ink no-underline" aria-label={`${SITE_NAME} 홈`}>
           <Logo />
@@ -88,7 +88,7 @@ export function Header({ current }: { current?: TabKey }) {
 export function TabBar({ current }: { current?: TabKey }) {
   return (
     <nav aria-label="하단 메뉴"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/97 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgba(25,31,40,.12)] md:hidden">
       <ul className="m-0 grid h-[var(--tabbar-h)] list-none grid-cols-5 p-0">
         {TABS.map((t) => {
           const on = current === t.key;
@@ -126,7 +126,7 @@ export function Columns() {
 
 export function Footer() {
   return (
-    <footer className="mt-10 bg-paper-2">
+    <footer className="mt-12 bg-paper-2">
       <div className="mx-auto max-w-[1040px] px-4 py-10 text-[14px] text-muted sm:px-6">
         <p className="m-0 flex items-center gap-2 text-[16px] font-extrabold text-ink"><Logo size={22} />{SITE_NAME}</p>
         <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2" aria-label="푸터 메뉴">
@@ -145,5 +145,5 @@ export function Footer() {
 
 /** 섹션 사이 여백 래퍼 */
 export function Page({ children }: { children: ReactNode }) {
-  return <main className="mx-auto max-w-[1040px] px-4 sm:px-6">{children}</main>;
+  return <main className="mx-auto w-full max-w-[1040px] px-4 sm:px-6">{children}</main>;
 }

@@ -101,3 +101,36 @@ describe('행운 번호', () => {
     expect(weekKeyOf(new Date(2026, 11, 14))).toBe('2026-12-14');
   });
 });
+
+describe('데이터 말투 (십신·대운·오행)', () => {
+  it('"~입니다/합니다" 없이, 뜻을 담은 문장이 남아 있다', async () => {
+    const { sajuData, tenGodBody } = await import('./match');
+    const d = sajuData();
+    const texts = [
+      ...Object.values(d.tenGods).flatMap((t) => [t.modeA, t.modeB]),
+      ...Object.values(d.daeun),
+      ...Object.values(d.fiveElements).flatMap((e) => Object.values(e)),
+    ];
+    expect(texts.length).toBe(20 + 5 + 20);
+    for (const t of texts) {
+      expect(t, t).not.toMatch(/니다/);
+      expect(t, t).not.toMatch(/또한|더불어/);
+    }
+    // 머리말("정인이 강한 편이에요.")은 떼고 본문만
+    expect(tenGodBody('정인', 'A')).not.toMatch(/^정인/);
+    expect(tenGodBody('정인', 'A')).toMatch(/배우는 힘/);
+  });
+});
+
+describe('점수 카드 줄바꿈', () => {
+  const ctx = { measureText: (s: string) => ({ width: s.length * 10 }) } as unknown as CanvasRenderingContext2D;
+  it('최대 너비·줄 수를 지키고 넘치면 말줄임', async () => {
+    const { wrapText } = await import('./scorecard');
+    const lines = wrapText(ctx, '큰 나무는 혼자 자라지 않는다. 뿌리부터 챙겨라.', 100, 3);
+    expect(lines.every((l) => l.length * 10 <= 100)).toBe(true);
+    expect(lines.join(' ').replace(/\s/g, '')).toBe('큰나무는혼자자라지않는다.뿌리부터챙겨라.');
+    const cut = wrapText(ctx, '가'.repeat(80), 100, 2);
+    expect(cut).toHaveLength(2);
+    expect(cut[1].endsWith('…')).toBe(true);
+  });
+});

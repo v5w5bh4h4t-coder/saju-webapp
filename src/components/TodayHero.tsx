@@ -7,9 +7,7 @@ import { ElementChip } from './ui';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
-export function dateKeyOf(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+import { dateKeyOf } from '../lib/today';
 
 /** 홈 첫 화면: 오늘의 운세 + 오늘 점수 크게. 생년월일이 없으면 짧은 입력 폼을 같이 보여 준다. */
 export function TodayHero({
@@ -54,6 +52,11 @@ export function TodayHero({
                   <button type="button" className="btn-ghost" onClick={onReset}>다른 생년월일</button>
                 </div>
               </>
+            ) : result && !ready ? (
+              <p role="status" className="m-0 flex items-center gap-3 text-[16px] font-semibold text-muted">
+                <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-paper-2 border-t-ju" aria-hidden />
+                오늘 풀이를 불러오는 중이에요
+              </p>
             ) : (
               <>
                 <p className="m-0 text-[22px] leading-snug font-extrabold tracking-[-0.03em]">오늘, 내 점수는 몇 점일까?</p>

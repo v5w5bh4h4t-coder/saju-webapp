@@ -5,7 +5,7 @@ import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import { ELEMENT_STATE_LABEL, loadSajuData, matchReading, tenGodBody, type Mode } from '../lib/match';
 import { computeNewYear, YEAR, YEAR_CODE, YEAR_HANJA, type NewYearReading } from '../lib/newyear';
 import type { SajuResult } from '../lib/saju';
-import { copyText } from '../lib/share';
+import { SITE_TAG, copyText, sharePageUrl } from '../lib/share';
 import { iljuPath } from '../lib/slugs';
 import { SajuForm } from './SajuForm';
 import { ScoreDial } from './TodayHero';
@@ -36,8 +36,8 @@ export function NewYearApp() {
 function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: NewYearReading; mode: Mode; setMode: (m: Mode) => void; toast: (m: string) => void }) {
   const reading = matchReading(r);
   const A = reading.modeA, B = reading.modeB;
-  const shareText = `내 ${YEAR} 신년운세 참고 점수는 ${ny.score}점. ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 ${ny.stemTenGod}의 해. #${YEAR}신년운세 #무료사주 #${r.ilju}사주`;
-  const pageUrl = typeof location !== 'undefined' ? location.origin + location.pathname : '';
+  const shareText = `내 ${YEAR} 신년운세 참고 점수는 ${ny.score}점. ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 ${ny.stemTenGod}의 해. #${YEAR}신년운세 #무료사주 ${SITE_TAG} #${r.ilju}사주`;
+  const pageUrl = sharePageUrl(`${YEAR}/`);
 
   async function share() {
     if (navigator.share) {
@@ -48,7 +48,7 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
 
   return (
     <section id="ny-result" aria-labelledby="ny-result-title" className="rise py-4">
-      <div className="sticky top-[60px] z-20 -mx-4 bg-white/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-white px-4 pt-2 pb-3 sm:-mx-6 sm:px-6">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
           {([['A', MODE_NAME.A, '지적 + 해결책', 'bg-ju'], ['B', MODE_NAME.B, '강점 + 작은 행동', 'bg-cheong']] as const).map(([m, t, s, on]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}

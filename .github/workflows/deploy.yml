@@ -17,10 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # 커스텀 도메인을 연결하면 BASE_PATH=/ , VITE_SITE_URL=https://도메인/ 으로 바꾼다
-      BASE_PATH: /${{ github.event.repository.name }}/
-      VITE_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    # 사이트 주소·배포 경로는 site.config.json의 SITE_URL 하나로 정해진다 (여기서 따로 정하지 않는다)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

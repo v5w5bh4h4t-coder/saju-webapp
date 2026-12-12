@@ -1,0 +1,175 @@
+/**
+ * 점수 카드 이미지 — 1080×1080 정사각형(X·인스타에 올리기 좋은 비율).
+ * 외부 라이브러리 없이 canvas로 그린다. 생년월일은 카드에 넣지 않는다 (일주·점수·한 줄만).
+ */
+export interface ScoreCardData {
+  mode: 'A' | 'B';
+  modeName: string;
+  ilju: string;
+  hanja: string;
+  sub: string;
+  line: string;
+  total: number | null;
+  items: { label: string; value: number; color: string }[];
+  site: string;
+}
+
+export const CARD_SIZE = 1080;
+const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const C = { ink: '#191f28', ink2: '#4e5968', muted: '#8b95a1', line: '#e8ebee', soft: '#f4f5f7', ju: '#f04438', juSoft: '#fff1f0', cheong: '#12a072', cheongSoft: '#e9f8f2' };
+
+/** 카드에 쓰는 글자만큼 웹폰트 조각을 미리 불러온다 (동적 서브셋이라 글자마다 파일이 다르다) */
+export async function loadCardFonts(d: ScoreCardData) {
+  if (typeof document === 'undefined' || !document.fonts?.load) return;
+  const text = [d.modeName, d.ilju, '일주', d.hanja, d.sub, d.line, d.site, '양면사주 종합 점 무료 사주 #', ...d.items.map((i) => i.label), '0123456789'].join('');
+  try {
+    await Promise.all([800, 700, 600].map((w) => document.fonts.load(`${w} 40px ${FONT}`, text)));
+  } catch { /* 글꼴을 못 불러와도 시스템 글꼴로 그린다 */ }
+}
+
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const font = (w: number, px: number) => `${w} ${px}px ${FONT}`;
+
+/** 한글은 글자 단위로, 가능하면 띄어쓰기에서 줄을 나눈다 */
+export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(next).width <= maxWidth) { cur = next; continue; }
+    if (cur) lines.push(cur);
+    cur = '';
+    // 한 단어가 너무 길면 글자 단위로 자른다
+    for (const ch of word) {
+      if (ctx.measureText(cur + ch).width > maxWidth) { lines.push(cur); cur = ch; } else cur += ch;
+    }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) {
+    const kept = lines.slice(0, maxLines);
+    let last = kept[maxLines - 1];
+    while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+    kept[maxLines - 1] = last + '…';
+    return kept;
+  }
+  return lines;
+}
+
+export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData) {
+  const S = CARD_SIZE;
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const accent = d.mode === 'A' ? C.ju : C.cheong;
+  const accentSoft = d.mode === 'A' ? C.juSoft : C.cheongSoft;
+  const P = 88;
+
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, S, S);
+  ctx.textBaseline = 'alphabetic';
+
+  // 로고 (반반 동그라미) + 이름
+  const lx = P + 30, ly = P + 30;
+  ctx.fillStyle = C.cheong;
+  ctx.beginPath(); ctx.arc(lx, ly, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ju;
+  ctx.beginPath(); ctx.arc(lx, ly, 30, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink;
+  ctx.font = font(800, 42);
+  ctx.textAlign = 'left';
+  ctx.fillText('양면사주', lx + 46, ly + 15);
+
+  // 모드 배지
+  ctx.font = font(700, 30);
+  const bw = ctx.measureText(d.modeName).width + 52;
+  rr(ctx, S - P - bw, ly - 30, bw, 60, 30);
+  ctx.fillStyle = accent; ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.fillText(d.modeName, S - P - bw / 2, ly + 11);
+
+  // 일주
+  ctx.textAlign = 'left';
+  ctx.fillStyle = C.ink;
+  ctx.font = font(800, 112);
+  const iljuText = `${d.ilju}일주`;
+  ctx.fillText(iljuText, P, 300);
+  const iw = ctx.measureText(iljuText).width;
+  ctx.fillStyle = C.muted;
+  ctx.font = font(600, 44);
+  ctx.fillText(d.hanja, P + iw + 20, 300);
+  ctx.font = font(600, 34);
+  ctx.fillText(d.sub, P, 356);
+
+  let lineTop = 440;
+  if (d.total != null) {
+    // 종합 점수 링
+    const cx = P + 150, cy = 560, r = 128;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 26;
+    ctx.strokeStyle = C.soft;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = accent;
+    const pct = Math.max(0, Math.min(1, (d.total - 50) / 50));
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = C.muted; ctx.font = font(700, 28);
+    ctx.fillText('종합', cx, cy - 46);
+    ctx.fillStyle = C.ink; ctx.font = font(800, 104);
+    ctx.fillText(String(d.total), cx, cy + 46);
+
+    // 지표 막대 3개
+    const bx = P + 370, bwid = S - P - bx;
+    d.items.slice(0, 3).forEach((it, i) => {
+      const y = 470 + i * 100;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink2; ctx.font = font(700, 32);
+      ctx.fillText(it.label, bx, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = C.ink; ctx.font = font(800, 40);
+      ctx.fillText(`${it.value}`, bx + bwid - 34, y + 2);
+      ctx.fillStyle = C.muted; ctx.font = font(700, 26);
+      ctx.fillText('점', bx + bwid, y + 2);
+      rr(ctx, bx, y + 22, bwid, 18, 9); ctx.fillStyle = C.soft; ctx.fill();
+      rr(ctx, bx, y + 22, Math.max(18, (bwid * it.value) / 100), 18, 9); ctx.fillStyle = it.color; ctx.fill();
+    });
+    lineTop = 750;
+  }
+
+  // 한 줄 문구
+  const boxH = S - P - 70 - lineTop;
+  rr(ctx, P, lineTop, S - P * 2, boxH, 36);
+  ctx.fillStyle = accentSoft; ctx.fill();
+  const fs = d.total != null ? 44 : 56;
+  ctx.font = font(800, fs);
+  ctx.fillStyle = C.ink;
+  ctx.textAlign = 'left';
+  const lines = wrapText(ctx, `“${d.line}”`, S - P * 2 - 96, d.total != null ? 3 : 5);
+  const lh = fs * 1.42;
+  const startY = lineTop + boxH / 2 - ((lines.length - 1) * lh) / 2 + fs * 0.36;
+  lines.forEach((l, i) => ctx.fillText(l, P + 48, startY + i * lh));
+
+  // 바닥글
+  ctx.font = font(600, 28);
+  ctx.fillStyle = C.muted;
+  ctx.textAlign = 'left';
+  ctx.fillText(`무료 사주 · ${d.site}`, P, S - P + 8);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = accent;
+  ctx.font = font(700, 28);
+  ctx.fillText('#양면사주', S - P, S - P + 8);
+}
+
+export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+  return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
+}

@@ -113,9 +113,11 @@ export function SajuForm({
   if (bare) return form;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="py-4">
-      <div className="card">
-        <SectionHead kicker={kicker} title={title} desc={desc} />
-        <h2 id={`${id}-title`} className="sr-only">생년월일 입력</h2>
+      <div className="card lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:!p-10">
+        <div>
+          <SectionHead kicker={kicker} title={title} desc={desc} />
+          <h2 id={`${id}-title`} className="sr-only">생년월일 입력</h2>
+        </div>
         {form}
       </div>
     </section>
