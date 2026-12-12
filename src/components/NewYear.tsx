@@ -1,0 +1,161 @@
+import { useEffect, useMemo, useState } from 'react';
+import { href } from '../config';
+import { RELATION_DESC } from '../lib/branch-relations';
+import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
+import { ELEMENT_STATE_LABEL, loadSajuData, matchReading, tenGodBody, type Mode } from '../lib/match';
+import { computeNewYear, YEAR, YEAR_CODE, YEAR_HANJA, type NewYearReading } from '../lib/newyear';
+import type { SajuResult } from '../lib/saju';
+import { copyText } from '../lib/share';
+import { iljuPath } from '../lib/slugs';
+import { SajuForm } from './SajuForm';
+import { ScoreDial } from './TodayHero';
+import { ElementChip, SectionHead, useToast } from './ui';
+
+/** /2027/ 페이지의 계산기 — 브라우저에서만 동작, 입력값은 저장·전송하지 않는다 */
+export function NewYearApp() {
+  const [result, setResult] = useState<SajuResult | null>(null);
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<Mode>('A');
+  const toast = useToast();
+  useEffect(() => { loadSajuData().then(() => setReady(true)); }, []);
+  const ny = useMemo(() => (result && ready ? computeNewYear(result) : null), [result, ready]);
+
+  useEffect(() => {
+    if (ny) requestAnimationFrame(() => document.getElementById('ny-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [ny]);
+
+  return (
+    <>
+      <SajuForm id="ny-input" title={`내 ${YEAR} 신년운세 보기`} submitLabel={`${YEAR} 신년운세 보기`} onResult={setResult} />
+      {result && ny && <NewYearResult r={result} ny={ny} mode={mode} setMode={setMode} toast={toast.show} />}
+      {toast.node}
+    </>
+  );
+}
+
+function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: NewYearReading; mode: Mode; setMode: (m: Mode) => void; toast: (m: string) => void }) {
+  const reading = matchReading(r);
+  const A = reading.modeA, B = reading.modeB;
+  const shareText = `내 ${YEAR} 신년운세 참고 점수는 ${ny.score}점. ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 ${ny.stemTenGod}의 해. #${YEAR}신년운세 #무료사주 #${r.ilju}사주`;
+  const pageUrl = typeof location !== 'undefined' ? location.origin + location.pathname : '';
+
+  async function share() {
+    if (navigator.share) {
+      try { await navigator.share({ title: `${YEAR} 신년운세`, text: shareText, url: pageUrl }); return; } catch (e) { if ((e as DOMException)?.name === 'AbortError') return; }
+    }
+    toast((await copyText(`${shareText}\n${pageUrl}`)) ? '복사했습니다.' : '복사에 실패했어요.');
+  }
+
+  return (
+    <section id="ny-result" aria-labelledby="ny-result-title" className="rise py-4">
+      <div className="sticky top-[104px] z-20 -mx-4 bg-paper/92 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-[60px]">
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
+          {([['A', '정통 팩폭 사주', '지적 + 해결책', 'border-ju bg-ju'], ['B', '내 편 응원 사주', '강점 + 작은 행동', 'border-cheong bg-cheong']] as const).map(([m, t, s, on]) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+              className={`min-h-[60px] rounded-2xl border-2 px-2 py-2 text-[16px] font-extrabold transition ${mode === m ? `${on} text-white` : 'border-line bg-card text-ink-2'}`}>
+              {t}<small className={`block text-[12.5px] font-semibold ${mode === m ? 'text-white/85' : 'text-muted'}`}>{s}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <article className="card mt-3 text-center">
+        <p className="kicker m-0">{YEAR} {YEAR_CODE}({YEAR_HANJA})년 · {r.ilju}일주</p>
+        <h2 id="ny-result-title" className="h-serif m-0 mt-1 text-[26px] font-black">
+          {YEAR_CODE}년은 나에게 <span className={mode === 'A' ? 'text-ju' : 'text-cheong'}>{ny.stemTenGod}</span>의 해
+        </h2>
+        <div className="mt-4"><ScoreDial value={ny.score} /></div>
+        <p className="m-0 mt-2 text-[13px] text-muted">세운과 일간의 관계({ny.stemRelation}), 일지와 미(未)의 관계, 오행 보충 여부로 계산한 <b>참고용</b> 점수예요.</p>
+      </article>
+
+      <article className="card mt-4">
+        <SectionHead kicker="세운 × 일간" title={`${YEAR}년에 들어오는 두 가지 기운`} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <YearForce label="천간 정(丁) 화" tenGod={ny.stemTenGod} text={tenGodBody(ny.stemTenGod, mode)} note="한 해의 겉으로 드러나는 일" />
+          <YearForce label="지지 미(未) 토" tenGod={ny.branchTenGod} text={tenGodBody(ny.branchTenGod, mode)} note="한 해의 바탕과 환경" />
+        </div>
+      </article>
+
+      <article className="card mt-4">
+        <SectionHead kicker="일지 × 미(未)" title={`내 일지 ${r.dayBranch}(${BRANCH_HANJA[r.dayBranch]})와 ${YEAR_CODE}년`}
+          desc="일지는 나 자신이 서 있는 자리이자 배우자 자리예요." />
+        {ny.branchRelations.length ? (
+          <ul className="m-0 grid list-none gap-2.5 p-0">
+            {ny.branchRelations.map((k) => (
+              <li key={k} className="rounded-2xl bg-paper-2/60 px-4 py-3">
+                <p className="m-0 text-[16px] font-extrabold">{r.dayBranch}·미 {k === '동일' ? '같은 지지' : k}</p>
+                <p className="m-0 mt-1 text-[15.5px] text-ink-2">{RELATION_DESC[k]}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0 rounded-2xl bg-paper-2/60 px-4 py-3 text-[16px]">일지 {r.dayBranch}와 미 사이에는 합·충·형 같은 두드러진 관계가 없어요. 천간의 흐름을 중심으로 보면 돼요.</p>
+        )}
+      </article>
+
+      {ny.shifts && (
+        <article className="card mt-4">
+          <SectionHead kicker="오행 변화" title="정미년이 더해 주는 화(火)·토(土)" desc="원국 오행에 올해의 천간·지지를 더했을 때의 변화예요." />
+          <ul className="m-0 grid list-none gap-2.5 p-0">
+            {ny.shifts.map((s) => (
+              <li key={s.element} className="flex gap-3 rounded-2xl bg-paper-2/60 px-4 py-3">
+                <ElementChip el={s.element} />
+                <div>
+                  <p className="m-0 text-[16px] font-extrabold">{s.element} {s.before}개 → {s.after}개 · {ELEMENT_STATE_LABEL[s.from]} → {ELEMENT_STATE_LABEL[s.to]}</p>
+                  {s.text && <p className="m-0 mt-1 text-[15.5px] text-ink-2">{s.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
+
+      {ny.daeun && (
+        <article className="card mt-4">
+          <SectionHead kicker="대운 속의 한 해" title={`${YEAR}년은 ${ny.daeun.korean} 대운 안에 있어요`} />
+          <p className="m-0 text-[16px]">
+            {ny.daeun.age}세부터 시작한 {ny.daeun.korean}({STEM_HANJA[ny.daeun.korean[0] as keyof typeof STEM_HANJA]}{BRANCH_HANJA[ny.daeun.korean[1] as keyof typeof BRANCH_HANJA]}) 대운의 {ny.ageIn2027! - ny.daeun.age + 1}년째예요.
+            10년의 큰 흐름 안에서 {YEAR_CODE}년이 어떤 역할을 하는지 함께 보면 좋아요.
+          </p>
+        </article>
+      )}
+
+      <aside className={`mt-4 rounded-[22px] border p-5 ${mode === 'A' ? 'border-ju/35 bg-ju-soft' : 'border-cheong/35 bg-cheong-soft'}`}>
+        <h3 className={`m-0 text-[15px] font-extrabold ${mode === 'A' ? 'text-ju-deep' : 'text-cheong'}`}>{YEAR}년을 위한 {mode === 'A' ? '팩폭' : '응원'} — {r.ilju}일주</h3>
+        {mode === 'A' ? (
+          <>
+            <p className="m-0 mt-2 text-[17px] font-semibold">{A.caution}</p>
+            <p className="m-0 mt-3 text-[17px] font-semibold">{A.solution}</p>
+          </>
+        ) : (
+          <>
+            <p className="m-0 mt-2 text-[17px] font-semibold">{B.strength}</p>
+            <p className="m-0 mt-3 text-[17px] font-semibold">{B.action}</p>
+            <p className="h-serif m-0 mt-3 text-[19px] font-black text-cheong">“{B.cheerLine}”</p>
+          </>
+        )}
+      </aside>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        <a className="btn bg-ink text-paper" target="_blank" rel="noopener noreferrer"
+          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`}>X에 공유하기</a>
+        <button type="button" className="btn bg-[#fee500] text-[#191919]" onClick={share}>카톡으로 공유하기</button>
+        <a className="btn-ghost" href={href('') + '#sec-input'}>전체 사주 풀이 보기</a>
+      </div>
+      <p className="m-0 mt-3 text-[13px] text-muted">
+        {BRANCH_ANIMAL[r.dayBranch]}의 자리에 선 {r.ilju}일주의 일주 풀이 전체는 <a className="font-bold text-ju" href={href(iljuPath(r.ilju))}>{r.ilju}일주 페이지</a>에서도 볼 수 있어요.
+        본 풀이는 오락·참고용이며 한 해를 단정하지 않아요.
+      </p>
+    </section>
+  );
+}
+
+function YearForce({ label, tenGod, text, note }: { label: string; tenGod: string; text: string; note: string }) {
+  return (
+    <div className="rounded-2xl bg-paper-2/60 p-4">
+      <p className="m-0 text-[13px] font-bold text-muted">{label} · {note}</p>
+      <p className="h-serif m-0 mt-1 text-[22px] font-black">{tenGod}</p>
+      <p className="m-0 mt-1 text-[16px]">{text}</p>
+    </div>
+  );
+}
