@@ -1,16 +1,17 @@
 /**
  * 정적 페이지 생성 엔트리 (SSR 빌드 전용). scripts/prerender.mjs가 불러 HTML 파일로 쓴다.
  */
+import { TTI_2027 } from '../content/tti2027';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
 import { MODE_NAME, NEW_YEAR, SITE_NAME, absUrl } from '../config';
 import { COLUMNS, columnPath } from '../content/columns';
-import { BRANCHES, BRANCH_ANIMAL, BRANCH_HANJA, SIXTY, type Branch } from '../lib/constants';
+import { BRANCHES, BRANCH_ANIMAL, SIXTY, type Branch } from '../lib/constants';
 import { loadSajuData, sajuData } from '../lib/match';
 import { iljuPath, ttiPath } from '../lib/slugs';
 import {
   AboutPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
-  PrivacyPage, TtiIndexPage, TtiPage, birthYearsOf,
+  PrivacyPage, TermsPage, TtiIndexPage, TtiPage, birthYearsOf,
 } from './pages';
 import { DreamPage, GUNGHAP_FAQ, GunghapPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
 import { DREAM_SYMBOLS } from '../lib/dream';
@@ -76,8 +77,8 @@ export async function renderAll(): Promise<StaticPage[]> {
   for (const b of BRANCHES as Branch[]) {
     const a = BRANCH_ANIMAL[b];
     const yrs = birthYearsOf(b).slice(0, 6).reverse().map((y) => String(y).slice(2)).join('·');
-    pages.push(page(ttiPath(b), `${a}띠 ${NEW_YEAR} 운세 — 정미년과 ${a}띠(${b}${BRANCH_HANJA[b]}) | ${SITE_NAME}`,
-      `${a}띠(${yrs}년생 등) ${NEW_YEAR} 정미년 운세 기초: 미(未)와의 합·충·형 관계, 출생 연도, ${b}를 일지로 가진 일주 5가지 풀이.`,
+    pages.push(page(ttiPath(b), `${a}띠 ${NEW_YEAR}년 운세 — 총운·재물·연애·건강 (정미년) | ${SITE_NAME}`,
+      clipDesc(`${a}띠(${yrs}년생 등) ${NEW_YEAR}년 운세 — 총운·재물운·연애운·건강운. ${TTI_2027[b].total}`),
       <TtiPage branch={b} />, { priority: 0.8, jsonLd: [crumbLd([['tti/', '띠별 운세'], [ttiPath(b), `${a}띠`]])] }));
   }
 
@@ -114,6 +115,7 @@ export async function renderAll(): Promise<StaticPage[]> {
 
   pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME}는 가입 없이 생년월일만으로 보는 무료 사주 사이트예요. 같은 사주를 ${MODE_NAME.A}와 ${MODE_NAME.B}로 풀어 주는 이유, 계산 방식, 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
   pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않아요. 광고(Google AdSense)와 방문 통계(Google Analytics) 쿠키 사용 안내.', <PrivacyPage />, { priority: 0.3 }));
+  pages.push(page('terms/', `이용약관 | ${SITE_NAME}`, `${SITE_NAME} 무료 사주 서비스 이용약관. 생년월일은 브라우저 안에서만 계산하고 서버에 저장하지 않으며, 풀이는 참고용 콘텐츠예요.`, <TermsPage />, { priority: 0.3 }));
   pages.push(page('contact/', `문의 | ${SITE_NAME}`, `${SITE_NAME} 이용 문의, 오류 제보, 제휴 문의 안내. 사주 풀이 개별 상담은 하지 않으며, 문의할 때 생년월일 같은 개인정보는 적지 않아도 돼요.`, <ContactPage />, { priority: 0.3 }));
   return pages;
 }

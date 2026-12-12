@@ -8,6 +8,7 @@ import { cautionIndicator, scoresForModeA, scoresForModeB, type ScoreItem } from
 import { signOf, zodiacPath } from '../lib/zodiac';
 import { ElementNotes, ElementPentagon, ElementRatio } from './FiveElements';
 import { ShareCard } from './ShareCard';
+import { shareCore } from '../lib/share';
 import { ScoreDial } from './TodayHero';
 import { AdSlot, ElementChip, SectionHead } from './ui';
 
@@ -27,6 +28,33 @@ const BAR_COLOR: Record<ScoreItem['key'], string> = {
   strength: 'var(--color-cheong)', potential: 'var(--color-hwang)', resilience: 'var(--color-teal)',
 };
 
+/** 결과 맨 위 총평 — 모드 캐릭터, 종합 점수, 한 줄 총평(데이터의 shareLine) */
+export function SummaryCard({ ilju, mode, total, line }: { ilju: string; mode: Mode; total: number | null; line: string }) {
+  const A = mode === 'A';
+  return (
+    <article className="card mt-2" aria-labelledby="summary-title">
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className={`flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full sm:h-[112px] sm:w-[112px] ${A ? 'bg-ju-soft' : 'bg-cheong-soft'}`}>
+          <Mascot mode={mode} size={96} className="h-[78px] w-[78px] sm:h-[96px] sm:w-[96px]" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={`m-0 text-[14px] font-bold ${A ? 'text-ju-deep' : 'text-cheong-deep'}`}>총평 · {MODE_NAME[mode]}</p>
+          <h2 id="summary-title" className="m-0 mt-1 text-[22px] leading-tight font-extrabold tracking-[-0.03em] sm:text-[26px]">
+            {total != null ? (
+              <>{ilju}일주 종합 <span className={`text-[40px] tabular-nums sm:text-[48px] ${A ? 'text-ju' : 'text-cheong'}`}>{total}</span><span className="text-[17px] font-bold text-muted">점</span></>
+            ) : (
+              <>{ilju}일주 한 줄 총평</>
+            )}
+          </h2>
+        </div>
+      </div>
+      <p className="m-0 mt-4 rounded-2xl bg-paper-2 px-5 py-4 text-[18px] leading-snug font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">
+        “{line}”
+      </p>
+    </article>
+  );
+}
+
 /** 결과 — 고른 모드로만 보여 주는 '운세 보고서' */
 export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Props) {
   const A = mode === 'A';
@@ -43,21 +71,19 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
 
   return (
     <section id="sec-result" aria-labelledby="result-title" className={`rise pb-4 ${A ? 'mode-a' : 'mode-b'}`}>
+      {/* 0. 총평: 캐릭터 + 종합 점수 + 한 줄 총평 */}
+      <SummaryCard ilju={r.ilju} mode={mode} total={scores ? scores[0].value : null} line={shareCore(m.shareLine)} />
+
       {/* 1. 보고서 머리 + 점수 */}
-      <article className="card mt-2">
+      <article className="card mt-3">
         <div className="flex items-center justify-between gap-3">
-          <span className={`tag px-3 py-1 text-[13px] text-white ${A ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>{MODE_NAME[mode]}</span>
+          <span className={`tag shrink-0 whitespace-nowrap px-3 py-1 text-[13px] text-white ${A ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>{MODE_NAME[mode]}</span>
           <span className="text-[13px] font-semibold text-muted">{full ? `${full.solar.year}.${full.solar.month}.${full.solar.day} 양력 · 만 ${full.age}세` : '일주 풀이'}</span>
         </div>
-        <div className="mt-5 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h2 id="result-title" className="m-0 text-[32px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[38px]">
-              {r.ilju}일주 <span className="text-[18px] font-semibold text-muted">{STEM_HANJA[r.dayStem]}{BRANCH_HANJA[r.dayBranch]}</span>
-            </h2>
-            <p className="m-0 mt-1 text-[15px] font-semibold text-muted">일간 {r.dayStem}{r.dayElement} · {BRANCH_ANIMAL[r.dayBranch]}의 자리</p>
-          </div>
-          <Mascot mode={mode} size={72} className="h-[64px] w-[64px] sm:h-[80px] sm:w-[80px]" />
-        </div>
+        <h2 id="result-title" className="m-0 mt-5 text-[32px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[38px]">
+          {r.ilju}일주 <span className="text-[18px] font-semibold text-muted">{STEM_HANJA[r.dayStem]}{BRANCH_HANJA[r.dayBranch]}</span>
+        </h2>
+        <p className="m-0 mt-1 text-[15px] font-semibold text-muted">일간 {r.dayStem}{r.dayElement} · {BRANCH_ANIMAL[r.dayBranch]}의 자리</p>
         <p className="accent-text m-0 mt-4 text-[22px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[25px]">{m.title}</p>
         {reading.keywords && (
           <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">

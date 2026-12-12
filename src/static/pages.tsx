@@ -2,6 +2,7 @@
  * 빌드 시 정적 HTML로 생성하는 페이지들 (SEO용). 일주 풀이 문장은 saju-data-v2.1.json에서 온다.
  * 페이지 안의 상호작용은 모드 전환(작은 인라인 스크립트)과 /2027/ 계산기뿐이다.
  */
+import { TTI_2027 } from '../content/tti2027';
 import { Island } from './island';
 import type { ReactNode } from 'react';
 import { getTenGod } from 'manseryeok';
@@ -129,7 +130,7 @@ export function NewYearPage() {
       </section>
 
       <section className="card mt-4" aria-labelledby="ny-tti">
-        <SectionHead id="ny-tti" kicker="띠별 한눈에" title="12띠와 정미년(양띠 해)의 관계" desc="연지(띠)와 미(未)의 합·충·형을 정리했어요. 눌러서 띠별 페이지로 이동해요." />
+        <SectionHead id="ny-tti" kicker="띠별 2027년 운세" title="12띠 2027년 운세 — 총운·재물·연애·건강" desc="띠마다 정미년과의 합·충·형을 바탕으로 총운, 재물운, 연애운, 건강운을 정리했어요. 내 띠를 눌러 보세요." />
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 lg:grid-cols-4">
           {BRANCHES.map((b) => {
             const rel = branchRelations(b, YEAR_BRANCH);
@@ -138,6 +139,7 @@ export function NewYearPage() {
                 <a href={href(ttiPath(b))} className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-line bg-card px-3 py-2 text-ink no-underline hover:border-ink-2">
                   <span className="text-[16px] font-extrabold">{BRANCH_ANIMAL[b]}띠 <span className="h-serif text-muted">{BRANCH_HANJA[b]}</span></span>
                   <span className="text-[13.5px] font-semibold text-ju-deep">{rel.length ? rel.map(relLabel).join('·') : '두드러진 관계 없음'}</span>
+                  <span className="mt-0.5 line-clamp-1 text-[13px] text-ink-2">{TTI_2027[b].total.split('. ')[0].replace(/\.$/, '')}</span>
                 </a>
               </li>
             );
@@ -414,6 +416,21 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
         <a href={href(`${NEW_YEAR}/`)} className="btn-primary mt-4 w-full">내 생년월일로 {NEW_YEAR} 신년운세 보기</a>
       </section>
 
+      <section className="card mt-4" aria-labelledby="tti-fortune">
+        <SectionHead id="tti-fortune" kicker={`${animal}띠 ${NEW_YEAR}년 운세`} title={`${animal}띠의 ${YEAR_CODE}년, 이렇게 흘러가요`} />
+        <div className="grid gap-4">
+          {([['total', '총운'], ['wealth', '재물운'], ['love', '연애운'], ['health', '건강운']] as const).map(([k, label]) => (
+            <div key={k}>
+              <h3 className="m-0 flex items-center gap-2 text-[18px] font-extrabold">
+                <span className="h-2.5 w-2.5 rounded-full bg-ju" aria-hidden />{label}
+              </h3>
+              <p className="m-0 mt-1.5 text-[16.5px] leading-[1.8] text-ink-2">{TTI_2027[b][k]}</p>
+            </div>
+          ))}
+        </div>
+        <p className="m-0 mt-4 text-[14px] text-muted">띠로 보는 운세는 태어난 해 한 글자만 본 큰 흐름이에요. 생년월일을 넣으면 내 일간 기준으로 더 자세히 볼 수 있어요.</p>
+      </section>
+
       <AdSlot slot="middle" label="본문 중간" isStatic />
 
       <section className="mt-6" aria-labelledby="tti-ilju">
@@ -479,7 +496,8 @@ export function ColumnPage({ col }: { col: Column }) {
           <h1 className="h-serif m-0 mt-1 text-[28px] leading-snug font-black sm:text-[34px]">{col.title}</h1>
           <p className="m-0 mt-3 text-[17px] text-ink-2">{col.desc}</p>
         </header>
-        <nav className="card mt-3 !p-5" aria-labelledby="toc">
+        {col.intro?.map((p, j) => <p key={j} className="m-0 mt-3 text-[17px] leading-[1.85]">{p}</p>)}
+        <nav className="card mt-5 !p-5" aria-labelledby="toc">
           <p id="toc" className="m-0 text-[15px] font-extrabold">목차</p>
           <ol className="m-0 mt-2 grid gap-1 pl-5 text-[15.5px]">
             {col.sections.map((s, i) => <li key={s.h2}><a href={`#s${i + 1}`} className="text-ink-2">{s.h2}</a></li>)}
@@ -507,6 +525,9 @@ export function ColumnPage({ col }: { col: Column }) {
             {i === 2 && <AdSlot slot="middle" label="본문 중간" isStatic />}
           </section>
         ))}
+        <p className="m-0 mt-6 text-[17px] font-bold">
+          <a href={href('saju/')} className="text-ju-deep underline-offset-4 hover:underline">무료 사주 보러 가기 →</a>
+        </p>
         <section className="card mt-8" aria-label="자주 묻는 질문">
           <p className="h-serif m-0 mb-3 text-[20px] font-black">자주 묻는 질문</p>
           <Faq items={col.faq} />
@@ -580,6 +601,40 @@ export function PrivacyPage() {
         <p>개인정보 관련 문의는 <a href={href('contact/')}>문의 페이지</a>를 이용해 주세요.</p>
         <h2>7. 변경</h2>
         <p>이 방침이 바뀌는 경우 이 페이지에 시행일과 함께 공지합니다.</p>
+      </Prose>
+    </Shell>
+  );
+}
+
+export function TermsPage() {
+  return (
+    <Shell crumbs={[['terms/', '이용약관']]}>
+      <PageTitle kicker="Terms" title="이용약관" lead={`시행일: ${NEW_YEAR - 1}년 12월 12일`} />
+      <Prose>
+        <h2>1. 목적</h2>
+        <p>이 약관은 {SITE_NAME}(이하 &quot;사이트&quot;)가 제공하는 무료 사주, 신년운세, 궁합, 별자리, 꿈해몽, 행운 번호 등 모든 서비스(이하 &quot;서비스&quot;)를 이용하는 데 필요한 기본 사항을 정합니다.</p>
+        <h2>2. 서비스 이용</h2>
+        <p>서비스는 회원가입 없이 누구나 무료로 이용할 수 있습니다. 이용자는 이 페이지를 확인할 수 있는 상태에서 서비스를 이용하는 것으로 이 약관에 동의한 것으로 봅니다.</p>
+        <h2>3. 생년월일 등 입력 정보</h2>
+        <p>이용자가 입력한 생년월일, 태어난 시간, 성별, 궁합 상대방의 생년월일은 이용자의 브라우저 안에서만 계산에 쓰이며, <strong>사이트 서버로 전송되거나 서버에 저장되지 않습니다.</strong> 쿠키나 브라우저 저장소에도 남기지 않으므로 페이지를 닫으면 사라집니다. 공유 링크에는 일주 두 글자와 풀이 모드만 담깁니다. 자세한 내용은 <a href={href('privacy/')}>개인정보처리방침</a>을 확인해 주세요.</p>
+        <h2>4. 풀이 내용의 성격</h2>
+        <p>서비스가 보여 주는 사주 풀이, 점수, 운세, 궁합, 꿈해몽 등은 전통 명리 이론과 사이트가 정한 계산 방식에 따른 참고용 콘텐츠입니다. 미래를 보장하거나 예언하지 않으며, 의료·법률·투자·진로 등 중요한 결정을 대신할 수 없습니다. 이런 결정은 반드시 해당 분야 전문가와 상의해 주세요.</p>
+        <h2>5. 콘텐츠 권리</h2>
+        <p>사이트의 풀이 문장, 칼럼, 디자인, 캐릭터 이미지에 대한 권리는 사이트에 있습니다. 개인적인 감상과 공유(점수 카드 이미지를 SNS에 올리거나 링크를 보내는 것 등)는 자유롭게 할 수 있지만, 사이트 콘텐츠를 대량으로 복제하거나 상업적으로 다시 배포하는 것은 허용하지 않습니다.</p>
+        <h2>6. 금지 행위</h2>
+        <ul>
+          <li>자동화 도구로 페이지를 과도하게 요청해 서비스 운영을 방해하는 행위</li>
+          <li>사이트를 사칭하거나 풀이 결과를 조작해 다른 사람을 속이는 행위</li>
+          <li>광고를 부정하게 클릭하거나 클릭을 유도하는 행위</li>
+        </ul>
+        <h2>7. 광고</h2>
+        <p>사이트는 운영비 마련을 위해 Google AdSense 광고를 게재할 수 있습니다. 광고 내용과 광고주가 제공하는 상품·서비스에 대한 책임은 해당 광고주에게 있습니다.</p>
+        <h2>8. 서비스 변경과 중단</h2>
+        <p>사이트는 서비스의 내용이나 계산 방식을 개선하기 위해 바꿀 수 있으며, 점검이나 운영상 사정으로 서비스 일부 또는 전체를 중단할 수 있습니다. 무료 서비스이므로 변경이나 중단으로 인한 손해에 대해서는 법령이 정한 경우를 제외하고 책임을 지지 않습니다.</p>
+        <h2>9. 면책</h2>
+        <p>{DISCLAIMER}</p>
+        <h2>10. 약관 변경과 문의</h2>
+        <p>이 약관이 바뀌는 경우 이 페이지에 시행일과 함께 공지합니다. 문의는 <a href={href('contact/')}>문의 페이지</a>를 이용해 주세요.</p>
       </Prose>
     </Shell>
   );
