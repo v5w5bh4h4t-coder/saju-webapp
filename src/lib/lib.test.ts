@@ -2,8 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { calculateFourPillars } from 'manseryeok';
 import { calculateSaju, iljuOnlyResult, isValidIlju, InputError, todayPillar, elementRelation } from './saju';
 import { matchReading, elementNotes, loadSajuData, sajuData } from './match';
-import { computeScores, computeTodayScore } from './score';
+import { computeScores, computeTodayScore, iljuBaseScore } from './score';
 import { shareTexts } from './share';
+import { iljuSlug } from './slugs';
 import { SIXTY } from './constants';
 
 const TODAY = new Date(2026, 11, 11);
@@ -89,6 +90,12 @@ describe('scores', () => {
     const t = todayPillar(TODAY);
     expect(computeTodayScore(r, t, '2026-12-11')).toEqual(computeTodayScore(r, t, '2026-12-11'));
     expect(computeScores(iljuOnlyResult('갑자'))).toBeNull();
+    for (const code of SIXTY) {
+      const v = iljuBaseScore(code).value;
+      expect(v).toBe(iljuBaseScore(code).value);
+      expect(v).toBeGreaterThanOrEqual(60);
+      expect(v).toBeLessThanOrEqual(99);
+    }
   });
 });
 
@@ -101,7 +108,10 @@ describe('share', () => {
         const s = shareTexts(r, rd, mode, SITE);
         expect(s.x.length, `${code}/${mode}: ${s.x}`).toBeLessThanOrEqual(120);
         expect(s.x.match(/내 일주는/g)!.length).toBe(1);
-        expect(s.kakao).toContain(`?ilju=${encodeURIComponent(code)}&mode=${mode}`);
+        const link = `${SITE}s/${iljuSlug(code)}/${mode === 'B' ? 'cheer/' : ''}`;
+        expect(s.url).toBe(link);
+        expect(s.kakao).toContain(link);
+        expect(s.kakao).not.toContain('?ilju=');
         expect(s.x + s.kakao).not.toContain('팩폭');
       }
     }

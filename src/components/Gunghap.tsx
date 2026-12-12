@@ -3,7 +3,7 @@ import { MODE_NAME, SITE_URL } from '../config';
 import { computeGunghap, gunghapLine, type GunghapResult } from '../lib/gunghap';
 import type { Mode } from '../lib/match';
 import { calculateSaju, InputError, type Calendar, type SajuResult } from '../lib/saju';
-import { SITE_TAG, sharePageUrl, shareOrCopy, xIntentUrl } from '../lib/share';
+import { SITE_TAG, sharePageUrl, shareOrCopy, shareWithCard, xIntentUrl } from '../lib/share';
 import { canvasToBlob, drawGunghapCard, loadGunghapCardFonts, loadMascotImage, type GunghapCardData } from '../lib/scorecard';
 import { iljuSlug } from '../lib/slugs';
 import { mascotSrc } from './Mascot';
@@ -36,8 +36,12 @@ function PersonFields({ label, p, set, id }: { label: string; p: Person; set: (p
 }
 
 /** 궁합 점수 카드 (1080×1080) — 사주 점수 카드와 같은 방식으로 저장·공유 */
-function GunghapCard({ a, b, g, mode, toast }: { a: SajuResult; b: SajuResult; g: GunghapResult; mode: Mode; toast: (m: string) => void }) {
+function GunghapCard({ a, b, g, mode, toast, shareText, pageUrl }: {
+  a: SajuResult; b: SajuResult; g: GunghapResult; mode: Mode; toast: (m: string) => void; shareText: string; pageUrl: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** 다 그린 카드를 PNG 파일로 미리 만들어 둔다 — 공유창은 버튼을 누른 그 순간에 열어야 해서 */
+  const fileRef = useRef<File | null>(null);
   const [busy, setBusy] = useState(false);
   const fileName = `yangmyeonsaju-gunghap-${iljuSlug(a.ilju)}-${iljuSlug(b.ilju)}-${mode === 'A' ? 'direct' : 'cheer'}.png`;
   const data: GunghapCardData = {
@@ -51,8 +55,14 @@ function GunghapCard({ a, b, g, mode, toast }: { a: SajuResult; b: SajuResult; g
     let alive = true;
     const c = canvasRef.current;
     if (!c) return;
+    fileRef.current = null;
     drawGunghapCard(c, data);
-    Promise.all([loadGunghapCardFonts(data), loadMascotImage(mascotSrc(mode))]).then(([, img]) => alive && drawGunghapCard(c, data, img));
+    Promise.all([loadGunghapCardFonts(data), loadMascotImage(mascotSrc(mode))]).then(async ([, img]) => {
+      if (!alive) return;
+      drawGunghapCard(c, data, img);
+      const blob = await canvasToBlob(c);
+      if (alive && blob) fileRef.current = new File([blob], fileName, { type: 'image/png' });
+    });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -92,6 +102,15 @@ function GunghapCard({ a, b, g, mode, toast }: { a: SajuResult; b: SajuResult; g
     }
   }
 
+  async function shareCard() {
+    let file = fileRef.current;
+    if (!file && canvasRef.current) {
+      const blob = await canvasToBlob(canvasRef.current);
+      file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
+    }
+    await shareWithCard({ file, title: '우리 궁합', text: shareText, url: pageUrl, toast });
+  }
+
   return (
     <div className="mt-5" id="gh-card">
       <canvas ref={canvasRef} width={1080} height={1080} role="img"
@@ -101,6 +120,10 @@ function GunghapCard({ a, b, g, mode, toast }: { a: SajuResult; b: SajuResult; g
         className={`btn mt-3 w-full text-white disabled:opacity-60 ${mode === 'A' ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         {busy ? '만드는 중…' : '궁합 카드 이미지 저장'}
+      </button>
+      <button type="button" onClick={shareCard} className="btn-ghost mt-2 w-full" id="gh-share-with-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        카드와 함께 공유
       </button>
       <p className="m-0 mt-2 text-[13px] text-muted">카드에는 두 사람의 일주와 점수만 들어가고 생년월일은 들어가지 않아요.</p>
     </div>
@@ -168,7 +191,7 @@ export function GunghapApp() {
             {out.g.basis.map((b) => <li key={b} className="tag bg-paper-2 text-ink-2">{b}</li>)}
           </ul>
           <p className="m-0 mt-3 text-[13px] text-muted">일간·일지 관계와 오행 보완으로 계산한 참고용 점수예요. 같은 두 사람이면 언제나 같은 점수가 나와요.</p>
-          <GunghapCard a={out.a} b={out.b} g={out.g} mode={mode} toast={toast.show} />
+          <GunghapCard a={out.a} b={out.b} g={out.g} mode={mode} toast={toast.show} shareText={shareText} pageUrl={pageUrl} />
           <div className="mt-2 grid grid-cols-2 gap-2">
             <a className="btn bg-ink text-white" href={xIntentUrl(shareText, pageUrl)} target="_blank" rel="noopener noreferrer">X 공유</a>
             <button type="button" className="btn bg-[#fee500] text-[#191919]" onClick={() => shareOrCopy('우리 궁합', shareText, toast.show, pageUrl)}>카톡 공유</button>

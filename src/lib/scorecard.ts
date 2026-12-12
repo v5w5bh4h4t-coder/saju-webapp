@@ -306,6 +306,86 @@ export function drawGunghapCard(canvas: HTMLCanvasElement, d: GunghapCardData, m
   drawFooter(ctx, d.site, accent, P);
 }
 
+/** 공유 링크 미리보기(OG) 이미지 — 1200×630. 빌드 때 일주 60개 × 모드 2개를 미리 그린다 */
+export interface OgCardData {
+  mode: 'A' | 'B';
+  modeName: string;
+  ilju: string;
+  sub: string;
+  line: string;
+  total: number;
+  site: string;
+}
+export const OG_W = 1200;
+export const OG_H = 630;
+
+export function drawOgCard(canvas: HTMLCanvasElement, d: OgCardData, mascot?: HTMLImageElement | null) {
+  canvas.width = OG_W;
+  canvas.height = OG_H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const accent = d.mode === 'A' ? C.ju : C.cheong;
+  const accentSoft = d.mode === 'A' ? C.juSoft : C.cheongSoft;
+  const P = 64;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, OG_W, OG_H);
+  ctx.textBaseline = 'alphabetic';
+
+  // 로고 + 이름
+  const lx = P + 24, ly = P + 24;
+  ctx.fillStyle = C.cheong;
+  ctx.beginPath(); ctx.arc(lx, ly, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ju;
+  ctx.beginPath(); ctx.arc(lx, ly, 24, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.font = font(800, 34); ctx.textAlign = 'left';
+  ctx.fillText('양면사주', lx + 38, ly + 12);
+  // 모드 배지 (로고 오른쪽)
+  ctx.font = font(700, 24);
+  const bw = ctx.measureText(d.modeName).width + 40;
+  const bx = lx + 38 + ctx.measureText('양면사주').width * (34 / 24) + 22;
+  rr(ctx, bx, ly - 22, bw, 44, 22); ctx.fillStyle = accent; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.fillText(d.modeName, bx + bw / 2, ly + 9);
+
+  // 일주 이름 + 한자 + 보조 설명
+  const colW = 700;
+  ctx.textAlign = 'left'; ctx.fillStyle = C.ink;
+  let px = 108;
+  // 한자(癸酉)는 빌드 서버에 한자 글꼴이 없을 수 있어 미리보기 이미지에는 넣지 않는다
+  ctx.font = font(800, px);
+  ctx.fillText(`${d.ilju}일주`, P, 262);
+  ctx.fillStyle = C.muted;
+  ctx.font = font(600, 28);
+  ctx.fillText(d.sub, P, 312);
+
+  // 한 줄
+  const boxTop = 350, boxH = 186;
+  rr(ctx, P, boxTop, colW, boxH, 30); ctx.fillStyle = accentSoft; ctx.fill();
+  px = 36;
+  ctx.font = font(800, px); ctx.fillStyle = C.ink;
+  const lines = wrapText(ctx, `“${d.line}”`, colW - 72, 3);
+  const lh = px * 1.4;
+  const startY = boxTop + boxH / 2 - ((lines.length - 1) * lh) / 2 + px * 0.36;
+  lines.forEach((l, i) => ctx.fillText(l, P + 36, startY + i * lh));
+
+  // 오른쪽: 종합 점수 링 + 캐릭터
+  const cx = 1000;
+  drawRing(ctx, cx, 238, 112, d.total, '일주 종합', accent, 92);
+  if (mascot) {
+    const size = 150, cy = 452;
+    ctx.fillStyle = accentSoft;
+    ctx.beginPath(); ctx.arc(cx, cy + 4, size * 0.47, 0, Math.PI * 2); ctx.fill();
+    const m = size * 0.86;
+    ctx.drawImage(mascot, cx - m / 2, cy - m / 2 + 3, m, m);
+  }
+
+  // 바닥글
+  ctx.font = font(600, 24); ctx.fillStyle = C.muted; ctx.textAlign = 'left';
+  ctx.fillText(`무료 사주 · ${d.site}`, P, OG_H - 40);
+  ctx.textAlign = 'right'; ctx.fillStyle = accent; ctx.font = font(700, 24);
+  ctx.fillText('#양면사주', OG_W - P, OG_H - 40);
+}
+
 export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
 }

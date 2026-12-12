@@ -4,7 +4,7 @@ import { MODE_NAME, href } from '../config';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_ELEMENT, STEM_HANJA } from '../lib/constants';
 import { daeunReading, tenGodBody, type Mode, type Reading } from '../lib/match';
 import type { SajuResult } from '../lib/saju';
-import { cautionIndicator, scoresForModeA, scoresForModeB, type ScoreItem } from '../lib/score';
+import { cautionIndicator, iljuBaseScore, scoresForModeA, scoresForModeB, type ScoreItem } from '../lib/score';
 import { signOf, zodiacPath } from '../lib/zodiac';
 import { ElementNotes, ElementPentagon, ElementRatio } from './FiveElements';
 import { ShareCard } from './ShareCard';
@@ -29,7 +29,8 @@ const BAR_COLOR: Record<ScoreItem['key'], string> = {
 };
 
 /** 결과 맨 위 총평 — 모드 캐릭터, 종합 점수, 한 줄 총평(데이터의 shareLine) */
-export function SummaryCard({ ilju, mode, total, line }: { ilju: string; mode: Mode; total: number | null; line: string }) {
+/** iljuOnly: 공유 링크로 들어와 일주만 아는 경우 — 일주만으로 본 점수라고 밝힌다 (공유 미리보기 이미지와 같은 값) */
+export function SummaryCard({ ilju, mode, total, line, iljuOnly = false }: { ilju: string; mode: Mode; total: number | null; line: string; iljuOnly?: boolean }) {
   const A = mode === 'A';
   return (
     <article className="card mt-2" aria-labelledby="summary-title">
@@ -46,6 +47,7 @@ export function SummaryCard({ ilju, mode, total, line }: { ilju: string; mode: M
               <>{ilju}일주 한 줄 총평</>
             )}
           </h2>
+          {iljuOnly && total != null && <p className="m-0 mt-1 text-[13px] font-semibold text-muted">일주만으로 본 점수예요. 생년월일을 넣으면 내 점수가 나와요.</p>}
         </div>
       </div>
       <p className="m-0 mt-4 rounded-2xl bg-paper-2 px-5 py-4 text-[18px] leading-snug font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">
@@ -72,7 +74,7 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
   return (
     <section id="sec-result" aria-labelledby="result-title" className={`rise pb-4 ${A ? 'mode-a' : 'mode-b'}`}>
       {/* 0. 총평: 캐릭터 + 종합 점수 + 한 줄 총평 */}
-      <SummaryCard ilju={r.ilju} mode={mode} total={scores ? scores[0].value : null} line={shareCore(m.shareLine)} />
+      <SummaryCard ilju={r.ilju} mode={mode} total={scores ? scores[0].value : iljuBaseScore(r.ilju).value} iljuOnly={!scores} line={shareCore(m.shareLine)} />
 
       {/* 1. 보고서 머리 + 점수 */}
       <article className="card mt-3">

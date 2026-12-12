@@ -6,9 +6,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
 import { MODE_NAME, NEW_YEAR, SITE_NAME, absUrl } from '../config';
 import { COLUMNS, columnPath } from '../content/columns';
-import { BRANCHES, BRANCH_ANIMAL, SIXTY, type Branch } from '../lib/constants';
+import { BRANCHES, BRANCH_ANIMAL, SIXTY, STEM_ELEMENT, type Branch, type Stem } from '../lib/constants';
+import { iljuBaseScore } from '../lib/score';
+import type { OgCardData } from '../lib/scorecard';
+import { shareCore } from '../lib/share';
 import { loadSajuData, sajuData } from '../lib/match';
-import { iljuPath, ttiPath } from '../lib/slugs';
+import { iljuPath, iljuSlug, sharePath, ttiPath } from '../lib/slugs';
 import {
   AboutPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
   PrivacyPage, TermsPage, TtiIndexPage, TtiPage, birthYearsOf,
@@ -120,3 +123,45 @@ export async function renderAll(): Promise<StaticPage[]> {
   return pages;
 }
 
+
+/* ---------- 공유 링크 페이지 (s/{일주}/) — 일주별 미리보기(OG) 이미지 ---------- */
+
+export { drawOgCard, OG_W, OG_H } from '../lib/scorecard';
+
+export interface SharePage {
+  path: string;
+  ogPath: string;
+  title: string;
+  description: string;
+  /** 열리면 넘어갈 사주 결과 주소 (사이트 안 경로) */
+  target: string;
+  card: OgCardData;
+}
+
+/** 일주 60개 × 모드 2개. 링크에는 일주와 모드만 담긴다 */
+export async function sharePages(): Promise<SharePage[]> {
+  await loadSajuData();
+  const data = sajuData();
+  const site = absUrl('').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const out: SharePage[] = [];
+  for (const code of SIXTY) {
+    const stem = code[0] as Stem, branch = code[1] as Branch;
+    const e = data.ilju[code];
+    const total = iljuBaseScore(code).value;
+    for (const mode of ['A', 'B'] as const) {
+      const line = shareCore((mode === 'A' ? e.modeA : e.modeB).shareLine);
+      out.push({
+        path: sharePath(code, mode),
+        ogPath: `og/ilju/${iljuSlug(code)}-${mode === 'A' ? 'direct' : 'cheer'}.png`,
+        title: `${code}일주 종합 ${total}점 — ${MODE_NAME[mode]} | ${SITE_NAME}`,
+        description: clipDesc(`“${line}” ${code}일주(${e.dayMaster}) 풀이를 무료로 봐요. 생년월일만 넣으면 내 사주 점수도 바로 나와요.`),
+        target: `saju/?ilju=${encodeURIComponent(code)}&mode=${mode}`,
+        card: {
+          mode, modeName: MODE_NAME[mode], ilju: code,
+          sub: `일간 ${stem}${STEM_ELEMENT[stem]} · ${BRANCH_ANIMAL[branch]}의 자리`, line, total, site,
+        },
+      });
+    }
+  }
+  return out;
+}
