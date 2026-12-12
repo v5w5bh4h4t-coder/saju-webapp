@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { BASE, MODE_NAME } from '../config';
+import { MODE_NAME, SITE_URL } from '../config';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import type { Mode, Reading } from '../lib/match';
 import type { SajuResult } from '../lib/saju';
 import type { ScoreItem } from '../lib/score';
-import { canvasToBlob, drawScoreCard, loadCardFonts, type ScoreCardData } from '../lib/scorecard';
+import { canvasToBlob, drawScoreCard, loadCardFonts, loadMascotImage, type ScoreCardData } from '../lib/scorecard';
+import { mascotSrc } from './Mascot';
 import { copyText, sajuPageUrl, shareOrCopy, shareTexts } from '../lib/share';
 import { iljuSlug } from '../lib/slugs';
 import { SectionHead } from './ui';
@@ -34,7 +35,7 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     line: s.core,
     total: scores ? scores[0].value : null,
     items: scores ? scores.slice(1).map((x) => ({ label: x.label, value: x.value, color: CARD_COLOR[x.key] })) : [],
-    site: typeof location !== 'undefined' ? (location.host + BASE).replace(/\/$/, '') : '',
+    site: SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), // 정식 주소 (site.config.json)
   };
   const key = JSON.stringify(data);
 
@@ -42,8 +43,8 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     let alive = true;
     const c = canvasRef.current;
     if (!c) return;
-    drawScoreCard(c, data); // 글꼴이 오기 전에도 일단 그린다
-    loadCardFonts(data).then(() => alive && drawScoreCard(c, data));
+    drawScoreCard(c, data); // 글꼴·캐릭터가 오기 전에도 일단 그린다
+    Promise.all([loadCardFonts(data), loadMascotImage(mascotSrc(mode))]).then(([, img]) => alive && drawScoreCard(c, data, img));
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -53,8 +54,8 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     if (!c || busy) return;
     setBusy(true);
     try {
-      await loadCardFonts(data);
-      drawScoreCard(c, data);
+      const [, img] = await Promise.all([loadCardFonts(data), loadMascotImage(mascotSrc(mode))]);
+      drawScoreCard(c, data, img);
       const blob = await canvasToBlob(c);
       if (!blob) throw new Error('blob');
       const file = new File([blob], fileName, { type: 'image/png' });

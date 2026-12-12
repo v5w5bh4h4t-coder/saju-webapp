@@ -106,3 +106,12 @@ describe('오늘의 운세 (daily-fortune-data.json)', async () => {
     expect(t.fortune.headline).toBe('긴장감이 감도는 날');
   });
 });
+
+describe('마스코트 이미지', () => {
+  it('두 모드 캐릭터 파일이 모두 있다', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const f of ['direct', 'direct-256', 'cheer', 'cheer-256']) {
+      expect(existsSync(new URL(`../../public/mascot/${f}.webp`, import.meta.url)), f).toBe(true);
+    }
+  });
+});

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Mascot } from './Mascot';
 import { MODE_NAME, href } from '../config';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_ELEMENT, STEM_HANJA } from '../lib/constants';
 import { daeunReading, tenGodBody, type Mode, type Reading } from '../lib/match';
@@ -48,10 +49,15 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
           <span className={`tag px-3 py-1 text-[13px] text-white ${A ? 'bg-ju' : 'bg-cheong'}`}>{MODE_NAME[mode]}</span>
           <span className="text-[13px] font-semibold text-muted">{full ? `${full.solar.year}.${full.solar.month}.${full.solar.day} 양력 · 만 ${full.age}세` : '일주 풀이'}</span>
         </div>
-        <h2 id="result-title" className="m-0 mt-5 text-[32px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[38px]">
-          {r.ilju}일주 <span className="text-[18px] font-semibold text-muted">{STEM_HANJA[r.dayStem]}{BRANCH_HANJA[r.dayBranch]}</span>
-        </h2>
-        <p className="m-0 mt-1 text-[15px] font-semibold text-muted">일간 {r.dayStem}{r.dayElement} · {BRANCH_ANIMAL[r.dayBranch]}의 자리</p>
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="result-title" className="m-0 text-[32px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[38px]">
+              {r.ilju}일주 <span className="text-[18px] font-semibold text-muted">{STEM_HANJA[r.dayStem]}{BRANCH_HANJA[r.dayBranch]}</span>
+            </h2>
+            <p className="m-0 mt-1 text-[15px] font-semibold text-muted">일간 {r.dayStem}{r.dayElement} · {BRANCH_ANIMAL[r.dayBranch]}의 자리</p>
+          </div>
+          <Mascot mode={mode} size={72} className="h-[64px] w-[64px] sm:h-[80px] sm:w-[80px]" />
+        </div>
         <p className="accent-text m-0 mt-4 text-[22px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[25px]">{m.title}</p>
         {reading.keywords && (
           <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
