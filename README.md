@@ -28,8 +28,13 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
 ```json
 {
   "SITE_URL": "https://yangmyeonsaju.kr/",
-  "GA_MEASUREMENT_ID": "",
-  "ADSENSE_CLIENT": "ca-pub-2750000457808966"
+  "GA_MEASUREMENT_ID": "G-…",
+  "ADSENSE_CLIENT": "ca-pub-2750000457808966",
+  "GOOGLE_SITE_VERIFICATION": "",
+  "NAVER_SITE_VERIFICATION": "",
+  "CONTACT_EMAIL": "",
+  "ADS_ENABLED": false,
+  "AD_SLOTS": { "homeTop": "", "resultMiddle": "", "resultBottom": "", "columnMiddle": "", "bottom": "" }
 }
 ```
 
@@ -37,7 +42,9 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
   배포 경로(vite `base`)도 주소의 경로 부분에서 자동으로 정해진다 (도메인 루트 `https://yangmyeonsaju.kr/` → `/`, 서브 경로 `…/repo/` → `/repo/`).
 - `GA_MEASUREMENT_ID` — Google Analytics 4 측정 ID(`G-XXXXXXXXXX`). **비어 있으면 GA 태그를 넣지 않는다.** 넣으면 모든 페이지 `<head>`에 gtag가 들어간다.
 - `ADSENSE_CLIENT` — AdSense 게시자 ID.
-- `ADS_ENABLED` · `AD_SLOTS` — 광고 슬롯 스위치. AdSense 콘솔(광고 › 광고 단위)에서 만든 숫자 ID를 `AD_SLOTS`의 `top`·`middle`·`bottom`에 넣고 `ADS_ENABLED`를 `true`로 바꾸면 모든 페이지의 해당 자리에 한꺼번에 광고가 켜진다. ID가 빈 자리는 꺼진 채로 남는다. `false`면 광고 자리를 아예 그리지 않는다.
+- `GOOGLE_SITE_VERIFICATION` · `NAVER_SITE_VERIFICATION` — 구글 서치콘솔·네이버 서치어드바이저 소유확인 메타 태그의 content 값(태그 전체를 붙여 넣어도 된다). 비어 있으면 태그를 넣지 않고, 넣으면 모든 페이지 `<head>`에 들어간다.
+- `CONTACT_EMAIL` — 문의 이메일. 넣으면 문의 페이지에 이메일이 보이고, 비어 있으면 GitHub 이슈 링크로 안내한다.
+- `ADS_ENABLED` · `AD_SLOTS` — 수동 광고 자리 5개: `homeTop`(홈 상단) · `resultMiddle`(사주 결과 중간) · `resultBottom`(사주 결과 맨 아래, 공유·모드 전환 버튼 다음) · `columnMiddle`(칼럼 본문 중간) · `bottom`(홈·정적 페이지 하단). AdSense 콘솔(광고 › 광고 단위)에서 만든 숫자 ID를 넣고 `ADS_ENABLED`를 `true`로 바꾸면 그 자리에만 광고가 나온다. ID가 빈 자리는 아무것도 그리지 않는다(빈 상자·여백 없음). 자동 광고는 쓰지 않는다. 자리 확인은 주소 뒤에 `?adpreview`.
   자동 광고(페이지 수준 광고)는 코드에서 켜지 않는다 — AdSense 콘솔의 자동 광고도 꺼 둔 상태로 둔다. AdSense 스크립트는 사이트 확인을 위해 항상 `<head>`에 들어간다.
 
 **yangmyeonsaju.kr로 옮길 때**: `SITE_URL`을 `"https://yangmyeonsaju.kr/"`로 바꾸고 `main`에 푸시하면 끝.
@@ -48,7 +55,6 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
 
 ## 그 밖의 설정 (`src/config.ts`)
 
-- `CONTACT_EMAIL` — 문의 이메일 (**현재 비어 있음** — 운영자가 직접 넣기. 비어 있으면 GitHub 이슈 링크로 안내)
 - `SITE_NAME`, `MODE_NAME` — 사이트·모드 이름
 
 광고 슬롯 자리 확인: `?adpreview` 를 붙여 열기 (기본은 display:none).

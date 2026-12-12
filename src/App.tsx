@@ -134,12 +134,12 @@ export default function App() {
               onSeeSaju={() => navigate('saju', { mode: null })}
               onReset={() => { setBirth(null); setResult(null); }} />
             <LottoCard result={todayResult} date={date} toast={toast.show} />
-            <AdSlot slot="top" label="상단 배너 광고 (모바일 320×100 · PC 728×90)" />
+            <AdSlot slot="homeTop" label="홈 상단 광고 (모바일 320×100 · PC 728×90)" />
             <ModeEntryCards onPick={pickMode} />
             <ZodiacTodayCard result={todayResult} date={date} />
             <FreeSection />
-            <AdSlot slot="bottom" label="하단 배너 광고" />
             <Columns />
+            <AdSlot slot="bottom" label="페이지 하단 광고" />
           </>
         ) : (
           <div className="pt-6">

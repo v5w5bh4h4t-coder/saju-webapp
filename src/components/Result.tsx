@@ -173,7 +173,7 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
         </div>
       )}
 
-      <AdSlot slot="middle" label="결과 중간 광고 (300×250 / 336×280)" />
+      <AdSlot slot="resultMiddle" label="결과 중간 광고 (300×250 / 336×280)" />
 
       {/* 5. 사주 원국 */}
       {full && (
@@ -264,6 +264,9 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
         </button>
         <button type="button" onClick={onRetry} className="mt-3 block w-full text-[15px] font-semibold text-muted underline-offset-4 hover:underline">다른 생년월일로 보기</button>
       </aside>
+
+      {/* 결과 하단 광고 — 공유·모드 전환 버튼이 모두 끝난 뒤에만 */}
+      <div className="mt-8"><AdSlot slot="resultBottom" label="결과 하단 광고" /></div>
     </section>
   );
 }

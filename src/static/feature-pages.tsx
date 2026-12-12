@@ -6,7 +6,7 @@ import { Island } from './island';
 import { MODE_NAME, href } from '../config';
 import { DreamApp } from '../components/Dream';
 import { GunghapApp } from '../components/Gunghap';
-import { AdSlot, ElementChip, SectionHead } from '../components/ui';
+import { ElementChip, SectionHead } from '../components/ui';
 import { SIXTY, STEM_ELEMENT, type Stem } from '../lib/constants';
 import { DREAM_CATEGORIES, DREAM_SYMBOLS } from '../lib/dream';
 import { sajuData } from '../lib/match';
@@ -105,7 +105,6 @@ export function ZodiacPage({ sign: z }: { sign: ZodiacSign }) {
         </ul>
       </section>
 
-      <AdSlot slot="middle" label="본문 중간" isStatic />
 
       <section className="card mt-4" aria-labelledby="z-match">
         <SectionHead id="z-match" kicker="별자리 궁합" title={`${z.name}와 잘 맞는 별자리`} desc="원소끼리의 관계로 본 궁합이에요. 사람 궁합은 사주 일주로도 볼 수 있어요." />
@@ -165,7 +164,6 @@ export function GunghapPage() {
       <PageTitle kicker="생년월일 궁합 · 무료" title="궁합 무료로 보기"
         lead="두 사람 생년월일만 넣으면 일주로 궁합 점수와 한 줄 풀이를 보여 줘요. 직설 말투와 응원 말투 중에 골라서 읽을 수 있어요." />
       <Island id="gunghap-app"><GunghapApp /></Island>
-      <AdSlot slot="middle" label="본문 중간" isStatic />
       <section className="card mt-6" aria-labelledby="gh-how">
         <SectionHead id="gh-how" kicker="계산 방법" title="일주 궁합은 이렇게 봐요" />
         <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">

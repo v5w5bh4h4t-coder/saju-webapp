@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ADSENSE_CLIENT, adSlotId, type AD_SLOTS } from '../config';
+import { ADSENSE_CLIENT, adSlotId, type AdSlotName } from '../config';
 import { ELEMENT_VAR, type Element } from '../lib/constants';
 
-type AdSlotName = keyof typeof AD_SLOTS;
 
 export function ElementChip({ el, size = 'md' }: { el: Element; size?: 'md' | 'lg' }) {
   return (
@@ -28,9 +27,16 @@ export function SectionHead({ kicker, title, desc, id }: { kicker?: string; titl
 
 /**
  * 광고 슬롯 — 명세 6.3. AdSense 스크립트는 <head>에 한 번만 있다.
- * site.config.json에서 ADS_ENABLED=true이고 AD_SLOTS에 광고 단위 ID가 있으면 그 자리에 광고를 넣고, 아니면 아무것도 그리지 않는다.
+ * site.config.json에서 ADS_ENABLED=true이고 AD_SLOTS에 광고 단위 ID가 있으면 그 자리에 광고를 넣고, 아니면 아무것도 그리지 않는다
+ * (빈 상자·여백도 남기지 않는다). 수동 슬롯 5개뿐이고 자동 광고는 쓰지 않는다. 문구는 '광고' 표시만.
  * 광고가 채워지지 않으면(unfilled) CSS로 접는다. 개발 중 자리 확인: ?adpreview
  */
+/** ?adpreview 로 자리를 확인할 때만 쓰는 대략적인 높이 */
+const SLOT_PREVIEW_SIZE: Record<AdSlotName, string> = {
+  homeTop: 'min-h-[100px] md:min-h-[90px]', resultMiddle: 'min-h-[250px]', resultBottom: 'min-h-[100px] md:min-h-[90px]',
+  columnMiddle: 'min-h-[250px]', bottom: 'min-h-[100px]',
+};
+
 export function AdSlot({ slot, label, isStatic = false }: { slot: AdSlotName; label: string; isStatic?: boolean }) {
   const id = adSlotId(slot);
   const preview = typeof location !== 'undefined' && new URLSearchParams(location.search).has('adpreview');
@@ -43,7 +49,7 @@ export function AdSlot({ slot, label, isStatic = false }: { slot: AdSlotName; la
 
   if (!id) {
     if (!preview) return null;
-    const size = { top: 'min-h-[100px] md:min-h-[90px]', middle: 'min-h-[250px]', bottom: 'min-h-[100px]' }[slot];
+    const size = SLOT_PREVIEW_SIZE[slot];
     return (
       <aside className="ad-slot my-6" aria-label="광고">
         <div className="mb-1 text-center text-[12px] font-semibold tracking-widest text-muted">광고</div>
@@ -55,7 +61,7 @@ export function AdSlot({ slot, label, isStatic = false }: { slot: AdSlotName; la
     <aside className="ad-slot my-6" aria-label="광고">
       <div className="mb-1 text-center text-[12px] font-semibold tracking-widest text-muted">광고</div>
       <ins className="adsbygoogle" style={{ display: 'block' }} data-ad-client={ADSENSE_CLIENT} data-ad-slot={id}
-        data-ad-format={slot === 'middle' ? 'rectangle' : 'auto'} data-full-width-responsive="true" />
+        data-ad-format={slot === 'resultMiddle' || slot === 'columnMiddle' ? 'rectangle' : 'auto'} data-full-width-responsive="true" />
       {isStatic && <script dangerouslySetInnerHTML={{ __html: '(adsbygoogle=window.adsbygoogle||[]).push({});' }} />}
     </aside>
   );
