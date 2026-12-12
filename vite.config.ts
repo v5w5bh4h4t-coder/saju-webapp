@@ -40,6 +40,7 @@ export default defineConfig({
         newyear: r('./src/newyear-main.tsx'),
         gunghap: r('./src/gunghap-main.tsx'),
         dream: r('./src/dream-main.tsx'),
+        tarot: r('./src/tarot-main.tsx'),
         fonts: r('./src/fonts.css'),
       },
     },

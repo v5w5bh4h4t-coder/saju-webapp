@@ -4,13 +4,14 @@ import { COLUMNS, columnPath } from '../content/columns';
 import { DISCLAIMER } from './disclaimer';
 import { SectionHead } from './ui';
 
-export type TabKey = 'home' | 'saju' | 'gunghap' | 'zodiac' | 'dream';
+export type TabKey = 'home' | 'saju' | 'gunghap' | 'tarot' | 'zodiac' | 'dream';
 
 /** 메인 탭 — 모바일 하단 탭바 / 데스크톱 헤더 메뉴. home·saju는 같은 앱 안에서 페이지를 바꾼다(data-spa). */
 export const TABS: { key: TabKey; path: string; label: string; spa?: boolean }[] = [
   { key: 'home', path: '', label: '홈', spa: true },
   { key: 'saju', path: 'saju/', label: '사주', spa: true },
   { key: 'gunghap', path: 'gunghap/', label: '궁합' },
+  { key: 'tarot', path: 'tarot/', label: '타로' },
   { key: 'zodiac', path: 'zodiac/', label: '별자리' },
   { key: 'dream', path: 'dream/', label: '꿈해몽' },
 ];
@@ -40,6 +41,7 @@ function TabIcon({ k, active }: { k: TabKey; active: boolean }) {
       {k === 'home' && <path {...p} d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />}
       {k === 'saju' && <><circle {...p} cx="12" cy="12" r="8" /><path {...p} d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8" /></>}
       {k === 'gunghap' && <path {...p} d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />}
+      {k === 'tarot' && <><rect {...p} x="4.5" y="5.5" width="9" height="13.5" rx="1.8" transform="rotate(-12 9 12.25)" /><rect {...p} fill="#fff" x="10" y="4.5" width="9" height="13.5" rx="1.8" transform="rotate(8 14.5 11.25)" /></>}
       {k === 'zodiac' && <path {...p} d="m12 4 2.3 4.9 5.2.6-3.9 3.6 1.1 5.2L12 15.7l-4.7 2.6 1.1-5.2-3.9-3.6 5.2-.6z" />}
       {k === 'dream' && <path {...p} d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />}
     </svg>
@@ -89,7 +91,7 @@ export function TabBar({ current }: { current?: TabKey }) {
   return (
     <nav aria-label="하단 메뉴"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgba(25,31,40,.12)] md:hidden">
-      <ul className="m-0 grid h-[var(--tabbar-h)] list-none grid-cols-5 p-0">
+      <ul className="m-0 grid h-[var(--tabbar-h)] list-none grid-cols-6 p-0">
         {TABS.map((t) => {
           const on = current === t.key;
           return (

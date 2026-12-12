@@ -138,3 +138,20 @@ details.menu > summary::-webkit-details-marker { display: none; }
 /* 오늘의 운세 분야별 카드 — 기본 펼침 화살표 숨김 */
 details.daily-item > summary { list-style: none; }
 details.daily-item > summary::-webkit-details-marker { display: none; }
+
+/* ---------- 오늘의 타로: 카드 뒤집기 ---------- */
+.tarot-slot { perspective: 900px; }
+.tarot-inner {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(.2, .7, .2, 1);
+}
+.tarot-inner.is-flipped { transform: rotateY(180deg); }
+.tarot-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tarot-front { transform: rotateY(180deg); }

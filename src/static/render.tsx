@@ -16,7 +16,7 @@ import {
   AboutPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
   PrivacyPage, TermsPage, TtiIndexPage, TtiPage, birthYearsOf,
 } from './pages';
-import { DreamPage, GUNGHAP_FAQ, GunghapPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
+import { DreamPage, GUNGHAP_FAQ, GunghapPage, TAROT_FAQ, TarotPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
 import { DREAM_SYMBOLS } from '../lib/dream';
 import { SIGNS, zodiacPath } from '../lib/zodiac';
 
@@ -27,7 +27,7 @@ export interface StaticPage {
   body: string;
   jsonLd: object[];
   /** 클라이언트 스크립트가 필요한 페이지 */
-  entry?: 'newyear' | 'gunghap' | 'dream';
+  entry?: 'newyear' | 'gunghap' | 'dream' | 'tarot';
   priority: number;
 }
 
@@ -115,6 +115,10 @@ export async function renderAll(): Promise<StaticPage[]> {
   pages.push(page('dream/', `꿈해몽 사전 — 뱀꿈·돼지꿈·이빨 빠지는 꿈 풀이 | ${SITE_NAME}`,
     `동물·자연·돈·사람·몸·장소·행동·음식 상징어 ${DREAM_SYMBOLS.length}개로 찾는 꿈해몽 사전. 전통 풀이와 직설·응원 한 줄 풀이를 무료로.`,
     <DreamPage />, { entry: 'dream', priority: 0.8, jsonLd: [crumbLd([['dream/', '꿈해몽']])] }));
+
+  pages.push(page('tarot/', `오늘의 타로 — 무료 타로 카드 한 장 뽑기 | ${SITE_NAME}`,
+    '메이저 아르카나 22장 중 끌리는 카드 한 장을 고르면 정방향·역방향과 함께 키워드, 해석, 오늘의 조언을 무료로 보여 줘요. 가입 없음.',
+    <TarotPage />, { entry: 'tarot', priority: 0.8, jsonLd: [faqLd(TAROT_FAQ), crumbLd([['tarot/', '오늘의 타로']])] }));
 
   pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME}는 가입 없이 생년월일만으로 보는 무료 사주 사이트예요. 같은 사주를 ${MODE_NAME.A}와 ${MODE_NAME.B}로 풀어 주는 이유, 계산 방식, 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
   pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않아요. 광고(Google AdSense)와 방문 통계(Google Analytics) 쿠키 사용 안내.', <PrivacyPage />, { priority: 0.3 }));

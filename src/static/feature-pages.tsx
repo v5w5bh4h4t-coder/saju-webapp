@@ -6,11 +6,13 @@ import { Island } from './island';
 import { MODE_NAME, href } from '../config';
 import { DreamApp } from '../components/Dream';
 import { GunghapApp } from '../components/Gunghap';
+import { TarotApp } from '../components/Tarot';
 import { ElementChip, SectionHead } from '../components/ui';
 import { SIXTY, STEM_ELEMENT, type Stem } from '../lib/constants';
 import { DREAM_CATEGORIES, DREAM_SYMBOLS } from '../lib/dream';
 import { sajuData } from '../lib/match';
 import { iljuPath } from '../lib/slugs';
+import { TAROT_CARDS } from '../lib/tarot';
 import {
   ELEMENT_BRIDGE, ELEMENT_BRIDGE_NOTE, MATCH_LABEL, MATCH_NOTE, SIGNS, matchKind, zodiacPath, type MatchKind, type ZodiacSign,
 } from '../lib/zodiac';
@@ -200,6 +202,43 @@ export function DreamPage() {
       <PageTitle kicker={`상징어 ${DREAM_SYMBOLS.length}개 · 무료`} title="꿈해몽 사전 — 상징어로 찾는 꿈풀이"
         lead={`${DREAM_CATEGORIES.join('·')}. 꿈에 나온 것을 단어로 찾으면 전통 풀이와 함께 ${MODE_NAME.A.replace(' 사주', '')}·${MODE_NAME.B.replace(' 사주', '')} 한 줄 풀이를 보여 줘요.`} />
       <Island id="dream-app"><DreamApp /></Island>
+      <Cta />
+    </Shell>
+  );
+}
+
+/* ---------- 오늘의 타로 ---------- */
+
+export const TAROT_FAQ = [
+  { q: '정방향과 역방향은 뭐가 다른가요?', a: '카드가 바로 서 있으면 정방향, 거꾸로 나오면 역방향이에요. 역방향은 나쁜 카드라는 뜻이 아니라, 그 카드의 기운이 막혀 있거나 지나치거나 아직 덜 드러난 상태로 읽어요.' },
+  { q: '하루에 여러 번 뽑아도 되나요?', a: '언제든 다시 뽑을 수 있어요. 다만 마음에 드는 카드가 나올 때까지 뽑기보다, 처음 끌린 카드의 조언을 하루 동안 떠올려 보는 쪽을 추천해요.' },
+  { q: '어떤 카드로 보나요?', a: '타로 78장 중에서 큰 흐름을 보여 주는 메이저 아르카나 22장을 써요. 카드와 방향은 고르는 순간 무작위로 정해지고, 기록은 남기지 않아요.' },
+];
+
+export function TarotPage() {
+  return (
+    <Shell current="tarot" crumbs={[['tarot/', '오늘의 타로']]}>
+      <PageTitle kicker="메이저 아르카나 22장 · 무료" title="오늘의 타로 — 한 장 뽑기"
+        lead="카드 한 장으로 오늘의 흐름을 가볍게 짚어 봐요. 고른 카드가 뒤집히면서 키워드와 해석, 오늘의 조언이 나와요." />
+      <Island id="tarot-app"><TarotApp /></Island>
+      <section className="mt-10" aria-labelledby="tarot-all">
+        <SectionHead kicker="카드 22장" title="메이저 아르카나 한눈에 보기" id="tarot-all" desc="정방향일 때의 키워드예요. 역방향이면 같은 기운이 막히거나 지나친 쪽으로 읽어요." />
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {TAROT_CARDS.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
+              <span className="w-10 shrink-0 text-[14px] font-bold text-ju-deep">{c.numeral}</span>
+              <span className="min-w-0">
+                <span className="block text-[16px] font-extrabold">{c.name} <span className="text-[13px] font-semibold text-muted">{c.nameEn}</span></span>
+                <span className="block text-[14px] text-ink-2">{c.upright.keywords.join(' · ')}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="mt-10" aria-labelledby="tarot-faq">
+        <SectionHead kicker="FAQ" title="자주 묻는 질문" id="tarot-faq" />
+        <Faq items={TAROT_FAQ} />
+      </section>
       <Cta />
     </Shell>
   );
