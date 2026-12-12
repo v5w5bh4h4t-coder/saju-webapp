@@ -27,14 +27,14 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
 
 ```json
 {
-  "SITE_URL": "https://v5w5bh4h4t-coder.github.io/saju-webapp/",
+  "SITE_URL": "https://yangmyeonsaju.kr/",
   "GA_MEASUREMENT_ID": "",
   "ADSENSE_CLIENT": "ca-pub-2750000457808966"
 }
 ```
 
 - `SITE_URL` — 정식 주소(끝에 `/`). canonical, og:url·og:image, sitemap.xml, robots.txt, 공유 링크(X·카톡·행운 번호·궁합·신년운세)가 모두 이 값으로 만들어진다.
-  배포 경로(vite `base`)도 주소의 경로 부분에서 자동으로 정해진다 (`…/saju-webapp/` → `/saju-webapp/`, 도메인 루트 → `/`).
+  배포 경로(vite `base`)도 주소의 경로 부분에서 자동으로 정해진다 (도메인 루트 `https://yangmyeonsaju.kr/` → `/`, 서브 경로 `…/repo/` → `/repo/`).
 - `GA_MEASUREMENT_ID` — Google Analytics 4 측정 ID(`G-XXXXXXXXXX`). **비어 있으면 GA 태그를 넣지 않는다.** 넣으면 모든 페이지 `<head>`에 gtag가 들어간다.
 - `ADSENSE_CLIENT` — AdSense 게시자 ID.
 - `ADS_ENABLED` · `AD_SLOTS` — 광고 슬롯 스위치. AdSense 콘솔(광고 › 광고 단위)에서 만든 숫자 ID를 `AD_SLOTS`의 `top`·`middle`·`bottom`에 넣고 `ADS_ENABLED`를 `true`로 바꾸면 모든 페이지의 해당 자리에 한꺼번에 광고가 켜진다. ID가 빈 자리는 꺼진 채로 남는다. `false`면 광고 자리를 아예 그리지 않는다.
