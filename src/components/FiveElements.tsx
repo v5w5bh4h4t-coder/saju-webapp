@@ -104,7 +104,7 @@ export function ElementPentagon({ counts, dayElement }: { counts: Record<Element
 
 export function ElementNotes({ counts }: { counts: Record<Element, number> }) {
   const notes = elementNotes(counts);
-  if (!notes.length) return <p className="m-0 rounded-2xl bg-cheong-soft px-4 py-3 text-[16px] font-semibold text-cheong">{BALANCED_LINE}.</p>;
+  if (!notes.length) return <p className="m-0 rounded-2xl bg-cheong-soft px-4 py-3 text-[16px] font-semibold text-cheong-deep">{BALANCED_LINE}.</p>;
   return (
     <ul className="m-0 grid list-none gap-2.5 p-0">
       {notes.map((n) => (

@@ -96,7 +96,7 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
         aria-label={`점수 카드: ${result.ilju}일주${data.total != null ? `, 종합 ${data.total}점` : ''}, ${s.core}`}
         className="mx-auto block aspect-square w-full max-w-[420px] rounded-[20px] border border-line" />
       <button type="button" onClick={saveImage} disabled={busy}
-        className={`btn mt-4 w-full text-white disabled:opacity-60 ${mode === 'A' ? 'bg-ju' : 'bg-cheong'}`}>
+        className={`btn mt-4 w-full text-white disabled:opacity-60 ${mode === 'A' ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         {busy ? '만드는 중…' : '카드 이미지 저장'}
       </button>

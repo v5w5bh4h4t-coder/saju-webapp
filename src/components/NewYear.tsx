@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MODE_NAME, href } from '../config';
 import { RELATION_DESC } from '../lib/branch-relations';
 import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import { ELEMENT_STATE_LABEL, loadSajuData, matchReading, tenGodBody, type Mode } from '../lib/match';
 import { computeNewYear, YEAR, YEAR_CODE, YEAR_HANJA, type NewYearReading } from '../lib/newyear';
 import type { SajuResult } from '../lib/saju';
-import { SITE_TAG, copyText, sharePageUrl } from '../lib/share';
+import { SITE_TAG, sharePageUrl, shareOrCopy } from '../lib/share';
 import { iljuPath } from '../lib/slugs';
 import { SajuForm } from './SajuForm';
 import { ScoreDial } from './TodayHero';
@@ -17,7 +17,9 @@ export function NewYearApp() {
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>('A');
   const toast = useToast();
-  useEffect(() => { loadSajuData().then(() => setReady(true)); }, []);
+  // 풀이 데이터(약 64KB)는 첫 화면에 필요 없어서, 입력을 시작하거나 결과를 낼 때 불러온다
+  const startLoad = useCallback(() => { loadSajuData().then(() => setReady(true)); }, []);
+  useEffect(() => { if (result) startLoad(); }, [result, startLoad]);
   const ny = useMemo(() => (result && ready ? computeNewYear(result) : null), [result, ready]);
 
   useEffect(() => {
@@ -26,7 +28,15 @@ export function NewYearApp() {
 
   return (
     <>
-      <SajuForm id="ny-input" title={`내 ${YEAR} 신년운세 보기`} submitLabel={`${YEAR} 신년운세 보기`} onResult={setResult} />
+      <div onFocusCapture={startLoad} onPointerDownCapture={startLoad}>
+        <SajuForm id="ny-input" title={`내 ${YEAR} 신년운세 보기`} submitLabel={`${YEAR} 신년운세 보기`} onResult={setResult} />
+      </div>
+      {result && !ready && (
+        <p role="status" className="m-0 mt-4 flex items-center justify-center gap-3 text-[16px] font-semibold text-muted">
+          <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-paper-2 border-t-ju" aria-hidden />
+          신년운세를 계산하는 중이에요
+        </p>
+      )}
       {result && ny && <NewYearResult r={result} ny={ny} mode={mode} setMode={setMode} toast={toast.show} />}
       {toast.node}
     </>
@@ -36,21 +46,17 @@ export function NewYearApp() {
 function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: NewYearReading; mode: Mode; setMode: (m: Mode) => void; toast: (m: string) => void }) {
   const reading = matchReading(r);
   const A = reading.modeA, B = reading.modeB;
-  const shareText = `내 ${YEAR} 신년운세 참고 점수는 ${ny.score}점. ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 ${ny.stemTenGod}의 해. #${YEAR}신년운세 #무료사주 ${SITE_TAG} #${r.ilju}사주`;
+  // 검색·공유에 많이 쓰는 말(2027 신년운세, 정미년 운세)을 해시태그로, 본문은 짧게
+  const shareText = `내 ${YEAR} 신년운세 점수는 ${ny.score}점! ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 '${ny.stemTenGod}의 해'래. 너도 무료로 봐 봐 #${YEAR}신년운세 #${YEAR_CODE}년운세 ${SITE_TAG} #${r.ilju}사주`;
   const pageUrl = sharePageUrl(`${YEAR}/`);
 
-  async function share() {
-    if (navigator.share) {
-      try { await navigator.share({ title: `${YEAR} 신년운세`, text: shareText, url: pageUrl }); return; } catch (e) { if ((e as DOMException)?.name === 'AbortError') return; }
-    }
-    toast((await copyText(`${shareText}\n${pageUrl}`)) ? '복사했습니다.' : '복사에 실패했어요.');
-  }
+  const share = () => shareOrCopy(`${YEAR} 신년운세`, shareText, toast, pageUrl);
 
   return (
     <section id="ny-result" aria-labelledby="ny-result-title" className="rise py-4">
       <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-white px-4 pt-2 pb-3 sm:-mx-6 sm:px-6">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
-          {([['A', MODE_NAME.A, '지적 + 해결책', 'bg-ju'], ['B', MODE_NAME.B, '강점 + 작은 행동', 'bg-cheong']] as const).map(([m, t, s, on]) => (
+          {([['A', MODE_NAME.A, '지적 + 해결책', 'bg-ju-deep'], ['B', MODE_NAME.B, '강점 + 작은 행동', 'bg-cheong-deep']] as const).map(([m, t, s, on]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
               className={`min-h-[60px] rounded-2xl px-2 py-2 text-[16px] font-extrabold transition ${mode === m ? `${on} text-white` : 'bg-paper-2 text-ink-2'}`}>
               {t}<small className={`block text-[12.5px] font-semibold ${mode === m ? 'text-white/85' : 'text-muted'}`}>{s}</small>

@@ -25,7 +25,7 @@ export function ModeEntryCards({ onPick, heading = true }: { onPick: (m: Mode) =
           const a = m === 'A';
           return (
             <button key={m} type="button" onClick={() => onPick(m)}
-              className={`group flex min-h-[148px] items-center gap-4 rounded-[24px] p-6 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] ${a ? 'bg-ju shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
+              className={`group flex min-h-[148px] items-center gap-4 rounded-[24px] p-6 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] ${a ? 'bg-ju-deep shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong-deep shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
               <span className="flex min-w-0 flex-1 flex-col items-start self-stretch">
                 <span className="text-[23px] font-extrabold tracking-[-0.03em]">{MODE_NAME[m]}</span>
                 <span className="mt-1 text-[15px] font-medium text-white/90">{MODE_DESC[m]}</span>

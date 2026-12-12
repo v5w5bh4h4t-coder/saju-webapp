@@ -46,7 +46,7 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
       {/* 1. 보고서 머리 + 점수 */}
       <article className="card mt-2">
         <div className="flex items-center justify-between gap-3">
-          <span className={`tag px-3 py-1 text-[13px] text-white ${A ? 'bg-ju' : 'bg-cheong'}`}>{MODE_NAME[mode]}</span>
+          <span className={`tag px-3 py-1 text-[13px] text-white ${A ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>{MODE_NAME[mode]}</span>
           <span className="text-[13px] font-semibold text-muted">{full ? `${full.solar.year}.${full.solar.month}.${full.solar.day} 양력 · 만 ${full.age}세` : '일주 풀이'}</span>
         </div>
         <div className="mt-5 flex items-center justify-between gap-4">
@@ -131,12 +131,12 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
           <SectionHead kicker="오늘 바로 써먹기" title="가까이 두면 좋은 것" />
           <div className="grid gap-4 sm:grid-cols-2">
             <article className="card">
-              <p className="m-0 text-[14px] font-bold text-hwang">가까이 두면 좋은 물건</p>
+              <p className="m-0 text-[14px] font-bold text-hwang-deep">가까이 두면 좋은 물건</p>
               <p className="m-0 mt-1 text-[22px] font-extrabold tracking-[-0.03em]">{ex.luckyItem.item}</p>
               <p className="m-0 mt-2 text-[15.5px] text-ink-2">{ex.luckyItem.why}</p>
             </article>
             <article className="card">
-              <p className="m-0 text-[14px] font-bold text-cheong">오늘 하면 좋은 행동</p>
+              <p className="m-0 text-[14px] font-bold text-cheong-deep">오늘 하면 좋은 행동</p>
               <p className="m-0 mt-1 text-[22px] font-extrabold tracking-[-0.03em]">{ex.goodAction.action}</p>
               <p className="m-0 mt-2 text-[15.5px] text-ink-2">{ex.goodAction.why}</p>
             </article>
@@ -231,7 +231,7 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
       {/* 11. 반대 버전 */}
       <aside className={`mt-8 rounded-[24px] p-6 text-center sm:p-8 ${A ? 'bg-cheong-soft' : 'bg-ju-soft'}`}>
         <p className="m-0 text-[15px] font-semibold text-ink-2">같은 사주, 다른 말투로 들어 볼까요?</p>
-        <button type="button" onClick={onFlip} className={`btn mt-3 w-full text-white sm:w-auto ${A ? 'bg-cheong' : 'bg-ju'}`}>
+        <button type="button" onClick={onFlip} className={`btn mt-3 w-full text-white sm:w-auto ${A ? 'bg-cheong-deep' : 'bg-ju-deep'}`}>
           반대 버전도 보기 — {MODE_NAME[A ? 'B' : 'A']}
         </button>
         <button type="button" onClick={onRetry} className="mt-3 block w-full text-[15px] font-semibold text-muted underline-offset-4 hover:underline">다른 생년월일로 보기</button>

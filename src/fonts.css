@@ -1,0 +1,6 @@
+/*
+ * 웹폰트(Pretendard)는 본문 CSS와 따로 뒤늦게 불러온다 (scripts/prerender.mjs가 첫 화면 뒤에 연결).
+ * font-display는 빌드 때 optional로 바뀐다 (vite.config.ts) — 첫 방문에는 기기 기본 고딕으로 바로 보여 주고,
+ * 내려받은 글꼴은 캐시에 남아 다음 페이지부터 쓴다. 글꼴 교체로 화면이 들썩이지 않는다.
+ */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';

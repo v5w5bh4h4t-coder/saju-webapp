@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { DreamApp } from './components/Dream';
 
-// 정적 페이지의 계산기 부분만 클라이언트에서 다시 그린다
+// 정적 페이지의 계산기 부분을 클라이언트에서 살린다
 const el = document.getElementById('dream-app');
 if (el) {
-  el.replaceChildren();
-  createRoot(el).render(<StrictMode><DreamApp /></StrictMode>);
+  const app = <StrictMode><DreamApp /></StrictMode>;
+  // 서버에서 그려 둔 계산기를 그대로 살린다(hydrate). 비어 있으면(개발 서버 등) 새로 그린다
+  if (el.firstElementChild) hydrateRoot(el, app);
+  else createRoot(el).render(app);
 }

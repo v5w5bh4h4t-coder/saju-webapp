@@ -37,6 +37,8 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
   배포 경로(vite `base`)도 주소의 경로 부분에서 자동으로 정해진다 (`…/saju-webapp/` → `/saju-webapp/`, 도메인 루트 → `/`).
 - `GA_MEASUREMENT_ID` — Google Analytics 4 측정 ID(`G-XXXXXXXXXX`). **비어 있으면 GA 태그를 넣지 않는다.** 넣으면 모든 페이지 `<head>`에 gtag가 들어간다.
 - `ADSENSE_CLIENT` — AdSense 게시자 ID.
+- `ADS_ENABLED` · `AD_SLOTS` — 광고 슬롯 스위치. AdSense 콘솔(광고 › 광고 단위)에서 만든 숫자 ID를 `AD_SLOTS`의 `top`·`middle`·`bottom`에 넣고 `ADS_ENABLED`를 `true`로 바꾸면 모든 페이지의 해당 자리에 한꺼번에 광고가 켜진다. ID가 빈 자리는 꺼진 채로 남는다. `false`면 광고 자리를 아예 그리지 않는다.
+  자동 광고(페이지 수준 광고)는 코드에서 켜지 않는다 — AdSense 콘솔의 자동 광고도 꺼 둔 상태로 둔다. AdSense 스크립트는 사이트 확인을 위해 항상 `<head>`에 들어간다.
 
 **yangmyeonsaju.kr로 옮길 때**: `SITE_URL`을 `"https://yangmyeonsaju.kr/"`로 바꾸고 `main`에 푸시하면 끝.
 빌드가 `dist/CNAME`도 자동으로 만든다. 그 밖에 할 일은 코드 밖의 설정뿐이다 —
@@ -46,7 +48,6 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
 
 ## 그 밖의 설정 (`src/config.ts`)
 
-- `AD_SLOTS` — AdSense 광고 단위 ID (비어 있으면 해당 자리는 숨김, 자동 광고는 스크립트가 배치)
 - `CONTACT_EMAIL` — 문의 이메일 (**현재 비어 있음** — 운영자가 직접 넣기. 비어 있으면 GitHub 이슈 링크로 안내)
 - `SITE_NAME`, `MODE_NAME` — 사이트·모드 이름
 

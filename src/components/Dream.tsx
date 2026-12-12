@@ -52,7 +52,7 @@ export function DreamCard({ s }: { s: DreamSymbol }) {
           <dd className="m-0 text-[15.5px]">{s.modeA}</dd>
         </div>
         <div className="rounded-2xl bg-cheong-soft px-4 py-3">
-          <dt className="text-[13px] font-bold text-cheong">응원 풀이</dt>
+          <dt className="text-[13px] font-bold text-cheong-deep">응원 풀이</dt>
           <dd className="m-0 text-[15.5px]">{s.modeB}</dd>
         </div>
       </dl>

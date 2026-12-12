@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ADSENSE_CLIENT, AD_SLOTS } from '../config';
+import { ADSENSE_CLIENT, adSlotId, type AD_SLOTS } from '../config';
 import { ELEMENT_VAR, type Element } from '../lib/constants';
 
 type AdSlotName = keyof typeof AD_SLOTS;
@@ -28,11 +28,11 @@ export function SectionHead({ kicker, title, desc, id }: { kicker?: string; titl
 
 /**
  * 광고 슬롯 — 명세 6.3. AdSense 스크립트는 <head>에 한 번만 있다.
- * config의 AD_SLOTS에 광고 단위 ID가 있으면 그 자리에 광고를 넣고, 없으면 display:none.
+ * site.config.json에서 ADS_ENABLED=true이고 AD_SLOTS에 광고 단위 ID가 있으면 그 자리에 광고를 넣고, 아니면 아무것도 그리지 않는다.
  * 광고가 채워지지 않으면(unfilled) CSS로 접는다. 개발 중 자리 확인: ?adpreview
  */
 export function AdSlot({ slot, label, isStatic = false }: { slot: AdSlotName; label: string; isStatic?: boolean }) {
-  const id = AD_SLOTS[slot];
+  const id = adSlotId(slot);
   const preview = typeof location !== 'undefined' && new URLSearchParams(location.search).has('adpreview');
   const pushed = useRef(false);
   useEffect(() => {

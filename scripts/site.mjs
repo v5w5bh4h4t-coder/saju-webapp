@@ -14,6 +14,14 @@ export const SITE_URL = (process.env.SITE_URL || raw.SITE_URL).replace(/\/?$/, '
 export const BASE_PATH = new URL(SITE_URL).pathname.replace(/\/?$/, '/');
 export const GA_MEASUREMENT_ID = String(raw.GA_MEASUREMENT_ID || '').trim();
 export const ADSENSE_CLIENT = String(raw.ADSENSE_CLIENT || '').trim();
+/** 광고 슬롯 마스터 스위치 — true여야 AD_SLOTS의 자리에 광고가 나온다 */
+export const ADS_ENABLED = raw.ADS_ENABLED === true;
+/** 광고 단위 ID (숫자). 비어 있는 자리는 꺼진다 */
+export const AD_SLOTS = Object.fromEntries(['top', 'middle', 'bottom'].map((k) => {
+  const v = String(raw.AD_SLOTS?.[k] ?? '').trim();
+  if (v && !/^\d{6,}$/.test(v)) throw new Error(`site.config.json AD_SLOTS.${k} 는 AdSense 광고 단위의 숫자 ID여야 해요: ${v}`);
+  return [k, v];
+}));
 /** github.io가 아닌 자체 도메인이면 GitHub Pages용 CNAME 내용 */
 export const CUSTOM_DOMAIN = /\.github\.io$/i.test(new URL(SITE_URL).hostname) ? '' : new URL(SITE_URL).hostname;
 

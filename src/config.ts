@@ -21,10 +21,14 @@ export const ADSENSE_CLIENT: string = __ADSENSE_CLIENT__;
  */
 export const GA_MEASUREMENT_ID: string = __GA_MEASUREMENT_ID__;
 /**
- * 광고 단위 ID. AdSense 콘솔에서 광고 단위를 만든 뒤 숫자 ID를 넣으면 해당 자리에 광고가 나온다.
- * 비어 있으면 그 자리는 display:none (자동 광고는 스크립트가 알아서 배치).
+ * 광고 슬롯 (site.config.json의 ADS_ENABLED · AD_SLOTS).
+ * ADS_ENABLED가 true이고 ID가 있는 자리에만 광고가 나온다. 하나라도 꺼져 있으면 그 자리는 아예 그리지 않는다.
+ * 자동 광고(페이지 수준 광고)는 코드에서 켜지 않는다 — AdSense 콘솔에서도 꺼 둔 상태로 둔다.
  */
-export const AD_SLOTS: Record<'top' | 'middle' | 'bottom', string> = { top: '', middle: '', bottom: '' };
+export const ADS_ENABLED: boolean = __ADS_ENABLED__;
+export const AD_SLOTS: Record<'top' | 'middle' | 'bottom', string> = __AD_SLOTS__;
+/** 실제로 광고를 넣을 자리의 ID (꺼져 있으면 '') */
+export const adSlotId = (slot: keyof typeof AD_SLOTS): string => (ADS_ENABLED ? AD_SLOTS[slot] : '');
 
 /** 문의 이메일 — 운영자가 직접 채워 넣는다. 비어 있으면 문의 페이지에 GitHub 이슈 링크로 안내 */
 export const CONTACT_EMAIL = '';

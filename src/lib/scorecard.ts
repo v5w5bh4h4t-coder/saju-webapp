@@ -16,7 +16,7 @@ export interface ScoreCardData {
 
 export const CARD_SIZE = 1080;
 const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-const C = { ink: '#191f28', ink2: '#4e5968', muted: '#8b95a1', line: '#e8ebee', soft: '#f4f5f7', ju: '#f04438', juSoft: '#fff1f0', cheong: '#12a072', cheongSoft: '#e9f8f2' };
+const C = { ink: '#191f28', ink2: '#4e5968', muted: '#66707d', line: '#e8ebee', soft: '#f4f5f7', ju: '#f04438', juSoft: '#fff1f0', cheong: '#12a072', cheongSoft: '#e9f8f2' };
 
 /** 카드에 쓰는 글자만큼 웹폰트 조각을 미리 불러온다 (동적 서브셋이라 글자마다 파일이 다르다) */
 export async function loadCardFonts(d: ScoreCardData) {
