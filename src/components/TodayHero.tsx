@@ -2,6 +2,8 @@ import { BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import { tenGodBody, todayReading, type Mode } from '../lib/match';
 import type { BirthInput, SajuResult, TodayPillar } from '../lib/saju';
 import { computeTodayScore } from '../lib/score';
+import { todayFortune } from '../lib/daily';
+import { DailyFortuneCards } from './DailyFortune';
 import { SajuForm } from './SajuForm';
 import { ElementChip } from './ui';
 
@@ -18,6 +20,8 @@ export function TodayHero({
 }) {
   const score = result ? computeTodayScore(result, today, dateKeyOf(date)) : null;
   const tr = result ? todayReading(result, today) : null;
+  // 생년월일을 넣은 사람에게만: 오늘 일진 천간이 내 일간에게 어떤 십신인지로 고른 오늘의 운세
+  const daily = result && ready ? todayFortune(result, today) : null;
   const dateLabel = `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEK[date.getDay()]}요일`;
 
   return (
@@ -67,6 +71,7 @@ export function TodayHero({
           </div>
         </div>
       </div>
+      {daily && <DailyFortuneCards tenGod={daily.tenGod} fortune={daily.fortune} />}
     </section>
   );
 }
