@@ -8,6 +8,8 @@ export const TTI_SLUG: Record<Branch, string> = {
 
 export const iljuSlug = (code: string) => `${STEM_ROMA[code[0] as Stem]}-${BRANCH_ROMA[code[1] as Branch]}`;
 export const iljuPath = (code: string) => `ilju/${iljuSlug(code)}/`;
+/** 공유 링크 경로 — 일주별 미리보기(OG) 이미지가 붙은 정적 페이지. 응원 모드는 /cheer/ */
+export const sharePath = (code: string, mode: 'A' | 'B' = 'A') => `s/${iljuSlug(code)}/${mode === 'B' ? 'cheer/' : ''}`;
 export const ttiPath = (b: Branch) => `tti/${TTI_SLUG[b]}/`;
 export const ALL_ILJU = SIXTY;
 export const ALL_TTI = BRANCHES;

@@ -5,7 +5,7 @@
 import type { TenGod } from 'manseryeok';
 import { ELEMENTS, type Element } from './constants';
 import { currentDaeun, elementRelation, type DaeunRelation, type FullSaju, type SajuResult, type TodayPillar } from './saju';
-import { STEM_ELEMENT } from './constants';
+import { BRANCH_ELEMENT, STEM_ELEMENT } from './constants';
 import { weakestElement } from './match';
 
 export type ScoreKey = 'total' | 'wealth' | 'love' | 'career' | 'strength' | 'potential' | 'resilience';
@@ -152,4 +152,17 @@ export function computeTodayScore(r: SajuResult, today: TodayPillar, dateKey: st
   const seed = r.full ? r.full.seedKey : r.ilju;
   const x = 0.4 * RELATION_WEIGHT[rel] + 0.2 * supplement + 0.15 * base + 0.25 * hash01(`${seed}|${dateKey}|today`);
   return { value: clampScore(x), basis: parts };
+}
+
+/**
+ * 일주만으로 본 종합 점수 — 생년월일 없이 일주 코드만 있을 때(공유 링크 미리보기·?ilju= 진입) 쓴다.
+ * 근거: 일간과 일지(배우자 자리)의 오행 관계 + 일주별 고정 보정. 같은 일주면 언제나 같은 값.
+ * 생년월일로 계산한 개인 종합 점수와는 다를 수 있다.
+ */
+export function iljuBaseScore(ilju: string): { value: number; basis: string } {
+  const stemEl = STEM_ELEMENT[ilju[0] as keyof typeof STEM_ELEMENT];
+  const branchEl = BRANCH_ELEMENT[ilju[1] as keyof typeof BRANCH_ELEMENT];
+  const rel = elementRelation(stemEl, branchEl);
+  const value = clampScore(0.55 * RELATION_WEIGHT[rel] + 0.45 * hash01(`ilju|${ilju}|total`));
+  return { value, basis: `일간 ${ilju[0]}${stemEl} · 일지 ${ilju[1]}${branchEl} (${rel})` };
 }

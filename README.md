@@ -81,7 +81,8 @@ scripts/prerender.mjs   # 정적 HTML·sitemap 생성
 | 경로 | 내용 |
 |---|---|
 | `/` | 홈: 오늘의 운세·점수, 행운 번호, 입구 카드(직설/응원), 오늘의 별자리, 무료 풀이 |
-| `/saju/` | 말투 선택 → 입력 → 고른 모드의 결과 → "반대 버전도 보기" (`?mode=A\|B`, 공유 `?ilju=갑자`) |
+| `/saju/` | 말투 선택 → 입력 → 고른 모드의 결과 → "반대 버전도 보기" (`?mode=A\|B`, 일주만 `?ilju=갑자`) |
+| `/s/{일주}/`, `/s/{일주}/cheer/` | 공유 링크 (빌드 때 120개 생성, noindex). 일주별 미리보기 이미지 `og/ilju/{일주}-{direct\|cheer}.png`(1200×630)를 달고, 열리면 `/saju/?ilju=…&mode=…`로 넘어간다 |
 | `/gunghap/` | 궁합 무료로 보기 (두 사람 생년월일 → 점수·한 줄 풀이·공유) |
 | `/zodiac/`, `/zodiac/{양자리…}/` | 12별자리 목록 / 별자리별 운세·성격·궁합 |
 | `/dream/` | 꿈해몽 사전 (키워드 + 카테고리 칩) |
@@ -94,6 +95,8 @@ scripts/prerender.mjs   # 정적 HTML·sitemap 생성
 모바일은 하단 탭바 [홈·사주·궁합·별자리·꿈해몽], 데스크톱은 상단 메뉴. 나머지 페이지는 헤더 '전체 메뉴'와 푸터에서 들어가요.
 
 ## 아이콘 · 공유 이미지
+
+일주별 공유 미리보기 이미지는 `scripts/prerender.mjs`가 빌드 때 `@napi-rs/canvas`로 그린다(그림은 `src/lib/scorecard.ts`의 `drawOgCard`, 글꼴은 `pretendard` 패키지의 OTF). 점수는 일주만으로 본 `iljuBaseScore`라 생년월일로 계산한 개인 점수와 다를 수 있고, 일주만으로 들어온 결과 화면에도 같은 값이 나온다.
 
 `public/`의 `favicon.svg`·`favicon.ico`·`favicon-32.png`·`favicon-192.png`·`icon-512.png`·`apple-touch-icon.png`·`og-default.png`(1200×630)는 모두 반반 동그라미 로고예요.
 OG 이미지를 바꾸면 `scripts/prerender.mjs`의 `og-default.png?v=2` 숫자를 올려 주세요 (카카오톡·X가 예전 이미지를 캐시해서).

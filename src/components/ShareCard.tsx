@@ -6,7 +6,7 @@ import type { SajuResult } from '../lib/saju';
 import type { ScoreItem } from '../lib/score';
 import { canvasToBlob, drawScoreCard, loadCardFonts, loadMascotImage, type ScoreCardData } from '../lib/scorecard';
 import { mascotSrc } from './Mascot';
-import { copyText, sajuPageUrl, shareOrCopy, shareTexts } from '../lib/share';
+import { copyText, sharePageUrl, shareOrCopy, shareTexts, shareWithCard } from '../lib/share';
 import { iljuSlug } from '../lib/slugs';
 import { SectionHead } from './ui';
 
@@ -20,8 +20,10 @@ const CARD_COLOR: Record<ScoreItem['key'], string> = {
 export function ShareCard({ result, reading, mode, scores, toast }: {
   result: SajuResult; reading: Reading; mode: Mode; scores: ScoreItem[] | null; toast: (m: string) => void;
 }) {
-  const s = shareTexts(result, reading, mode, sajuPageUrl());
+  const s = shareTexts(result, reading, mode, sharePageUrl(''));
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** 다 그린 카드를 PNG 파일로 미리 만들어 둔다 — 공유창은 버튼을 누른 그 순간에 열어야 해서 */
+  const fileRef = useRef<File | null>(null);
   const [busy, setBusy] = useState(false);
   // 한글 파일 이름은 일부 브라우저가 'download'로 바꿔 버려서 영문으로
   const fileName = `yangmyeonsaju-${iljuSlug(result.ilju)}-${mode === 'A' ? 'direct' : 'cheer'}.png`;
@@ -43,8 +45,14 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     let alive = true;
     const c = canvasRef.current;
     if (!c) return;
+    fileRef.current = null;
     drawScoreCard(c, data); // 글꼴·캐릭터가 오기 전에도 일단 그린다
-    Promise.all([loadCardFonts(data), loadMascotImage(mascotSrc(mode))]).then(([, img]) => alive && drawScoreCard(c, data, img));
+    Promise.all([loadCardFonts(data), loadMascotImage(mascotSrc(mode))]).then(async ([, img]) => {
+      if (!alive) return;
+      drawScoreCard(c, data, img);
+      const blob = await canvasToBlob(c);
+      if (alive && blob) fileRef.current = new File([blob], fileName, { type: 'image/png' });
+    });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -85,6 +93,15 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     }
   }
 
+  async function shareCard() {
+    let file = fileRef.current;
+    if (!file && canvasRef.current) {
+      const blob = await canvasToBlob(canvasRef.current);
+      file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
+    }
+    await shareWithCard({ file, title: '내 사주 결과', text: `${s.x}`, url: s.url, toast });
+  }
+
   async function copyLink() {
     toast((await copyText(s.url)) ? '링크를 복사했어요.' : '복사에 실패했어요.');
   }
@@ -100,12 +117,16 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         {busy ? '만드는 중…' : '카드 이미지 저장'}
       </button>
+      <button type="button" onClick={shareCard} className="btn-ghost mt-2 w-full" id="share-with-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        카드와 함께 공유
+      </button>
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         <a className="btn bg-ink text-white" href={s.xIntent} target="_blank" rel="noopener noreferrer">X에 공유하기</a>
         <button type="button" className="btn bg-[#fee500] text-[#191919]" onClick={() => shareOrCopy('무료 사주 결과', s.kakao, toast)}>카톡으로 공유하기</button>
         <button type="button" className="btn-ghost" onClick={copyLink}>링크 복사</button>
       </div>
-      <p className="m-0 mt-3 text-[13px] text-muted">X에는 카드 이미지를 저장해서 같이 올려 보세요. 공유 링크에는 일주({result.ilju})만 담겨요. {s.tags}</p>
+      <p className="m-0 mt-3 text-[13px] text-muted">&apos;카드와 함께 공유&apos;는 폰 공유창으로 카드 이미지와 링크를 같이 보내요. 공유 링크에는 일주({result.ilju})와 말투만 담겨요. {s.tags}</p>
     </article>
   );
 }

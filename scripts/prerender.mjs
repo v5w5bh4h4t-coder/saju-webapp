@@ -25,7 +25,7 @@ const fontLink = fontCss
   ? `<link rel="stylesheet" href="${BASE}${fontCss}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${BASE}${fontCss}"></noscript>`
   : '';
 
-const { renderAll } = await import(pathToFileURL(join(root, 'dist-ssr/render.js')).href);
+const { renderAll, sharePages, drawOgCard, OG_W, OG_H } = await import(pathToFileURL(join(root, 'dist-ssr/render.js')).href);
 const pages = await renderAll();
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -116,7 +116,44 @@ const sajuHtml = index
 mkdirSync(join(dist, 'saju'), { recursive: true });
 writeFileSync(join(dist, 'saju/index.html'), sajuHtml);
 
-// sitemap.xml · robots.txt
+// 공유 링크 페이지(s/{일주}/, s/{일주}/cheer/) + 일주별 미리보기 이미지(og/ilju/*.png)
+// 링크 미리보기 봇은 자바스크립트를 실행하지 않고 ?ilju= 같은 쿼리는 정적 호스팅에서 같은 파일이 되므로,
+// 일주마다 정적 페이지를 만들어 og:image를 다르게 달고, 사람이 열면 사주 결과(saju/?ilju=…)로 바로 넘긴다.
+const { createCanvas, GlobalFonts, loadImage } = await import('@napi-rs/canvas');
+const fontDir = join(root, 'node_modules/pretendard/dist/public/static');
+for (const w of ['SemiBold', 'Bold', 'ExtraBold']) GlobalFonts.registerFromPath(join(fontDir, `Pretendard-${w}.otf`), 'Pretendard');
+const mascots = {
+  A: await loadImage(join(root, 'public/mascot/direct.webp')).catch(() => null),
+  B: await loadImage(join(root, 'public/mascot/cheer.webp')).catch(() => null),
+};
+const shares = await sharePages();
+for (const sp of shares) {
+  const canvas = createCanvas(OG_W, OG_H);
+  drawOgCard(canvas, sp.card, mascots[sp.card.mode]);
+  const png = join(dist, sp.ogPath);
+  mkdirSync(dirname(png), { recursive: true });
+  writeFileSync(png, await canvas.encode('png'));
+
+  const url = urlOf(sp.path);
+  const img = SITE_URL + sp.ogPath;
+  const slug = sp.path.split('/')[1];
+  const go = `<script>history.replaceState(null,'',${JSON.stringify(BASE + sp.target)}+location.hash)</script>`;
+  const html = sajuHtml
+    .replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n  ${go}\n  <meta name="robots" content="noindex, follow">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(sp.title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(sp.description)}"`)
+    .replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(sp.title)}"`)
+    .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(sp.description)}"`)
+    .replace(/<meta property="og:image:alt" content="[^"]*"/, `<meta property="og:image:alt" content="${esc(`${sp.card.ilju}일주 종합 ${sp.card.total}점 카드`)}"`)
+    .replaceAll(`content="${SITE_URL}og-default.png?v=2"`, `content="${img}"`)
+    .replace(`<link rel="canonical" href="${SITE_URL}saju/">`, `<link rel="canonical" href="${SITE_URL}ilju/${slug}/">`)
+    .replace(`<meta property="og:url" content="${SITE_URL}saju/">`, `<meta property="og:url" content="${url}">`);
+  const file = join(dist, sp.path, 'index.html');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+
+// sitemap.xml · robots.txt (공유 링크 페이지는 noindex라 넣지 않는다)
 const today = new Date().toISOString().slice(0, 10);
 const urls = [{ path: '', priority: 1 }, SAJU, ...pages];
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -130,4 +167,5 @@ writeFileSync(join(dist, '.nojekyll'), '');
 if (CUSTOM_DOMAIN) writeFileSync(join(dist, 'CNAME'), `${CUSTOM_DOMAIN}\n`);
 rmSync(join(dist, '.vite'), { recursive: true, force: true });
 if (existsSync(join(root, 'dist-ssr'))) rmSync(join(root, 'dist-ssr'), { recursive: true });
+console.log(`share pages ${shares.length} + og images → dist/s/, dist/og/ilju/`);
 console.log(`prerendered ${pages.length + 1} pages → dist/ (base ${BASE}, site ${SITE_URL})`);
