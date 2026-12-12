@@ -86,9 +86,11 @@ export function ZodiacTodayCard({ result, date }: { result: SajuResult | null; d
             </div>
           </div>
         ) : (
-          <ul className="no-scrollbar m-0 flex list-none gap-2 overflow-x-auto p-0">
+          <ul className="no-scrollbar -mx-5 m-0 flex list-none gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-6">
             {SIGNS.map((s) => (
-              <li key={s.id}><a href={href(zodiacPath(s))} className="chip no-underline"><span aria-hidden className="mr-1">{s.symbol}</span>{s.name}</a></li>
+              <li key={s.id} className="shrink-0">
+                <a href={href(zodiacPath(s))} className="chip w-full justify-center gap-1 no-underline"><span aria-hidden>{s.symbol}</span>{s.name}</a>
+              </li>
             ))}
           </ul>
         )}

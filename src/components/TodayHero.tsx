@@ -54,6 +54,11 @@ export function TodayHero({
                   <button type="button" className="btn-ghost" onClick={onReset}>다른 생년월일</button>
                 </div>
               </>
+            ) : result && !ready ? (
+              <p role="status" className="m-0 flex items-center gap-3 text-[16px] font-semibold text-muted">
+                <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-paper-2 border-t-ju" aria-hidden />
+                오늘 풀이를 불러오는 중이에요
+              </p>
             ) : (
               <>
                 <p className="m-0 text-[22px] leading-snug font-extrabold tracking-[-0.03em]">오늘, 내 점수는 몇 점일까?</p>

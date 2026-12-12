@@ -163,7 +163,7 @@ export function GunghapPage() {
     <Shell current="gunghap" crumbs={[['gunghap/', '궁합']]}>
       <PageTitle kicker="생년월일 궁합 · 무료" title="궁합 무료로 보기"
         lead="두 사람 생년월일만 넣으면 일주로 궁합 점수와 한 줄 풀이를 보여 줘요. 직설 말투와 응원 말투 중에 골라서 읽을 수 있어요." />
-      <div id="gunghap-app" className="mx-auto max-w-[720px]"><GunghapApp /></div>
+      <div id="gunghap-app"><GunghapApp /></div>
       <AdSlot slot="middle" label="본문 중간" isStatic />
       <section className="card mt-6" aria-labelledby="gh-how">
         <SectionHead id="gh-how" kicker="계산 방법" title="일주 궁합은 이렇게 봐요" />

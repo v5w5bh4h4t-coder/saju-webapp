@@ -72,8 +72,10 @@ export function GunghapApp() {
             ))}
           </div>
         </div>
-        <PersonFields id="gh-me" label="나" p={me} set={setMe} />
-        <PersonFields id="gh-you" label="상대" p={you} set={setYou} />
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+          <PersonFields id="gh-me" label="나" p={me} set={setMe} />
+          <PersonFields id="gh-you" label="상대" p={you} set={setYou} />
+        </div>
         {error && <p role="alert" className="m-0 rounded-2xl bg-ju-soft px-4 py-3 text-[15px] font-semibold text-ju-deep">{error}</p>}
         <button type="submit" className="btn-primary w-full text-[18px]">궁합 점수 보기</button>
         <p className="m-0 -mt-2 text-center text-[13px] text-muted">두 사람의 생년월일은 이 브라우저 안에서만 계산하고 저장하지 않아요.</p>

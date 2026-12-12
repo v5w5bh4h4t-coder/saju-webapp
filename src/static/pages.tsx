@@ -26,7 +26,7 @@ export function Shell({ current, crumbs, children }: { current?: TabKey; crumbs?
   return (
     <>
       <Header current={current} />
-      <main className="mx-auto max-w-[1040px] px-4 sm:px-6">
+      <main className="mx-auto w-full max-w-[1040px] px-4 sm:px-6">
         {crumbs && (
           <nav aria-label="현재 위치" className="pt-4 text-[14px] text-muted">
             <ol className="m-0 flex list-none flex-wrap gap-1 p-0">
@@ -61,7 +61,7 @@ export function PageTitle({ kicker, title, lead }: { kicker: string; title: stri
 
 export function ModeToggle() {
   return (
-    <div className="sticky top-[60px] z-20 -mx-4 bg-white/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+    <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-white px-4 pt-2 pb-3 sm:-mx-6 sm:px-6">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
         <button type="button" data-set-mode="A" aria-pressed="true"
           className="min-h-[52px] rounded-full bg-paper-2 px-2 text-[16px] font-bold text-muted aria-pressed:bg-ju aria-pressed:text-white">
@@ -110,7 +110,7 @@ export function NewYearPage() {
     <Shell crumbs={[[`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`]]}>
       <PageTitle kicker={`${NEW_YEAR} 정미(${YEAR_HANJA})년 · 무료`} title={`${NEW_YEAR} 신년운세 — 정미년, 내 한 해는?`}
         lead={<>2027년은 천간 <b>정(丁)화</b>와 지지 <b>미(未)토</b>가 만나는 정미년, 붉은 양의 해예요. 생년월일을 넣으면 정미년의 두 기운이 내 일간에게 어떤 십신으로 들어오는지, 일지와 어떤 관계인지, 오행이 어떻게 달라지는지 계산해 드려요.</>} />
-      <div id="ny-app" className="mx-auto max-w-[760px]"><NewYearApp /></div>
+      <div id="ny-app"><NewYearApp /></div>
 
       <section className="card mt-6" aria-labelledby="ny-stems">
         <SectionHead id="ny-stems" kicker="일간별 한눈에" title={`일간별 ${NEW_YEAR}년 정(丁)화의 의미`}
@@ -472,7 +472,7 @@ export function ColumnPage({ col }: { col: Column }) {
   const n = COLUMNS.indexOf(col) + 1;
   return (
     <Shell crumbs={[['columns/', '사주 칼럼'], [columnPath(col.slug), `칼럼 ${n}`]]}>
-      <article className="mx-auto max-w-[760px]">
+      <article className="max-w-[760px]">
         <header className="pt-5 pb-2">
           <p className="kicker m-0">칼럼 {n} · {col.keywords.join(' · ')}</p>
           <h1 className="h-serif m-0 mt-1 text-[28px] leading-snug font-black sm:text-[34px]">{col.title}</h1>

@@ -23,10 +23,30 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <!--CANONICAL-->
+  <style>
+    /* 첫 로딩 표시 — 번들이 뜨기 전에 보이도록 인라인. React가 #root를 그리면 사라진다 */
+    .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #fff;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #191f28; }
+    .boot-logo { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(90deg, #f04438 50%, #12a072 50%); animation: boot-spin 1.6s ease-in-out infinite; }
+    .boot-name { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; }
+    .boot-dots { display: flex; gap: 6px; }
+    .boot-dots i { width: 7px; height: 7px; border-radius: 50%; background: #d1d6db; animation: boot-dot 1s ease-in-out infinite; }
+    .boot-dots i:nth-child(2) { animation-delay: .15s; } .boot-dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes boot-spin { 0%, 15% { transform: rotate(0); } 50%, 65% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+    @keyframes boot-dot { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); background: #8b95a1; } }
+    @media (prefers-reduced-motion: reduce) { .boot-logo, .boot-dots i { animation: none; } }
+  </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2750000457808966" crossorigin="anonymous"></script>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="boot" role="status" aria-live="polite">
+      <div class="boot-logo" aria-hidden="true"></div>
+      <p class="boot-name">양면사주</p>
+      <div class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">불러오는 중이에요</span>
+    </div>
+  </div>
   <noscript>이 사이트는 브라우저에서 사주를 계산해서 자바스크립트가 필요해요.</noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>

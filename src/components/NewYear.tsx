@@ -48,7 +48,7 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
 
   return (
     <section id="ny-result" aria-labelledby="ny-result-title" className="rise py-4">
-      <div className="sticky top-[60px] z-20 -mx-4 bg-white/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-white px-4 pt-2 pb-3 sm:-mx-6 sm:px-6">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="풀이 모드">
           {([['A', MODE_NAME.A, '지적 + 해결책', 'bg-ju'], ['B', MODE_NAME.B, '강점 + 작은 행동', 'bg-cheong']] as const).map(([m, t, s, on]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
