@@ -205,7 +205,7 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
       {full && <DaeunCard r={r} />}
 
       {/* 9. 공유 */}
-      <ShareCard result={r} reading={reading} mode={mode} toast={toast} />
+      <ShareCard result={r} reading={reading} mode={mode} scores={scores} toast={toast} />
 
       {/* 10. 보너스 별자리 */}
       {sign && (

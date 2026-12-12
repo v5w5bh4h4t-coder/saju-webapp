@@ -113,7 +113,7 @@ export function elementNotes(counts: Record<Element, number>): ElementNote[] {
     ...excess.map((e) => ({ element: e, state: 'excess' as const, text: sajuData().fiveElements[e].excess })),
   ];
 }
-export const BALANCED_LINE = '오행이 고르게 분포되어 있습니다';
+export const BALANCED_LINE = '오행이 고르게 퍼져 있어요';
 
 /** 가장 부족한 오행 (질문형 카드용). 0개가 없으면 1개짜리 중 첫 번째 */
 export function weakestElement(counts: Record<Element, number>): { element: Element; state: ElementState } {
@@ -126,9 +126,9 @@ export function tenGodLine(t: TenGod, mode: Mode): string {
   const line = sajuData().tenGods[t];
   return mode === 'A' ? line.modeA : line.modeB;
 }
-/** "정인이 강합니다." 같은 머리말을 떼고 본문만 */
+/** "정인이 강한 편이에요." 같은 머리말을 떼고 본문만 */
 export function tenGodBody(t: TenGod, mode: Mode): string {
-  return tenGodLine(t, mode).replace(new RegExp(`^${t}[이가] 강합니다\\.\\s*`), '');
+  return tenGodLine(t, mode).replace(new RegExp(`^${t}[이가] 강(?:합니다|한 편이에요)\\.\\s*`), '');
 }
 
 export function daeunReading(r: SajuResult) {

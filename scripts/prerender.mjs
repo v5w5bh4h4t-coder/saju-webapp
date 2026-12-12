@@ -55,10 +55,18 @@ function htmlDoc(p) {
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE_URL}og-default.png">
+<meta property="og:image" content="${SITE_URL}og-default.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="양면사주 로고 — 빨강과 초록으로 반반 나뉜 동그라미">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE_URL}og-default.png?v=2">
+<link rel="icon" href="${asset('favicon.ico')}" sizes="any">
 <link rel="icon" href="${asset('favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${asset('favicon-32.png')}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="${asset('apple-touch-icon.png')}">
+<link rel="manifest" href="${asset('site.webmanifest')}">
 ${cssFiles.map((c) => `<link rel="stylesheet" href="${asset(c)}">`).join('\n')}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
 ${p.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
@@ -83,7 +91,7 @@ const indexFile = join(dist, 'index.html');
 let index = readFileSync(indexFile, 'utf8');
 index = index
   .replace('<!--CANONICAL-->', `<link rel="canonical" href="${SITE_URL}">\n  <meta property="og:url" content="${SITE_URL}">`)
-  .replace('content="./og-default.png"', `content="${SITE_URL}og-default.png"`);
+  .replaceAll('content="./og-default.png"', `content="${SITE_URL}og-default.png?v=2"`);
 writeFileSync(indexFile, index);
 
 // 사주 페이지(/saju/): 메인 앱과 같은 번들, 제목·설명·canonical만 다르게

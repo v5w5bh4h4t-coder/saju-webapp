@@ -48,6 +48,7 @@ src/
   lib/zodiac.ts         # 별자리 판정·오늘의 한 줄·원소 궁합·오행 연결
   lib/dream.ts          # 꿈해몽 키워드 검색
   lib/lotto.ts          # 이번 주 행운 번호 (일주·오행 + 주간, 결정적)
+  lib/scorecard.ts      # 결과 점수 카드 이미지 (1080×1080 canvas, 외부 라이브러리 없음)
   lib/share.ts, newyear.ts, branch-relations.ts, constants.ts, slugs.ts
   components/           # Layout(헤더·하단 탭바·푸터), Home, TodayHero, SajuForm, Result, Gunghap, Dream, NewYear …
   static/               # 정적 페이지 (pages.tsx, feature-pages.tsx) + 생성 엔트리(render.tsx)
@@ -70,6 +71,11 @@ scripts/prerender.mjs   # 정적 HTML·sitemap 생성
 | `/about/`, `/privacy/`, `/contact/` | 사이트 소개 · 개인정보처리방침 · 문의 |
 
 모바일은 하단 탭바 [홈·사주·궁합·별자리·꿈해몽], 데스크톱은 상단 메뉴. 나머지 페이지는 헤더 '전체 메뉴'와 푸터에서 들어가요.
+
+## 아이콘 · 공유 이미지
+
+`public/`의 `favicon.svg`·`favicon.ico`·`favicon-32.png`·`favicon-192.png`·`icon-512.png`·`apple-touch-icon.png`·`og-default.png`(1200×630)는 모두 반반 동그라미 로고예요.
+OG 이미지를 바꾸면 `scripts/prerender.mjs`의 `og-default.png?v=2` 숫자를 올려 주세요 (카카오톡·X가 예전 이미지를 캐시해서).
 
 ## 문서
 
