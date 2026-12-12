@@ -10,7 +10,7 @@ const raw = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.u
 
 /** 끝에 /를 붙인 정식 주소 */
 export const SITE_URL = (process.env.SITE_URL || raw.SITE_URL).replace(/\/?$/, '/');
-/** 서브 경로 배포의 기준 경로 — 주소의 경로 부분에서 자동으로 구한다 (예: /saju-webapp/, 도메인이면 /) */
+/** 서브 경로 배포의 기준 경로 — 주소의 경로 부분에서 자동으로 구한다 (도메인 루트면 /, 서브 경로면 /repo/) */
 export const BASE_PATH = new URL(SITE_URL).pathname.replace(/\/?$/, '/');
 export const GA_MEASUREMENT_ID = String(raw.GA_MEASUREMENT_ID || '').trim();
 export const ADSENSE_CLIENT = String(raw.ADSENSE_CLIENT || '').trim();
