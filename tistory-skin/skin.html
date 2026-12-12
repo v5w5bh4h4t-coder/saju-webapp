@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>[##_page_title_##]</title>
+  <!-- 글꼴: 양면사주 사이트와 같은 Pretendard. 기기 기본 고딕으로 먼저 보여 주고 받으면 바뀐다 -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./style.css">
+  <!--
+    ▼ 예전 스킨의 <head>에 직접 넣어 둔 애드센스 코드(adsbygoogle.js 스크립트)가 있다면
+      이 줄 바로 아래에 그대로 붙여 넣으세요. (티스토리 '수익' 메뉴로 연동한 광고는 스킨과 상관없이 유지돼요)
+  -->
+</head>
+<body id="[##_body_id_##]">
+<s_t3>
+
+<!-- 상단: 블로그 이름 + 메뉴 -->
+<header class="ys-header">
+  <div class="ys-wrap ys-header__inner">
+    <a class="ys-brand" href="[##_blog_link_##]">
+      <svg class="ys-logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="#12a072"/>
+        <path d="M16 1a15 15 0 0 0 0 30z" fill="#f04438"/>
+      </svg>
+      <span class="ys-brand__name">[##_title_##]</span>
+    </a>
+    <button type="button" class="ys-menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="ys-nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="ys-nav" class="ys-nav" aria-label="블로그 메뉴">[##_blog_menu_##]</nav>
+  </div>
+</header>
+
+<!-- 양면사주 배너 -->
+<div class="ys-wrap">
+  <a class="ys-banner" href="[##_var_site-url_##]" target="_blank" rel="noopener">
+    <svg class="ys-banner__logo" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="#12a072"/>
+      <path d="M16 1a15 15 0 0 0 0 30z" fill="#f04438"/>
+    </svg>
+    <span class="ys-banner__text">
+      <strong>양면사주</strong>
+      <span>생년월일만 넣으면 끝. 정통 직설 사주와 내편 응원 사주를 무료로.</span>
+    </span>
+    <span class="ys-banner__cta">무료 사주 보러 가기 →</span>
+  </a>
+</div>
+
+<div class="ys-wrap">[##_revenue_list_upper_##]</div>
+
+<div class="ys-wrap ys-layout">
+  <main class="ys-main" id="ys-main">
+
+    <!-- 카테고리·검색·태그 목록 -->
+    <s_list>
+      <header class="ys-list-head">
+        <p class="ys-kicker">모아 보기</p>
+        <h1 class="ys-list-head__title">[##_list_conform_##] <small>[##_list_count_##]</small></h1>
+        <p class="ys-list-head__desc">[##_list_description_##]</p>
+      </header>
+      <s_list_empty>
+        <p class="ys-empty">아직 글이 없어요. 다른 카테고리나 검색어로 찾아보세요.</p>
+      </s_list_empty>
+      <ul class="ys-cards">
+        <s_list_rep>
+          <li class="ys-card">
+            <a class="ys-card__link" href="[##_list_rep_link_##]">
+              <span class="ys-card__body">
+                <span class="ys-card__meta">[##_list_rep_category_##] · [##_list_rep_regdate_##]</span>
+                <strong class="ys-card__title">[##_list_rep_title_##]</strong>
+                <span class="ys-card__summary">[##_list_rep_summary_##]</span>
+              </span>
+              <s_list_rep_thumbnail>
+                <span class="ys-card__thumb"><img src="[##_list_rep_thumbnail_##]" alt="" loading="lazy"></span>
+              </s_list_rep_thumbnail>
+            </a>
+          </li>
+        </s_list_rep>
+      </ul>
+    </s_list>
+
+    <!-- 글 -->
+    <s_article_rep>
+
+      <!-- 첫 화면 글 목록 -->
+      <s_index_article_rep>
+        <article class="ys-card ys-card--index">
+          <a class="ys-card__link" href="[##_article_rep_link_##]">
+            <span class="ys-card__body">
+              <span class="ys-card__meta">[##_article_rep_category_##] · [##_article_rep_simple_date_##]</span>
+              <strong class="ys-card__title">[##_article_rep_title_##]</strong>
+              <span class="ys-card__summary">[##_article_rep_summary_##]</span>
+            </span>
+            <s_article_rep_thumbnail>
+              <span class="ys-card__thumb"><img src="[##_article_rep_thumbnail_url_##]" alt="" loading="lazy"></span>
+            </s_article_rep_thumbnail>
+          </a>
+        </article>
+      </s_index_article_rep>
+
+      <!-- 글 본문 -->
+      <s_permalink_article_rep>
+        <article class="ys-article">
+          <header class="ys-article__head">
+            <p class="ys-kicker">[##_article_rep_category_##]</p>
+            <h1 class="ys-article__title">[##_article_rep_title_##]</h1>
+            <p class="ys-article__meta">[##_article_rep_author_##] · [##_article_rep_date_##]</p>
+          </header>
+
+          <!-- 본문 (티스토리 '수익'에서 설정한 본문 광고도 이 안에 자동으로 들어가요) -->
+          <div class="ys-article__body tt_article_useless_p_margin contents_style">[##_article_rep_desc_##]</div>
+
+          <!-- 글 끝 양면사주 안내 -->
+          <aside class="ys-cta-box">
+            <p class="ys-cta-box__title">내 사주는 어떨까?</p>
+            <p class="ys-cta-box__desc">생년월일만 넣으면 사주 원국·오행·십신·대운과 점수를 무료로 볼 수 있어요. 가입도, 저장도 없어요.</p>
+            <a class="ys-btn" href="[##_var_site-url_##]" target="_blank" rel="noopener">무료 사주 보러 가기</a>
+          </aside>
+
+          <s_tag_label>
+            <div class="ys-tags">[##_tag_label_rep_##]</div>
+          </s_tag_label>
+
+          <s_article_related>
+            <section class="ys-related">
+              <h2 class="ys-related__title">'[##_article_rep_category_##]' 카테고리의 다른 글</h2>
+              <ul>
+                <s_article_related_rep>
+                  <li><a href="[##_article_related_rep_link_##]">[##_article_related_rep_title_##]</a> <span>[##_article_related_rep_date_##]</span></li>
+                </s_article_related_rep>
+              </ul>
+            </section>
+          </s_article_related>
+
+          <nav class="ys-prevnext" aria-label="이전 글, 다음 글">
+            <s_article_prev><a class="ys-prevnext__prev" href="[##_article_prev_link_##]"><small>이전 글</small>[##_article_prev_title_##]</a></s_article_prev>
+            <s_article_next><a class="ys-prevnext__next" href="[##_article_next_link_##]"><small>다음 글</small>[##_article_next_title_##]</a></s_article_next>
+          </nav>
+
+          <section class="ys-comments">[##_comment_group_##]</section>
+        </article>
+      </s_permalink_article_rep>
+
+    </s_article_rep>
+
+    <!-- 공지 -->
+    <s_notice_rep>
+      <article class="ys-article">
+        <header class="ys-article__head">
+          <p class="ys-kicker">공지</p>
+          <h1 class="ys-article__title">[##_notice_rep_title_##]</h1>
+          <p class="ys-article__meta">[##_notice_rep_date_##]</p>
+        </header>
+        <div class="ys-article__body tt_article_useless_p_margin contents_style">[##_notice_rep_desc_##]</div>
+      </article>
+    </s_notice_rep>
+
+    <!-- 보호 글 -->
+    <s_article_protected>
+      <article class="ys-article ys-protected">
+        <h1 class="ys-article__title">[##_article_rep_title_##]</h1>
+        <p>보호된 글이에요. 비밀번호를 넣으면 볼 수 있어요.</p>
+        <div class="ys-protected__form">
+          <input type="password" id="[##_article_password_##]" placeholder="비밀번호" aria-label="비밀번호">
+          <button type="button" class="ys-btn" onclick="[##_article_dissolve_##]">확인</button>
+        </div>
+      </article>
+    </s_article_protected>
+
+    <!-- 페이지 -->
+    <s_page_rep>
+      <article class="ys-article">
+        <h1 class="ys-article__title">[##_article_rep_title_##]</h1>
+        <div class="ys-article__body tt_article_useless_p_margin contents_style">[##_article_rep_desc_##]</div>
+      </article>
+    </s_page_rep>
+
+    <!-- 태그 모음 -->
+    <s_tag>
+      <section class="ys-article">
+        <h1 class="ys-article__title">태그</h1>
+        <div class="ys-tagcloud">
+          <s_tag_rep><a href="[##_tag_link_##]" class="[##_tag_class_##]">#[##_tag_name_##]</a></s_tag_rep>
+        </div>
+      </section>
+    </s_tag>
+
+    <!-- 방명록 -->
+    <s_guest>
+      <section class="ys-article">
+        <h1 class="ys-article__title">방명록</h1>
+        [##_guestbook_group_##]
+      </section>
+    </s_guest>
+
+    <!-- 페이지 번호 -->
+    <s_paging>
+      <nav class="ys-paging" aria-label="페이지">
+        <a [##_prev_page_##] class="ys-paging__prev [##_no_more_prev_##]">이전</a>
+        <span class="ys-paging__nums">
+          <s_paging_rep><a [##_paging_rep_link_##]>[##_paging_rep_link_num_##]</a></s_paging_rep>
+        </span>
+        <a [##_next_page_##] class="ys-paging__next [##_no_more_next_##]">다음</a>
+      </nav>
+    </s_paging>
+
+  </main>
+
+  <!-- 사이드바: 관리자 > 꾸미기 > 사이드바에서 순서를 바꾸거나 끌 수 있어요 -->
+  <aside class="ys-side" aria-label="사이드바">
+    <s_sidebar>
+
+      <s_sidebar_element>
+        <!-- 양면사주 바로가기 -->
+        <section class="ys-widget ys-widget--site">
+          <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" fill="#12a072"/>
+            <path d="M16 1a15 15 0 0 0 0 30z" fill="#f04438"/>
+          </svg>
+          <h2 class="ys-widget__title">양면사주 바로가기</h2>
+          <p>같은 사주를 두 가지로 풀어요. 돌려 말하지 않는 <b>정통 직설 사주</b>, 내 편에서 읽어 주는 <b>내편 응원 사주</b>.</p>
+          <a class="ys-btn ys-btn--block" href="[##_var_site-url_##]" target="_blank" rel="noopener">무료 사주 보러 가기</a>
+          <ul class="ys-widget__links">
+            <li><a href="[##_var_site-url_##]/2027/" target="_blank" rel="noopener">2027 신년운세</a></li>
+            <li><a href="[##_var_site-url_##]/gunghap/" target="_blank" rel="noopener">궁합</a></li>
+            <li><a href="[##_var_site-url_##]/ilju/" target="_blank" rel="noopener">60일주 풀이</a></li>
+          </ul>
+        </section>
+      </s_sidebar_element>
+
+      <s_sidebar_element>
+        <!-- 인기 글 -->
+        <section class="ys-widget">
+          <h2 class="ys-widget__title">인기 글</h2>
+          <ol class="ys-rank">
+            <s_rctps_popular_rep>
+              <li><a href="[##_rctps_rep_link_##]">[##_rctps_rep_title_##]</a></li>
+            </s_rctps_popular_rep>
+          </ol>
+        </section>
+      </s_sidebar_element>
+
+      <s_sidebar_element>
+        <!-- 카테고리 -->
+        <section class="ys-widget ys-widget--category">
+          <h2 class="ys-widget__title">카테고리</h2>
+          [##_category_list_##]
+        </section>
+      </s_sidebar_element>
+
+      <s_sidebar_element>
+        <!-- 최근 글 -->
+        <section class="ys-widget">
+          <h2 class="ys-widget__title">최근 글</h2>
+          <ul class="ys-plain">
+            <s_rctps_rep>
+              <li><a href="[##_rctps_rep_link_##]">[##_rctps_rep_title_##]</a></li>
+            </s_rctps_rep>
+          </ul>
+        </section>
+      </s_sidebar_element>
+
+      <s_sidebar_element>
+        <!-- 검색 -->
+        <section class="ys-widget">
+          <h2 class="ys-widget__title">검색</h2>
+          <s_search>
+            <div class="ys-search">
+              <input type="text" name="[##_search_name_##]" value="[##_search_text_##]" placeholder="검색어" aria-label="검색어"
+                onkeypress="if (event.keyCode == 13) { [##_search_onclick_submit_##] }">
+              <button type="button" class="ys-btn" onclick="[##_search_onclick_submit_##]">검색</button>
+            </div>
+          </s_search>
+        </section>
+      </s_sidebar_element>
+
+    </s_sidebar>
+  </aside>
+</div>
+
+<div class="ys-wrap">[##_revenue_list_lower_##]</div>
+
+<footer class="ys-footer">
+  <div class="ys-wrap">
+    <a class="ys-footer__site" href="[##_var_site-url_##]" target="_blank" rel="noopener">양면사주 — 무료 사주 보러 가기</a>
+    <p>© [##_title_##] · 사주 풀이는 재미와 자기 이해를 위한 참고용이에요.</p>
+  </div>
+</footer>
+
+<script>
+  // 모바일 메뉴 열고 닫기
+  (function () {
+    var btn = document.querySelector('.ys-menu-btn');
+    var nav = document.getElementById('ys-nav');
+    if (!btn || !nav) return;
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    });
+  })();
+</script>
+
+</s_t3>
+</body>
+</html>
