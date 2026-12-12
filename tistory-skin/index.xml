@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skin>
+  <information>
+    <name>양면사주 블로그</name>
+    <version>1.0.0</version>
+    <description><![CDATA[양면사주(yangmyeonsaju.kr) 사이트와 같은 느낌의 티스토리 스킨. 흰 배경, 빨강 포인트, 굵은 고딕(Pretendard), 반응형.]]></description>
+    <license><![CDATA[개인 블로그 사용]]></license>
+  </information>
+  <author>
+    <name>양면사주</name>
+    <homepage>https://yangmyeonsaju.kr</homepage>
+    <email></email>
+  </author>
+  <default>
+    <recentEntries>5</recentEntries>
+    <recentComments>5</recentComments>
+    <recentTrackbacks>0</recentTrackbacks>
+    <itemsOnGuestbook>10</itemsOnGuestbook>
+    <tagsInCloud>30</tagsInCloud>
+    <sortInCloud>1</sortInCloud>
+    <expandComment>1</expandComment>
+    <expandTrackback>0</expandTrackback>
+    <lengthOfRecentNotice>30</lengthOfRecentNotice>
+    <lengthOfRecentEntry>30</lengthOfRecentEntry>
+    <lengthOfRecentComment>30</lengthOfRecentComment>
+    <lengthOfRecentTrackback>30</lengthOfRecentTrackback>
+    <lengthOfLink>30</lengthOfLink>
+    <showListOnCategory>1</showListOnCategory>
+    <showListOnArchive>1</showListOnArchive>
+    <commentMessage><![CDATA[]]></commentMessage>
+    <trackbackMessage><![CDATA[]]></trackbackMessage>
+    <tree>
+      <color>333d4b</color>
+      <bgColor>ffffff</bgColor>
+      <activeColor>c8281c</activeColor>
+      <activeBgColor>fff1f0</activeBgColor>
+      <labelLength>30</labelLength>
+      <showValue>1</showValue>
+    </tree>
+    <contentWidth>720</contentWidth>
+  </default>
+  <variables>
+    <variablegroup name="양면사주 배너">
+      <variable>
+        <name>site-url</name>
+        <label><![CDATA[양면사주 주소]]></label>
+        <type>STRING</type>
+        <option />
+        <default><![CDATA[https://yangmyeonsaju.kr]]></default>
+        <description><![CDATA[상단 배너와 사이드바 바로가기가 연결되는 주소예요.]]></description>
+      </variable>
+    </variablegroup>
+  </variables>
+</skin>

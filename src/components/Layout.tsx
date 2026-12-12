@@ -130,7 +130,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1040px] px-4 py-10 text-[14px] text-muted sm:px-6">
         <p className="m-0 flex items-center gap-2 text-[16px] font-extrabold text-ink"><Logo size={22} />{SITE_NAME}</p>
         <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2" aria-label="푸터 메뉴">
-          {[...MORE_LINKS, ['about/', '사이트 소개'], ['privacy/', '개인정보처리방침'], ['contact/', '문의']].map(([p, l]) => (
+          {[...MORE_LINKS, ['about/', '사이트 소개'], ['privacy/', '개인정보처리방침'], ['terms/', '이용약관'], ['contact/', '문의']].map(([p, l]) => (
             <a key={p} href={href(p)} className="font-semibold text-ink-2 no-underline hover:underline">{l}</a>
           ))}
         </nav>

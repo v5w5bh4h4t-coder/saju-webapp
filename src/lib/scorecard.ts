@@ -99,25 +99,7 @@ export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData, masco
   ctx.fillRect(0, 0, S, S);
   ctx.textBaseline = 'alphabetic';
 
-  // 로고 (반반 동그라미) + 이름
-  const lx = P + 30, ly = P + 30;
-  ctx.fillStyle = C.cheong;
-  ctx.beginPath(); ctx.arc(lx, ly, 30, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C.ju;
-  ctx.beginPath(); ctx.arc(lx, ly, 30, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = C.ink;
-  ctx.font = font(800, 42);
-  ctx.textAlign = 'left';
-  ctx.fillText('양면사주', lx + 46, ly + 15);
-
-  // 모드 배지
-  ctx.font = font(700, 30);
-  const bw = ctx.measureText(d.modeName).width + 52;
-  rr(ctx, S - P - bw, ly - 30, bw, 60, 30);
-  ctx.fillStyle = accent; ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.textAlign = 'center';
-  ctx.fillText(d.modeName, S - P - bw / 2, ly + 11);
+  drawHeader(ctx, d.mode, d.modeName, P);
 
   // 마스코트 — 일주 글자 오른쪽, 연한 모드 색 동그라미 위
   if (mascot) {
@@ -190,15 +172,138 @@ export function drawScoreCard(canvas: HTMLCanvasElement, d: ScoreCardData, masco
   const startY = lineTop + boxH / 2 - ((lines.length - 1) * lh) / 2 + fs * 0.36;
   lines.forEach((l, i) => ctx.fillText(l, P + 48, startY + i * lh));
 
-  // 바닥글
+  drawFooter(ctx, d.site, accent, P);
+}
+
+/** 로고(반반 동그라미)+이름, 오른쪽 위 모드 배지 */
+function drawHeader(ctx: CanvasRenderingContext2D, mode: 'A' | 'B', modeName: string, P: number) {
+  const S = CARD_SIZE;
+  const accent = mode === 'A' ? C.ju : C.cheong;
+  const lx = P + 30, ly = P + 30;
+  ctx.fillStyle = C.cheong;
+  ctx.beginPath(); ctx.arc(lx, ly, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ju;
+  ctx.beginPath(); ctx.arc(lx, ly, 30, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink;
+  ctx.font = font(800, 42);
+  ctx.textAlign = 'left';
+  ctx.fillText('양면사주', lx + 46, ly + 15);
+
+  ctx.font = font(700, 30);
+  const bw = ctx.measureText(modeName).width + 52;
+  rr(ctx, S - P - bw, ly - 30, bw, 60, 30);
+  ctx.fillStyle = accent; ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.fillText(modeName, S - P - bw / 2, ly + 11);
+}
+
+function drawFooter(ctx: CanvasRenderingContext2D, site: string, accent: string, P: number) {
+  const S = CARD_SIZE;
   ctx.font = font(600, 28);
   ctx.fillStyle = C.muted;
   ctx.textAlign = 'left';
-  ctx.fillText(`무료 사주 · ${d.site}`, P, S - P + 8);
+  ctx.fillText(`무료 사주 · ${site}`, P, S - P + 8);
   ctx.textAlign = 'right';
   ctx.fillStyle = accent;
   ctx.font = font(700, 28);
   ctx.fillText('#양면사주', S - P, S - P + 8);
+}
+
+/** 점수 링 (50~100점을 한 바퀴로) */
+function drawRing(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, value: number, label: string, accent: string, numPx: number) {
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.round(r * 0.2);
+  ctx.strokeStyle = C.soft;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = accent;
+  const pct = Math.max(0, Math.min(1, (value - 50) / 50));
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.muted; ctx.font = font(700, Math.round(numPx * 0.28));
+  ctx.fillText(label, cx, cy - numPx * 0.45);
+  ctx.fillStyle = C.ink; ctx.font = font(800, numPx);
+  ctx.fillText(String(value), cx, cy + numPx * 0.45);
+}
+
+/** 궁합 카드 — 두 사람의 일주·점수·한 줄만 (생년월일은 넣지 않는다) */
+export interface GunghapCardData {
+  mode: 'A' | 'B';
+  modeName: string;
+  a: string;
+  b: string;
+  score: number;
+  line: string;
+  basis: string[];
+  site: string;
+}
+
+export async function loadGunghapCardFonts(d: GunghapCardData) {
+  if (typeof document === 'undefined' || !document.fonts?.load) return;
+  const text = [d.modeName, d.a, d.b, d.line, d.site, ...d.basis, '양면사주 우리 궁합 일주 × 점 무료 사주 #“”…', '0123456789'].join('');
+  try {
+    await Promise.all([800, 700, 600].map((w) => document.fonts.load(`${w} 40px ${FONT}`, text)));
+  } catch { /* 시스템 글꼴로 그린다 */ }
+}
+
+export function drawGunghapCard(canvas: HTMLCanvasElement, d: GunghapCardData, mascot?: HTMLImageElement | null) {
+  const S = CARD_SIZE;
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const accent = d.mode === 'A' ? C.ju : C.cheong;
+  const accentSoft = d.mode === 'A' ? C.juSoft : C.cheongSoft;
+  const P = 88;
+
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, S, S);
+  ctx.textBaseline = 'alphabetic';
+  drawHeader(ctx, d.mode, d.modeName, P);
+
+  // 두 사람의 일주 — 길면 글자 크기를 줄인다
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.ink;
+  const pair = `${d.a}일주 × ${d.b}일주`;
+  let px = 84;
+  ctx.font = font(800, px);
+  while (ctx.measureText(pair).width > S - P * 2 && px > 48) { px -= 4; ctx.font = font(800, px); }
+  ctx.fillText(pair, S / 2, 292);
+
+  // 점수 링(왼쪽) + 캐릭터(오른쪽)
+  const ringX = mascot ? 360 : S / 2, ringY = 500;
+  drawRing(ctx, ringX, ringY, 140, d.score, '우리 궁합', accent, 112);
+  if (mascot) {
+    const size = 250, cx = 780, cy = ringY;
+    ctx.fillStyle = accentSoft;
+    ctx.beginPath(); ctx.arc(cx, cy + 6, size * 0.47, 0, Math.PI * 2); ctx.fill();
+    const m = size * 0.86;
+    ctx.drawImage(mascot, cx - m / 2, cy - m / 2 + 4, m, m);
+  }
+
+  // 근거 한 줄 (작게)
+  if (d.basis[0]) {
+    ctx.font = font(600, 28);
+    ctx.fillStyle = C.muted;
+    ctx.textAlign = 'center';
+    ctx.fillText(wrapText(ctx, d.basis[0], S - P * 2, 1)[0], S / 2, 708);
+  }
+
+  // 한 줄 풀이
+  const lineTop = 748;
+  const boxH = S - P - 64 - lineTop;
+  rr(ctx, P, lineTop, S - P * 2, boxH, 36);
+  ctx.fillStyle = accentSoft; ctx.fill();
+  const fs = 38;
+  ctx.font = font(800, fs);
+  ctx.fillStyle = C.ink;
+  ctx.textAlign = 'left';
+  const lines = wrapText(ctx, `“${d.line}”`, S - P * 2 - 96, 3);
+  const lh = fs * 1.42;
+  const startY = lineTop + boxH / 2 - ((lines.length - 1) * lh) / 2 + fs * 0.36;
+  lines.forEach((l, i) => ctx.fillText(l, P + 48, startY + i * lh));
+
+  drawFooter(ctx, d.site, accent, P);
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
