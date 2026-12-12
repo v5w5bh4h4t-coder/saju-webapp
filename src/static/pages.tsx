@@ -193,7 +193,7 @@ export function IljuIndexPage() {
             {SIXTY.filter((c) => c[0] === s).map((c) => (
               <li key={c}>
                 <a href={href(iljuPath(c))} className="card flex h-full gap-3 !p-4 text-ink no-underline hover:-translate-y-0.5">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[16px] font-extrabold" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[c[0] as Stem]]})` }}>{c}</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[16px] font-extrabold" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[c[0] as Stem]]}-deep)` }}>{c}</span>
                   <span>
                     <span className="block text-[17px] font-extrabold">{c}일주</span>
                     <span className="mt-0.5 block text-[14.5px] text-ink-2">{data.ilju[c].modeA.title}</span>
@@ -253,9 +253,9 @@ export function IljuPage({ code }: { code: string }) {
       </div>
       <div className="only-b">
         <aside className="mt-4 rounded-[22px] border border-cheong/35 bg-cheong-soft p-5">
-          <h2 className="m-0 text-[15px] font-extrabold text-cheong">가장 큰 강점</h2>
+          <h2 className="m-0 text-[15px] font-extrabold text-cheong-deep">가장 큰 강점</h2>
           <p className="m-0 mt-1 text-[17px] font-semibold">{e.modeB.strength}</p>
-          <h2 className="m-0 mt-4 text-[15px] font-extrabold text-cheong">지금 할 수 있는 작은 행동</h2>
+          <h2 className="m-0 mt-4 text-[15px] font-extrabold text-cheong-deep">지금 할 수 있는 작은 행동</h2>
           <p className="m-0 mt-1 text-[17px] font-semibold">{e.modeB.action}</p>
           <p className="h-serif m-0 mt-4 text-[19px] font-black text-cheong">“{e.modeB.cheerLine}”</p>
         </aside>
@@ -273,7 +273,7 @@ export function IljuPage({ code }: { code: string }) {
             <p className="m-0 mt-2 text-[15.5px] text-ink-2">{e.luckyItem.why}</p>
           </article>
           <article className="card">
-            <p className="m-0 text-[14px] font-bold text-cheong-deep">오늘 하면 좋은 행동</p>
+            <p className="m-0 text-[14px] font-bold text-ink-2">오늘 하면 좋은 행동</p>
             <p className="m-0 mt-1 text-[21px] font-extrabold">{e.goodAction.action}</p>
             <p className="m-0 mt-2 text-[15.5px] text-ink-2">{e.goodAction.why}</p>
           </article>
@@ -440,7 +440,7 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
           {iljus.map((c) => (
             <li key={c}>
               <a href={href(iljuPath(c))} className="card flex h-full gap-3 !p-4 text-ink no-underline hover:-translate-y-0.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[16px] font-extrabold" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[c[0] as Stem]]})` }}>{c}</span>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-[16px] font-extrabold" style={{ color: `var(--${ELEMENT_VAR[STEM_ELEMENT[c[0] as Stem]]}-deep)` }}>{c}</span>
                 <span>
                   <span className="block text-[17px] font-extrabold">{c}일주</span>
                   <span className="mt-0.5 block text-[14.5px] text-ink-2">{data.ilju[c].modeB.title}</span>

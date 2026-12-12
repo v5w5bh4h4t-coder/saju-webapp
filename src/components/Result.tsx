@@ -129,10 +129,10 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
       {/* 2. 질문형 카드 */}
       {ex && (
         <article className={`mt-4 rounded-[24px] p-6 sm:p-7 ${A ? 'bg-ink text-white' : 'bg-cheong-soft text-ink'}`}>
-          <p className={`m-0 text-[14px] font-bold ${A ? 'text-white/70' : 'text-cheong'}`}>Q. 나한테 묻는 질문</p>
+          <p className={`m-0 text-[14px] font-bold ${A ? 'text-white/70' : 'text-cheong-deep'}`}>Q. 나한테 묻는 질문</p>
           <p className="m-0 mt-2 text-[22px] leading-snug font-extrabold tracking-[-0.03em]">{ex.questionCard}</p>
           <p className={`m-0 mt-4 border-t pt-4 text-[16px] leading-relaxed ${A ? 'border-white/15 text-white/90' : 'border-cheong/20 text-ink-2'}`}>
-            <b className={A ? 'text-white' : 'text-cheong'}>A.</b> {A ? reading.modeA.caution : reading.modeB.strength}
+            <b className={A ? 'text-white' : 'text-cheong-deep'}>A.</b> {A ? reading.modeA.caution : reading.modeB.strength}
           </p>
         </article>
       )}
@@ -164,7 +164,7 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
               <p className="m-0 mt-2 text-[15.5px] text-ink-2">{ex.luckyItem.why}</p>
             </article>
             <article className="card">
-              <p className="m-0 text-[14px] font-bold text-cheong-deep">오늘 하면 좋은 행동</p>
+              <p className={`m-0 text-[14px] font-bold ${A ? 'text-ju-deep' : 'text-cheong-deep'}`}>오늘 하면 좋은 행동</p>
               <p className="m-0 mt-1 text-[22px] font-extrabold tracking-[-0.03em]">{ex.goodAction.action}</p>
               <p className="m-0 mt-2 text-[15.5px] text-ink-2">{ex.goodAction.why}</p>
             </article>
@@ -272,9 +272,9 @@ const scoreOf = (scores: ScoreItem[] | null, k: ScoreItem['key']) => scores?.fin
 
 const TONE: Record<string, { bg: string; fg: string }> = {
   ink: { bg: 'bg-paper-2', fg: 'text-ink' },
-  love: { bg: 'bg-love-soft', fg: 'text-love' },
-  hwang: { bg: 'bg-hwang-soft', fg: 'text-hwang' },
-  teal: { bg: 'bg-teal-soft', fg: 'text-teal' },
+  love: { bg: 'bg-love-soft', fg: 'text-love-deep' },
+  hwang: { bg: 'bg-hwang-soft', fg: 'text-hwang-deep' },
+  teal: { bg: 'bg-teal-soft', fg: 'text-teal-deep' },
 };
 
 function SituationIcon({ icon }: { icon: 'me' | 'love' | 'money' | 'work' }) {
@@ -323,11 +323,11 @@ function Callout({ tone, items, footer }: { tone: 'ju' | 'cheong'; items: [strin
     <aside className={`mt-4 rounded-[24px] p-6 ${cls}`}>
       {items.map(([h, t], i) => (
         <div key={h} className={i ? 'mt-5' : ''}>
-          <h3 className={`m-0 text-[15px] font-bold ${tone === 'ju' ? 'text-ju-deep' : 'text-cheong'}`}>{h}</h3>
+          <h3 className={`m-0 text-[15px] font-bold ${tone === 'ju' ? 'text-ju-deep' : 'text-cheong-deep'}`}>{h}</h3>
           <p className="m-0 mt-1 text-[17px] font-semibold">{t}</p>
         </div>
       ))}
-      {footer && <p className="m-0 mt-5 text-[19px] font-extrabold tracking-[-0.03em] text-cheong">“{footer}”</p>}
+      {footer && <p className="m-0 mt-5 text-[19px] font-extrabold tracking-[-0.03em] text-cheong-deep">“{footer}”</p>}
     </aside>
   );
 }
@@ -368,7 +368,7 @@ function DaeunCard({ r }: { r: SajuResult }) {
       <SectionHead kicker="대운 흐름" title="지금 내 대운은 어떤 흐름일까?"
         desc={`${full.luck.forward ? '순행' : '역행'} · 대운수 ${full.luck.startAge}세 · 만 ${full.age}세 기준`} />
       <div className="soft">
-        <p className="m-0 text-[15px] font-bold text-ink-2">현재 대운 · 일간과 <span className="text-ju">{d.relation}</span></p>
+        <p className="m-0 text-[15px] font-bold text-ink-2">현재 대운 · 일간과 <span className="text-ju-deep">{d.relation}</span></p>
         <p className="m-0 mt-1 text-[17px]">{intro} {d.text}</p>
         {d.next && (
           <p className="m-0 mt-3 border-t border-line pt-3 text-[16px] text-ink-2">
