@@ -462,22 +462,33 @@ export function TtiPage({ branch: b }: { branch: Branch }) {
 
 /* ---------- 칼럼 ---------- */
 
+const COLUMN_GROUPS = [
+  { title: '사주 기초', desc: '천간·지지와 오행부터 일주, 십신, 대운·세운, 사주를 현실에서 쓰는 법까지 순서대로 읽어요.', from: 0, to: 5 },
+  { title: '생활 속 사주', desc: '돈 버는 방식, 연애 스타일, 꿈해몽, 2027년 삼재, 궁합 좋은 일주처럼 궁금한 것부터 골라 읽어요.', from: 5, to: COLUMNS.length },
+];
+
 export function ColumnsIndexPage() {
   return (
     <Shell crumbs={[['columns/', '사주 칼럼']]}>
-      <PageTitle kicker="사주 기초 읽을거리" title="사주 칼럼 — 처음 읽는 사주 기초 5편"
-        lead="천간·지지와 오행부터 일주, 십신, 대운·세운, 그리고 사주를 현실에서 쓰는 법까지 순서대로 읽어 보세요." />
-      <ol className="m-0 mt-4 grid list-none gap-3 p-0">
-        {COLUMNS.map((c, i) => (
-          <li key={c.slug}>
-            <a href={href(columnPath(c.slug))} className="card block text-ink no-underline hover:-translate-y-0.5">
-              <p className="kicker m-0">칼럼 {i + 1}</p>
-              <h2 className="h-serif m-0 mt-1 text-[21px] leading-snug font-black">{c.title}</h2>
-              <p className="m-0 mt-2 text-[15.5px] text-ink-2">{c.desc}</p>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <PageTitle kicker="읽을거리" title={`사주 칼럼 ${COLUMNS.length}편 — 기초부터 돈·연애·꿈해몽·궁합까지`}
+        lead="처음이라면 사주 기초 5편을 순서대로, 궁금한 주제가 있다면 생활 속 사주에서 골라 읽어 보세요." />
+      {COLUMN_GROUPS.map((g) => (
+        <section key={g.title} className="mt-8" aria-labelledby={`cg-${g.from}`}>
+          <h2 id={`cg-${g.from}`} className="m-0 text-[19px] font-extrabold">{g.title}</h2>
+          <p className="m-0 mt-1 text-[15px] text-muted">{g.desc}</p>
+          <ol className="m-0 mt-3 grid list-none gap-3 p-0" start={g.from + 1}>
+            {COLUMNS.slice(g.from, g.to).map((c, k) => (
+              <li key={c.slug}>
+                <a href={href(columnPath(c.slug))} className="card block text-ink no-underline hover:-translate-y-0.5">
+                  <p className="kicker m-0">칼럼 {g.from + k + 1}</p>
+                  <h3 className="h-serif m-0 mt-1 text-[21px] leading-snug font-black">{c.title}</h3>
+                  <p className="m-0 mt-2 text-[15.5px] text-ink-2">{c.desc}</p>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
       <Cta />
     </Shell>
   );

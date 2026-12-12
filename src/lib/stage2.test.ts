@@ -40,7 +40,7 @@ describe('newyear', () => {
 });
 
 describe('content', () => {
-  it('칼럼 1,500~2,500자, FAQ 3~5개, 관련 칼럼 2개', () => {
+  it('칼럼 1,500~2,500자, FAQ 3~5개, 관련 칼럼 2개, 마지막 문장은 무료 사주 안내', () => {
     for (const c of COLUMNS) {
       const len = c.sections.flatMap((s) => s.paras).join('').length;
       expect(len, c.slug).toBeGreaterThanOrEqual(1500);
@@ -48,6 +48,10 @@ describe('content', () => {
       expect(c.faq.length).toBeGreaterThanOrEqual(3);
       expect(c.faq.length).toBeLessThanOrEqual(5);
       expect(c.related).toHaveLength(2);
+      for (const r of c.related) expect(COLUMNS.some((o) => o.slug === r), `${c.slug} → ${r}`).toBe(true);
+      const lastParas = c.sections[c.sections.length - 1].paras;
+      const last = lastParas[lastParas.length - 1];
+      expect(last, c.slug).toMatch(/아래.*(링크|무료 사주)/);
     }
   });
   it('슬러그 유일', () => {
