@@ -5,7 +5,7 @@ import { BRANCH_ANIMAL, BRANCH_HANJA, STEM_HANJA } from '../lib/constants';
 import { ELEMENT_STATE_LABEL, loadSajuData, matchReading, tenGodBody, type Mode } from '../lib/match';
 import { computeNewYear, YEAR, YEAR_CODE, YEAR_HANJA, type NewYearReading } from '../lib/newyear';
 import type { SajuResult } from '../lib/saju';
-import { copyText } from '../lib/share';
+import { SITE_TAG, copyText, sharePageUrl } from '../lib/share';
 import { iljuPath } from '../lib/slugs';
 import { SajuForm } from './SajuForm';
 import { ScoreDial } from './TodayHero';
@@ -36,8 +36,8 @@ export function NewYearApp() {
 function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: NewYearReading; mode: Mode; setMode: (m: Mode) => void; toast: (m: string) => void }) {
   const reading = matchReading(r);
   const A = reading.modeA, B = reading.modeB;
-  const shareText = `내 ${YEAR} 신년운세 참고 점수는 ${ny.score}점. ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 ${ny.stemTenGod}의 해. #${YEAR}신년운세 #무료사주 #${r.ilju}사주`;
-  const pageUrl = typeof location !== 'undefined' ? location.origin + location.pathname : '';
+  const shareText = `내 ${YEAR} 신년운세 참고 점수는 ${ny.score}점. ${YEAR_CODE}년은 ${r.ilju}일주인 나에게 ${ny.stemTenGod}의 해. #${YEAR}신년운세 #무료사주 ${SITE_TAG} #${r.ilju}사주`;
+  const pageUrl = sharePageUrl(`${YEAR}/`);
 
   async function share() {
     if (navigator.share) {

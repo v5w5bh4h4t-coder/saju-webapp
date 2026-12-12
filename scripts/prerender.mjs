@@ -1,6 +1,7 @@
 /**
  * 정적 페이지 생성: dist-ssr/render.js(SSR 빌드)로 HTML을 만들어 dist/에 쓴다.
- * 함께 만드는 것: sitemap.xml, robots.txt, 메인 index.html의 canonical.
+ * 함께 만드는 것: sitemap.xml, robots.txt, 메인 index.html의 canonical, (자체 도메인이면) CNAME.
+ * 주소·GA·AdSense 값은 site.config.json에서 온다 (scripts/site.mjs).
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,9 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const dist = join(root, 'dist');
-const BASE = process.env.BASE_PATH || '/';
-const SITE_URL = process.env.VITE_SITE_URL || 'https://v5w5bh4h4t-coder.github.io/saju-webapp/';
-const ADSENSE = 'ca-pub-2750000457808966';
+import { BASE_PATH as BASE, CUSTOM_DOMAIN, SITE_URL, headTags } from './site.mjs';
 
 const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'));
 const mainEntry = manifest['index.html'];
@@ -68,7 +67,7 @@ function htmlDoc(p) {
 <link rel="apple-touch-icon" href="${asset('apple-touch-icon.png')}">
 <link rel="manifest" href="${asset('site.webmanifest')}">
 ${cssFiles.map((c) => `<link rel="stylesheet" href="${asset(c)}">`).join('\n')}
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
+${headTags()}
 ${p.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
@@ -120,6 +119,8 @@ ${urls.map((u) => `  <url><loc>${urlOf(u.path)}</loc><lastmod>${today}</lastmod>
 `);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 writeFileSync(join(dist, '.nojekyll'), '');
+// 자체 도메인(예: yangmyeonsaju.kr)이면 GitHub Pages가 읽는 CNAME도 같이 만든다
+if (CUSTOM_DOMAIN) writeFileSync(join(dist, 'CNAME'), `${CUSTOM_DOMAIN}\n`);
 rmSync(join(dist, '.vite'), { recursive: true, force: true });
 if (existsSync(join(root, 'dist-ssr'))) rmSync(join(root, 'dist-ssr'), { recursive: true });
 console.log(`prerendered ${pages.length + 1} pages → dist/ (base ${BASE}, site ${SITE_URL})`);

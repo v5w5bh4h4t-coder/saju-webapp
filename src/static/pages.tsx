@@ -561,19 +561,23 @@ export function AboutPage() {
 export function PrivacyPage() {
   return (
     <Shell crumbs={[['privacy/', '개인정보처리방침']]}>
-      <PageTitle kicker="Privacy" title="개인정보처리방침" lead={`시행일: ${NEW_YEAR - 1}년 12월 11일`} />
+      <PageTitle kicker="Privacy" title="개인정보처리방침" lead={`시행일: ${NEW_YEAR - 1}년 12월 12일`} />
       <Prose>
         <h2>1. 수집하는 개인정보</h2>
-        <p>{SITE_NAME}(이하 &quot;사이트&quot;)는 회원가입이 없으며 이름, 연락처 등 개인정보를 수집하지 않습니다.</p>
+        <p>{SITE_NAME}(이하 &quot;사이트&quot;)는 회원가입이 없으며 이름, 연락처 등 개인정보를 수집하지 않습니다. 다만 방문 통계와 광고를 위해 아래 3·4항의 Google 서비스가 쿠키 등으로 방문 정보를 자동 수집할 수 있습니다.</p>
         <h2>2. 생년월일 처리 방식</h2>
         <p>생년월일, 태어난 시간, 성별(궁합의 상대방 생년월일 포함)은 이용자의 브라우저 안에서만 계산에 사용됩니다. 이 정보는 서버로 전송되지 않으며, 쿠키나 브라우저 저장소(localStorage 등)에도 저장되지 않습니다. 페이지를 닫으면 사라집니다. 결과 공유 링크에는 일주(예: 갑자) 두 글자와 풀이 모드만 담기며 생년월일은 포함되지 않습니다.</p>
         <h2>3. 광고와 쿠키</h2>
         <p>사이트는 운영비 마련을 위해 Google AdSense 광고를 게재합니다. Google을 비롯한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 제공할 수 있습니다. 이용자는 <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있으며, Google의 광고 쿠키 사용에 관한 자세한 내용은 <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer" target="_blank">Google 광고 정책</a>에서 확인할 수 있습니다.</p>
-        <h2>4. 외부 리소스</h2>
-        <p>사이트 글꼴(Pretendard)은 사이트 서버에서 직접 제공하며 외부 글꼴 서비스를 쓰지 않습니다. 광고 스크립트(Google AdSense) 외에 생년월일 등 입력 정보를 외부로 전달하는 리소스는 없습니다.</p>
-        <h2>5. 문의</h2>
+        <h2>4. 방문 통계 (Google Analytics)</h2>
+        <p>사이트는 어떤 페이지가 많이 읽히는지 등 방문 통계를 파악해 서비스를 개선하려고 Google LLC의 Google Analytics 4를 사용합니다. Google Analytics는 쿠키(_ga 등)를 이용해 방문한 페이지 주소, 유입 경로, 브라우저·기기 종류, 화면 크기, 대략적인 지역(국가·도시 수준), 방문 시각 같은 정보를 수집하며, 이 정보는 개인을 식별하지 않는 통계 형태로만 확인합니다. IP 주소는 Google Analytics 4에서 저장되지 않습니다.</p>
+        <p>생년월일, 태어난 시간, 성별 등 이용자가 입력한 값은 Google Analytics로 보내지 않습니다. 사이트 주소에도 입력값이 들어가지 않으므로(공유 링크에는 일주 두 글자와 풀이 모드만 담김) 페이지 주소를 통해 입력값이 전달되는 일도 없습니다.</p>
+        <p>수집된 정보는 Google Analytics의 데이터 보관 기간 설정에 따라 보관된 뒤 삭제됩니다. 통계 수집을 원하지 않으면 브라우저 설정에서 쿠키를 차단하거나 <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer" target="_blank">Google Analytics 차단 브라우저 부가기능</a>을 설치하면 됩니다. Google의 정보 처리 방식은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">Google 파트너 사이트 데이터 사용 안내</a>에서 확인할 수 있습니다.</p>
+        <h2>5. 외부 리소스</h2>
+        <p>사이트 글꼴(Pretendard)은 사이트 서버에서 직접 제공하며 외부 글꼴 서비스를 쓰지 않습니다. 사이트가 불러오는 외부 스크립트는 광고(Google AdSense)와 방문 통계(Google Analytics)뿐이며, 이 스크립트를 포함해 생년월일 등 입력 정보를 외부로 전달하는 리소스는 없습니다.</p>
+        <h2>6. 문의</h2>
         <p>개인정보 관련 문의는 <a href={href('contact/')}>문의 페이지</a>를 이용해 주세요.</p>
-        <h2>6. 변경</h2>
+        <h2>7. 변경</h2>
         <p>이 방침이 바뀌는 경우 이 페이지에 시행일과 함께 공지합니다.</p>
       </Prose>
     </Shell>

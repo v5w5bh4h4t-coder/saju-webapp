@@ -3523,12 +3523,12 @@
  "note": "풀이 텍스트는 이 JSON에 있는 것만 사용한다. 없는 일주는 templates.iljuFallback을 사용한다. 새로 지어내지 않는다.",
  "shareCards": {
   "modeA": {
-   "kakao": "[무료 사주 결과]\n내 일주: {일주} ({일간} {오행})\n{shareLine}\n👉 {siteUrl}?ilju={일주}",
-   "x": "내 일주는 {일주}({일간} {오행}). {shareLine} #무료사주 #팩폭사주 #{일주}사주"
+   "kakao": "[양면사주 · 무료 사주 결과]\n내 일주: {일주} ({일간} {오행})\n{shareLine}\n👉 {siteUrl}?ilju={일주}",
+   "x": "내 일주는 {일주}({일간} {오행}). {shareLine} #무료사주 #양면사주 #{일주}사주"
   },
   "modeB": {
-   "kakao": "[무료 사주 결과]\n내 일주: {일주} ({일간} {오행})\n{shareLine}\n👉 {siteUrl}?ilju={일주}",
-   "x": "내 일주는 {일주}({일간} {오행}). {shareLine} #무료사주 #내편사주 #{일주}사주"
+   "kakao": "[양면사주 · 무료 사주 결과]\n내 일주: {일주} ({일간} {오행})\n{shareLine}\n👉 {siteUrl}?ilju={일주}",
+   "x": "내 일주는 {일주}({일간} {오행}). {shareLine} #무료사주 #양면사주 #{일주}사주"
   }
  },
  "templates": {

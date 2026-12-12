@@ -3,9 +3,9 @@ import { MODE_NAME, NEW_YEAR, href } from '../config';
 import type { Mode } from '../lib/match';
 import { LOTTO_DISCLAIMER, ballTone, luckyNumbers } from '../lib/lotto';
 import type { SajuResult } from '../lib/saju';
-import { shareOrCopy, xIntentUrl } from '../lib/share';
+import { SITE_TAG, sharePageUrl, shareOrCopy, xIntentUrl } from '../lib/share';
 import { SIGNS, signOf, todayZodiacLine, zodiacPath } from '../lib/zodiac';
-import { dateKeyOf } from './TodayHero';
+import { dateKeyOf } from '../lib/today';
 import { SectionHead } from './ui';
 
 export const MODE_DESC: Record<Mode, string> = {
@@ -102,8 +102,8 @@ export function ZodiacTodayCard({ result, date }: { result: SajuResult | null; d
 /** 이번 주 행운 번호 — 재미용 */
 export function LottoCard({ result, date, toast }: { result: SajuResult | null; date: Date; toast: (m: string) => void }) {
   const lotto = result ? luckyNumbers(result, date) : null;
-  const shareText = lotto ? `이번 주 내 행운 번호는 ${lotto.numbers.join(', ')} 🍀 (재미로 보는 번호예요) #양면사주 #행운번호` : '';
-  const pageUrl = typeof location !== 'undefined' ? location.origin + href('') : '';
+  const shareText = lotto ? `이번 주 내 행운 번호는 ${lotto.numbers.join(', ')} 🍀 (재미로 보는 번호예요) ${SITE_TAG} #행운번호` : '';
+  const pageUrl = sharePageUrl('');
   return (
     <section aria-labelledby="lotto-title" className="py-3">
       <div className="card">

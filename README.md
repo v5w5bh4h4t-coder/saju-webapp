@@ -21,10 +21,30 @@ npm run build    # dist/ 정적 빌드 + 정적 페이지 100개 생성 (GitHub 
 
 - **GitHub Pages**: `.github/workflows/deploy.yml` — `main`에 푸시하면 자동 배포.
   처음 한 번 저장소 Settings → Pages → Source를 **GitHub Actions**로 바꿔야 한다.
-- **Cloudflare Pages**: 빌드 명령 `npm run build`, 출력 폴더 `dist`, 환경변수 `VITE_SITE_URL=https://도메인/`.
-- 커스텀 도메인을 쓰면 `BASE_PATH=/`, `VITE_SITE_URL=https://도메인/`으로 빌드한다 (AdSense ads.txt는 도메인 루트에 있어야 함).
+- **Cloudflare Pages**: 빌드 명령 `npm run build`, 출력 폴더 `dist`. 환경변수는 필요 없다.
 
-## 설정 (`src/config.ts`)
+## 사이트 주소 · GA · AdSense (`site.config.json` — 여기 한 곳만 고친다)
+
+```json
+{
+  "SITE_URL": "https://v5w5bh4h4t-coder.github.io/saju-webapp/",
+  "GA_MEASUREMENT_ID": "",
+  "ADSENSE_CLIENT": "ca-pub-2750000457808966"
+}
+```
+
+- `SITE_URL` — 정식 주소(끝에 `/`). canonical, og:url·og:image, sitemap.xml, robots.txt, 공유 링크(X·카톡·행운 번호·궁합·신년운세)가 모두 이 값으로 만들어진다.
+  배포 경로(vite `base`)도 주소의 경로 부분에서 자동으로 정해진다 (`…/saju-webapp/` → `/saju-webapp/`, 도메인 루트 → `/`).
+- `GA_MEASUREMENT_ID` — Google Analytics 4 측정 ID(`G-XXXXXXXXXX`). **비어 있으면 GA 태그를 넣지 않는다.** 넣으면 모든 페이지 `<head>`에 gtag가 들어간다.
+- `ADSENSE_CLIENT` — AdSense 게시자 ID.
+
+**yangmyeonsaju.kr로 옮길 때**: `SITE_URL`을 `"https://yangmyeonsaju.kr/"`로 바꾸고 `main`에 푸시하면 끝.
+빌드가 `dist/CNAME`도 자동으로 만든다. 그 밖에 할 일은 코드 밖의 설정뿐이다 —
+저장소 Settings → Pages → Custom domain에 도메인 입력, DNS 연결, `public/ads.txt`가 도메인 루트(`https://yangmyeonsaju.kr/ads.txt`)에서 열리는지 확인, Search Console·AdSense 사이트 목록에 새 도메인 추가.
+
+임시로 다른 주소로 빌드할 때만 환경변수 `SITE_URL=https://…/ npm run build`로 덮어쓸 수 있다.
+
+## 그 밖의 설정 (`src/config.ts`)
 
 - `AD_SLOTS` — AdSense 광고 단위 ID (비어 있으면 해당 자리는 숨김, 자동 광고는 스크립트가 배치)
 - `CONTACT_EMAIL` — 문의 이메일 (**현재 비어 있음** — 운영자가 직접 넣기. 비어 있으면 GitHub 이슈 링크로 안내)

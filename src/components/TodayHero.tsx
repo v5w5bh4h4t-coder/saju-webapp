@@ -7,9 +7,7 @@ import { ElementChip } from './ui';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
-export function dateKeyOf(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+import { dateKeyOf } from '../lib/today';
 
 /** 홈 첫 화면: 오늘의 운세 + 오늘 점수 크게. 생년월일이 없으면 짧은 입력 폼을 같이 보여 준다. */
 export function TodayHero({

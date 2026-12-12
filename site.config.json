@@ -1,0 +1,6 @@
+{
+  "$comment": "사이트 전체 설정은 이 파일 한 곳에서만 고친다. SITE_URL을 바꾸면 canonical·sitemap·robots·OG 이미지·공유 링크·배포 경로(base)가 모두 따라 바뀐다. 커스텀 도메인(예: https://yangmyeonsaju.kr/)이면 CNAME 파일도 빌드 때 자동으로 만들어진다. GA_MEASUREMENT_ID가 비어 있으면 Google Analytics 태그를 넣지 않는다.",
+  "SITE_URL": "https://v5w5bh4h4t-coder.github.io/saju-webapp/",
+  "GA_MEASUREMENT_ID": "",
+  "ADSENSE_CLIENT": "ca-pub-2750000457808966"
+}

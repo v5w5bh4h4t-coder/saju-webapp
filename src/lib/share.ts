@@ -2,7 +2,7 @@
  * 공유 문구 — 명세 5절. shareCards 포맷 + 일주 데이터의 shareLine을 그대로 쓴다.
  * URL에는 일주 코드와 모드만 넣는다 (saju/?ilju=갑자&mode=A). 생년월일은 절대 넣지 않는다.
  */
-import { href } from '../config';
+import { SITE_NAME, absUrl } from '../config';
 import { sajuData, type Mode, type Reading } from './match';
 import type { SajuResult } from './saju';
 
@@ -26,12 +26,12 @@ export function shareTexts(r: SajuResult, reading: Reading, mode: Mode, siteUrl:
   const m = mode === 'A' ? reading.modeA : reading.modeB;
   const card = sajuData().shareCards[mode === 'A' ? 'modeA' : 'modeB'];
   const core = shareCore(m.shareLine);
-  // 데이터의 '#팩폭사주' 해시태그는 사이트 이름(양면사주)으로 바꿔 쓴다
-  const rename = (t: string) => t.replace(/#팩폭사주/g, '#양면사주');
+  // 옛 이름 해시태그가 데이터에 남아 있어도 사이트 이름(양면사주)으로 바꿔 쓴다
+  const rename = (t: string) => t.replace(/#(팩폭사주|내편사주)/g, SITE_TAG);
   const x = rename(fillCard(card.x, r, core, siteUrl)).replace(/\s{2,}/g, ' ');
   const kakao = rename(fillCard(card.kakao, r, core, siteUrl)).replace(`?ilju=${r.ilju}`, `?ilju=${encodeURIComponent(r.ilju)}&mode=${mode}`);
   const url = shareUrl(r.ilju, siteUrl, mode);
-  const tags = mode === 'A' ? `#무료사주 #양면사주 #${r.ilju}사주` : `#무료사주 #내편사주 #${r.ilju}사주`;
+  const tags = `#무료사주 ${SITE_TAG} #${r.ilju}사주`;
   return { x, kakao, url, core, tags, xIntent: xIntentUrl(x, url) };
 }
 
@@ -39,17 +39,17 @@ export function shareUrl(ilju: string, siteUrl: string, mode?: 'A' | 'B') {
   return `${siteUrl}?ilju=${encodeURIComponent(ilju)}${mode ? `&mode=${mode}` : ''}`;
 }
 
-/** 현재 페이지의 쿼리·해시를 뺀 주소 */
-export function currentSiteUrl(): string {
-  if (typeof location === 'undefined') return 'https://example.com/';
-  return location.origin + location.pathname;
-}
+/** 모든 공유 문구에 붙이는 사이트 해시태그 */
+export const SITE_TAG = `#${SITE_NAME}`;
+
+/**
+ * 공유 링크는 지금 열린 주소(로컬·미리보기)가 아니라 site.config.json의 정식 주소로 만든다.
+ * path는 사이트 안 경로 ('saju/', 'gunghap/' …)
+ */
+export const sharePageUrl = (path = '') => absUrl(path);
 
 /** 사주 페이지 주소 (공유 링크의 기준) */
-export function sajuPageUrl(): string {
-  if (typeof location === 'undefined') return 'https://example.com/saju/';
-  return location.origin + href('saju/');
-}
+export const sajuPageUrl = () => sharePageUrl('saju/');
 
 /** 공유 버튼 공통: navigator.share → 안 되면 클립보드 복사 */
 export async function shareOrCopy(title: string, text: string, toast: (m: string) => void, url?: string) {

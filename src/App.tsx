@@ -7,6 +7,7 @@ import { SajuForm } from './components/SajuForm';
 import { TodayHero } from './components/TodayHero';
 import { AdSlot, useToast } from './components/ui';
 import { isDataReady, loadSajuData, matchReading, type Mode } from './lib/match';
+import { useToday } from './lib/today';
 import { iljuOnlyResult, isValidIlju, todayPillar, type BirthInput, type SajuResult } from './lib/saju';
 
 type Route = 'home' | 'saju';
@@ -49,7 +50,7 @@ export default function App() {
   const [result, setResult] = useState<SajuResult | null>(init.shared);
   const [ready, setReady] = useState(isDataReady);
   const toast = useToast();
-  const date = useMemo(() => new Date(), []);
+  const date = useToday(); // 자정이 지나면 바뀐다 → 오늘의 운세·별자리·행운 번호 다시 계산
   const today = useMemo(() => todayPillar(date), [date]);
 
   useEffect(() => {

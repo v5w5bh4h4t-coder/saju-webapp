@@ -3,7 +3,7 @@ import { MODE_NAME } from '../config';
 import { computeGunghap, gunghapLine, type GunghapResult } from '../lib/gunghap';
 import type { Mode } from '../lib/match';
 import { calculateSaju, InputError, type Calendar, type SajuResult } from '../lib/saju';
-import { shareOrCopy, xIntentUrl } from '../lib/share';
+import { SITE_TAG, sharePageUrl, shareOrCopy, xIntentUrl } from '../lib/share';
 import { ScoreDial } from './TodayHero';
 import { useToast } from './ui';
 
@@ -58,8 +58,8 @@ export function GunghapApp() {
     }
   }
 
-  const pageUrl = typeof location !== 'undefined' ? location.origin + location.pathname : '';
-  const shareText = out ? `우리 궁합 ${out.g.score}점이야 💞 (${out.a.ilju}일주 × ${out.b.ilju}일주) 너도 무료로 봐 봐! #궁합 #양면사주` : '';
+  const pageUrl = sharePageUrl('gunghap/');
+  const shareText = out ? `우리 궁합 ${out.g.score}점이야 💞 (${out.a.ilju}일주 × ${out.b.ilju}일주) 너도 무료로 봐 봐! #궁합 ${SITE_TAG}` : '';
 
   return (
     <>
