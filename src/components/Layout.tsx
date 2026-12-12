@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NEW_YEAR, SITE_NAME, href } from '../config';
+import { CONTACT_EMAIL, NEW_YEAR, SITE_NAME, href } from '../config';
 import { COLUMNS, columnPath } from '../content/columns';
 import { DISCLAIMER } from './disclaimer';
 import { SectionHead } from './ui';
@@ -141,7 +141,10 @@ export function Footer() {
         <p className="m-0 mt-5">{DISCLAIMER}</p>
         <p className="m-0 mt-1">생년월일은 브라우저 안에서만 계산하고, 서버로 보내거나 저장하지 않아요. 회원가입도 없어요.</p>
         <p className="m-0 mt-1">만세력 계산: manseryeok (한국천문연구원 KASI 정본 데이터 기반, MIT License)</p>
-        <p className="m-0 mt-4">© {NEW_YEAR - 1} {SITE_NAME}</p>
+        {CONTACT_EMAIL && (
+          <p className="m-0 mt-4">문의 <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-ink-2 hover:underline">{CONTACT_EMAIL}</a></p>
+        )}
+        <p className={`m-0 ${CONTACT_EMAIL ? 'mt-1' : 'mt-4'}`}>© {NEW_YEAR - 1} {SITE_NAME}</p>
       </div>
     </footer>
   );
