@@ -107,19 +107,23 @@ export function TabBar({ current }: { current?: TabKey }) {
   );
 }
 
+/** 홈에는 최근 칼럼 6편만, 나머지는 칼럼 목록에서 */
+const HOME_COLUMNS = COLUMNS.slice(-6).reverse();
+
 export function Columns() {
   return (
     <section id="sec-columns" aria-labelledby="col-title" className="py-6">
       <SectionHead kicker="읽을거리" title="알고 보면 더 재밌는 사주" id="col-title" />
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
-        {COLUMNS.map((c, i) => (
+        {HOME_COLUMNS.map((c) => (
           <a key={c.slug} href={href(columnPath(c.slug))} className="card block w-[78%] shrink-0 snap-start text-ink no-underline transition hover:-translate-y-0.5 sm:w-auto">
-            <p className="m-0 text-[13px] font-bold text-muted">칼럼 {i + 1}</p>
+            <p className="m-0 text-[13px] font-bold text-muted">칼럼 {COLUMNS.indexOf(c) + 1}</p>
             <h3 className="m-0 mt-1 text-[19px] leading-snug font-bold">{c.title}</h3>
             <p className="m-0 mt-2 line-clamp-2 text-[15px] text-ink-2">{c.desc}</p>
           </a>
         ))}
       </div>
+      <a href={href('columns/')} className="mt-3 inline-block text-[15px] font-bold text-ink no-underline hover:underline">칼럼 {COLUMNS.length}편 전체 보기 →</a>
     </section>
   );
 }

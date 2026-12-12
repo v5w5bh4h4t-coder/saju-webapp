@@ -85,8 +85,8 @@ export async function renderAll(): Promise<StaticPage[]> {
       <TtiPage branch={b} />, { priority: 0.8, jsonLd: [crumbLd([['tti/', '띠별 운세'], [ttiPath(b), `${a}띠`]])] }));
   }
 
-  pages.push(page('columns/', `사주 칼럼 — 사주 기초 5편 | ${SITE_NAME}`,
-    '천간·지지·오행, 일주, 십신, 대운·세운, 사주와 현실까지 처음 읽는 사주 기초 칼럼 5편.',
+  pages.push(page('columns/', `사주 칼럼 — 사주 기초부터 돈·연애·꿈해몽·궁합까지 | ${SITE_NAME}`,
+    '천간·지지·오행, 일주, 십신, 대운·세운 같은 사주 기초 5편과 일주로 보는 돈·연애, 꿈해몽 베스트 10, 2027년 삼재, 궁합 좋은 일주까지 사주 칼럼 10편.',
     <ColumnsIndexPage />, { priority: 0.6, jsonLd: [crumbLd([['columns/', '사주 칼럼']])] }));
   for (const col of COLUMNS) {
     pages.push(page(columnPath(col.slug), `${col.title} | ${SITE_NAME}`, col.desc, <ColumnPage col={col} />, {
