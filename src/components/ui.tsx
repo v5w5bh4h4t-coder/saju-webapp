@@ -18,9 +18,9 @@ export function ElementChip({ el, size = 'md' }: { el: Element; size?: 'md' | 'l
 
 export function SectionHead({ kicker, title, desc, id }: { kicker?: string; title: string; desc?: ReactNode; id?: string }) {
   return (
-    <header className="mb-4" id={id}>
+    <header className="mb-5" id={id}>
       {kicker && <p className="kicker m-0">{kicker}</p>}
-      <h2 className="h-serif m-0 mt-1 text-[24px] leading-snug font-black sm:text-[28px]">{title}</h2>
+      <h2 className="m-0 mt-1 text-[24px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[28px]">{title}</h2>
       {desc && <p className="m-0 mt-1.5 text-[15px] text-muted">{desc}</p>}
     </header>
   );
@@ -47,7 +47,7 @@ export function AdSlot({ slot, label, isStatic = false }: { slot: AdSlotName; la
     return (
       <aside className="ad-slot my-6" aria-label="광고">
         <div className="mb-1 text-center text-[12px] font-semibold tracking-widest text-muted">광고</div>
-        <div className={`flex items-center justify-center rounded-2xl border-[1.5px] border-dashed border-line bg-paper-2/50 text-[13px] text-muted ${size}`}>{label}</div>
+        <div className={`flex items-center justify-center rounded-2xl border-[1.5px] border-dashed border-line bg-paper-2 text-[13px] text-muted ${size}`}>{label}</div>
       </aside>
     );
   }
@@ -74,9 +74,9 @@ export function useToast() {
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-none fixed inset-x-0 bottom-[calc(20px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 transition-all ${msg ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
+      className={`pointer-events-none fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom))] z-50 md:bottom-6 flex justify-center px-4 transition-all ${msg ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
     >
-      <div className="rounded-2xl bg-ink px-5 py-3 text-[15px] font-semibold text-paper shadow-lg">{msg}</div>
+      <div className="rounded-2xl bg-ink px-5 py-3 text-[15px] font-semibold text-white shadow-lg">{msg}</div>
     </div>
   );
   return { show, node };

@@ -8,7 +8,7 @@ import { currentDaeun, elementRelation, type DaeunRelation, type FullSaju, type 
 import { STEM_ELEMENT } from './constants';
 import { weakestElement } from './match';
 
-export type ScoreKey = 'total' | 'wealth' | 'love' | 'career';
+export type ScoreKey = 'total' | 'wealth' | 'love' | 'career' | 'strength' | 'potential' | 'resilience';
 export interface ScoreItem { key: ScoreKey; label: string; value: number; basis: string[] }
 
 /** FNV-1a 32bit → [0,1) */
@@ -67,6 +67,71 @@ export function computeScores(r: SajuResult): ScoreItem[] | null {
     { key: 'love', label: '연애', value: clampScore(love), basis: [`재성·관성 ${jae + gwan}개`, balTxt, dwTxt] },
     { key: 'career', label: '직업', value: clampScore(career), basis: [`관성 ${gwan}개`, `인성 ${in_}개`, dwTxt] },
   ];
+}
+
+/** 직설 모드: 종합 + 재물·연애·직업 */
+export function scoresForModeA(r: SajuResult): ScoreItem[] | null {
+  return computeScores(r);
+}
+
+/**
+ * 응원 모드: 종합(같은 값) + 강점·잠재력·회복력.
+ * 기본 사주가 같으니 종합은 같고, 보여 주는 지표를 다르게 한다.
+ */
+export function scoresForModeB(r: SajuResult): ScoreItem[] | null {
+  const base = computeScores(r);
+  const full = r.full;
+  if (!base || !full) return null;
+  const bal = balance01(full.counts);
+  const { current } = currentDaeun(full);
+  const rel = elementRelation(r.dayElement, STEM_ELEMENT[current.pillar.heavenlyStem]);
+  const dw = RELATION_WEIGHT[rel];
+  const j = (k: string) => hash01(`${full.seedKey}|${r.ilju}|${k}`);
+  const bi = groupCount(full, '비겁'), in_ = groupCount(full, '인성');
+  const sik = groupCount(full, '식상'), jae = groupCount(full, '재성');
+  const self = full.counts[r.dayElement];
+
+  // 강점: 나를 받쳐 주는 힘(비겁·인성)과 일간 오행의 존재감
+  const strength = 0.35 * presence(Math.min(bi + in_, 2)) + 0.2 * presence(Math.min(self, 3)) + 0.2 * bal + 0.25 * j('strength');
+  // 잠재력: 밖으로 펼치는 힘(식상·재성)과 지금 대운의 도움
+  const potential = 0.3 * presence(sik) + 0.15 * presence(jae) + 0.3 * dw + 0.25 * j('potential');
+  // 회복력: 채워 주는 힘(인성)과 오행 균형
+  const resilience = 0.3 * presence(in_) + 0.3 * bal + 0.15 * dw + 0.25 * j('resilience');
+
+  const balTxt = `오행 균형 ${Math.round(bal * 100)}%`;
+  return [
+    base[0],
+    { key: 'strength', label: '강점', value: clampScore(strength), basis: [`비겁·인성 ${bi + in_}개`, `${r.dayElement} ${self}개`] },
+    { key: 'potential', label: '잠재력', value: clampScore(potential), basis: [`식상 ${sik}개`, `재성 ${jae}개`, `대운 ${current.korean}(${rel})`] },
+    { key: 'resilience', label: '회복력', value: clampScore(resilience), basis: [`인성 ${in_}개`, balTxt] },
+  ];
+}
+
+const MISSING_NOTE: Record<Element, string> = {
+  목: '새 일을 벌이는 힘이 약해서, 시작을 자꾸 미루기 쉬워요',
+  화: '표현이 적어서, 속마음이 상대에게 잘 안 전해지기 쉬워요',
+  토: '중심을 잡아 줄 기운이 적어서, 계획이 쉽게 흔들려요',
+  금: '끊고 정리하는 힘이 약해서, 결정을 미루기 쉬워요',
+  수: '쉬면서 생각을 정리하는 틈이 부족해서, 무리하기 쉬워요',
+};
+const EXCESS_NOTE: Record<Element, string> = {
+  목: '벌여 놓은 일이 많아져서, 마무리가 밀리기 쉬워요',
+  화: '감정이 빨리 달아올라서, 말이 앞서기 쉬워요',
+  토: '한번 정한 걸 잘 안 바꿔서, 고집으로 보이기 쉬워요',
+  금: '기준이 높아서, 나와 남을 몰아붙이기 쉬워요',
+  수: '생각이 많아져서, 걱정이 행동보다 앞서기 쉬워요',
+};
+
+/** 직설 모드 '주의 지표' 한 줄 — 비어 있는 오행 > 넘치는 오행 > 가장 낮은 지표 순 */
+export function cautionIndicator(r: SajuResult, scores: ScoreItem[]): string | null {
+  const full = r.full;
+  if (!full) return null;
+  const missing = ELEMENTS.find((e) => full.counts[e] === 0);
+  if (missing) return `${missing} 기운 0개 — ${MISSING_NOTE[missing]}.`;
+  const excess = [...ELEMENTS].sort((a, b) => full.counts[b] - full.counts[a])[0];
+  if (full.counts[excess] >= 4) return `${excess} 기운 ${full.counts[excess]}개 — ${EXCESS_NOTE[excess]}.`;
+  const low = scores.filter((s) => s.key !== 'total').sort((a, b) => a.value - b.value)[0];
+  return `${low.label} ${low.value}점 — 세 지표 중 가장 낮아요. 올해는 ${low.label} 쪽을 한 번 더 챙겨 보세요.`;
 }
 
 /** 오늘 점수 — 오늘 일진과 내 일간의 관계 + 부족한 오행 보충 여부. 날짜가 바뀌면 달라진다. */

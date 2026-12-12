@@ -17,6 +17,8 @@ export default defineConfig({
       input: {
         main: r('./index.html'),
         newyear: r('./src/newyear-main.tsx'),
+        gunghap: r('./src/gunghap-main.tsx'),
+        dream: r('./src/dream-main.tsx'),
       },
     },
   },

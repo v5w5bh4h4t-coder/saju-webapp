@@ -101,14 +101,15 @@ describe('share', () => {
         const s = shareTexts(r, rd, mode, SITE);
         expect(s.x.length, `${code}/${mode}: ${s.x}`).toBeLessThanOrEqual(120);
         expect(s.x.match(/내 일주는/g)!.length).toBe(1);
-        expect(s.kakao).toContain(`?ilju=${code}`);
+        expect(s.kakao).toContain(`?ilju=${encodeURIComponent(code)}&mode=${mode}`);
+        expect(s.x + s.kakao).not.toContain('팩폭');
       }
     }
   });
   it('공유 예시 포맷', () => {
     const r = iljuOnlyResult('갑자');
     expect(shareTexts(r, matchReading(r), 'A', SITE).x)
-      .toBe('내 일주는 갑자(갑목). 큰 나무는 혼자 자라지 않는다. 뿌리부터 챙겨라. #무료사주 #팩폭사주 #갑자사주');
+      .toBe('내 일주는 갑자(갑목). 큰 나무는 혼자 자라지 않는다. 뿌리부터 챙겨라. #무료사주 #양면사주 #갑자사주');
   });
   it('isValidIlju', () => {
     expect(isValidIlju('갑자')).toBe(true);
