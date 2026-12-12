@@ -5,6 +5,8 @@ import { matchReading, elementNotes, loadSajuData, sajuData } from './match';
 import { computeScores, computeTodayScore, iljuBaseScore } from './score';
 import { shareTexts } from './share';
 import { iljuSlug } from './slugs';
+import { highlightMonth, monthlyFortune, MONTH_PILLARS_2027 } from './monthly';
+import { MONTH_TEN_GOD } from '../content/monthly2027';
 import { SIXTY } from './constants';
 
 const TODAY = new Date(2026, 11, 11);
@@ -124,5 +126,39 @@ describe('share', () => {
   it('isValidIlju', () => {
     expect(isValidIlju('갑자')).toBe(true);
     expect(isValidIlju('갑축')).toBe(false);
+  });
+});
+
+describe('2027 월별 운세', () => {
+  it('월주·절기 시작일이 만세력과 같다', () => {
+    for (const m of MONTH_PILLARS_2027) {
+      const at = (day: number) => calculateFourPillars({ year: 2027, month: m.month, day, hour: 12, minute: 0 }).monthString;
+      expect(at(20), `${m.month}월`).toBe(m.pillar);
+      expect(at(m.startDay), `${m.month}월 ${m.startDay}일`).toBe(m.pillar);
+      expect(at(m.startDay - 1), `${m.month}월 ${m.startDay - 1}일`).not.toBe(m.pillar);
+    }
+  });
+  it('십신 10가지 문장 세트와 일간별 12달', () => {
+    expect(Object.keys(MONTH_TEN_GOD)).toHaveLength(10);
+    for (const t of Object.values(MONTH_TEN_GOD)) {
+      expect(t.keywords.length).toBeGreaterThanOrEqual(2);
+      expect(t.keywords.length).toBeLessThanOrEqual(3);
+      expect(t.total).toMatch(/요\.$/);
+    }
+    for (const stem of ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'] as const) {
+      const ms = monthlyFortune(stem);
+      expect(ms).toHaveLength(12);
+      for (const m of ms) expect(MONTH_TEN_GOD[m.tenGod], `${stem} ${m.month}월 ${m.tenGod}`).toBeDefined();
+    }
+    // 갑목 일간: 1월 신금 = 정관, 7월 정화 = 상관
+    const gap = monthlyFortune('갑');
+    expect(gap[0].tenGod).toBe('정관');
+    expect(gap[6].tenGod).toBe('상관');
+  });
+  it('강조할 달', () => {
+    expect(highlightMonth(new Date(2027, 4, 10))).toEqual({ month: 5, label: '이번 달' });
+    expect(highlightMonth(new Date(2026, 11, 12))).toEqual({ month: 1, label: '다음 달' });
+    expect(highlightMonth(new Date(2026, 5, 1))).toBeNull();
+    expect(highlightMonth(new Date(2028, 0, 1))).toBeNull();
   });
 });

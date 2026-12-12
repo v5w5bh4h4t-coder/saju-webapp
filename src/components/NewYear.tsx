@@ -7,6 +7,8 @@ import { computeNewYear, YEAR, YEAR_CODE, YEAR_HANJA, type NewYearReading } from
 import type { SajuResult } from '../lib/saju';
 import { SITE_TAG, sharePageUrl, shareOrCopy } from '../lib/share';
 import { iljuPath } from '../lib/slugs';
+import { highlightMonth, monthlyFortune } from '../lib/monthly';
+import { useToday } from '../lib/today';
 import { SajuForm } from './SajuForm';
 import { ScoreDial } from './TodayHero';
 import { ElementChip, SectionHead, useToast } from './ui';
@@ -81,6 +83,8 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
           <YearForce label="지지 미(未) 토" tenGod={ny.branchTenGod} text={tenGodBody(ny.branchTenGod, mode)} note="한 해의 바탕과 환경" />
         </div>
       </article>
+
+      <MonthlyCards r={r} mode={mode} />
 
       <article className="card mt-4">
         <SectionHead kicker="일지 × 미(未)" title={`내 일지 ${r.dayBranch}(${BRANCH_HANJA[r.dayBranch]})와 ${YEAR_CODE}년`}
@@ -162,5 +166,58 @@ function YearForce({ label, tenGod, text, note }: { label: string; tenGod: strin
       <p className="h-serif m-0 mt-1 text-[22px] font-black">{tenGod}</p>
       <p className="m-0 mt-1 text-[16px]">{text}</p>
     </div>
+  );
+}
+
+/** 2027년 1~12월 — 월간(월주의 천간)이 내 일간에게 어떤 십신인지로 본 월별 운세 */
+function MonthlyCards({ r, mode }: { r: SajuResult; mode: Mode }) {
+  const months = useMemo(() => monthlyFortune(r.dayStem), [r.dayStem]);
+  const hl = highlightMonth(useToday());
+  const A = mode === 'A';
+  const accentText = A ? 'text-ju-deep' : 'text-cheong-deep';
+  const accentRing = A ? 'border-ju bg-ju-soft' : 'border-cheong bg-cheong-soft';
+  return (
+    <article className="card mt-4" id="ny-monthly" aria-label={`${YEAR}년 월별 운세`}>
+      <SectionHead kicker="월운 × 일간" title={`${YEAR}년 월별 운세`}
+        desc={`달마다 바뀌는 월주의 천간이 내 일간 ${r.dayStem}${STEM_HANJA[r.dayStem]}에게 어떤 십신인지로 본 흐름이에요.`} />
+      {/* 한눈에 보기: 12달 요약 */}
+      <ol className="m-0 grid list-none grid-cols-4 gap-1.5 p-0 sm:grid-cols-6" aria-label="12달 한눈에 보기">
+        {months.map((m) => {
+          const on = hl?.month === m.month;
+          return (
+            <li key={m.month}>
+              <a href={`#ny-m${m.month}`} aria-current={on ? 'date' : undefined}
+                className={`block h-full rounded-2xl border px-1 py-2.5 text-center no-underline transition ${on ? accentRing : 'border-line bg-white hover:bg-paper-2/60'}`}>
+                <span className={`block text-[13px] font-bold ${on ? accentText : 'text-muted'}`}>{on ? hl!.label : `${m.month}월`}</span>
+                <span className="block text-[16px] font-extrabold text-ink">{on ? `${m.month}월` : m.tenGod}</span>
+                {on ? <span className="block text-[12px] text-ink-2">{m.tenGod}</span> : <span className="hidden truncate px-1 text-[12px] text-ink-2 sm:block">{m.keywords[0]}</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <ol className="m-0 mt-4 grid list-none gap-3 p-0 md:grid-cols-2">
+        {months.map((m) => {
+          const on = hl?.month === m.month;
+          return (
+            <li key={m.month} id={`ny-m${m.month}`} aria-current={on ? 'date' : undefined}
+              className={`scroll-mt-[150px] rounded-2xl border-2 p-4 ${on ? accentRing : 'border-transparent bg-paper-2/60'}`}>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h3 className="m-0 text-[20px] font-black">{m.month}월</h3>
+                <span className="text-[13px] font-semibold text-muted">{m.pillar}월 · {m.month}/{m.startDay} {m.term} 무렵부터</span>
+                {on && <span className={`tag ml-auto px-2.5 py-0.5 text-[12px] text-white ${A ? 'bg-ju-deep' : 'bg-cheong-deep'}`}>{hl!.label}</span>}
+              </div>
+              <p className="m-0 mt-2 flex flex-wrap items-center gap-1.5">
+                <span className={`text-[16px] font-extrabold ${accentText}`}>{m.tenGod}의 달</span>
+                {m.keywords.map((k) => <span key={k} className="tag bg-white text-[12.5px] text-ink-2">#{k}</span>)}
+              </p>
+              <p className="m-0 mt-2 text-[15.5px] leading-relaxed">{m.total} {m.season}</p>
+              <p className={`m-0 mt-2 text-[15px] font-bold ${accentText}`}>{A ? '직설' : '응원'} · {m.tip[mode]}</p>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="m-0 mt-3 text-[13px] text-muted">월주는 절기 기준이라 달 초 며칠은 앞 달의 기운이 이어져요. 월간과 일간의 관계만으로 본 참고용 풀이예요.</p>
+    </article>
   );
 }
