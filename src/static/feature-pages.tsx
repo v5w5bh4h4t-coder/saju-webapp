@@ -8,7 +8,7 @@ import { DreamApp } from '../components/Dream';
 import { GunghapApp } from '../components/Gunghap';
 import { AdSlot, ElementChip, SectionHead } from '../components/ui';
 import { SIXTY, STEM_ELEMENT, type Stem } from '../lib/constants';
-import { DREAM_CATEGORIES, DREAM_DISCLAIMER, DREAM_SYMBOLS } from '../lib/dream';
+import { DREAM_CATEGORIES, DREAM_SYMBOLS } from '../lib/dream';
 import { sajuData } from '../lib/match';
 import { iljuPath } from '../lib/slugs';
 import {
@@ -90,7 +90,7 @@ export function ZodiacPage({ sign: z }: { sign: ZodiacSign }) {
       </div>
       <div className="only-b">
         <aside className="mt-4 rounded-[24px] bg-cheong-soft p-6">
-          <h2 className="m-0 text-[15px] font-bold text-cheong">지금 할 수 있는 작은 행동</h2>
+          <h2 className="m-0 text-[15px] font-bold text-cheong-deep">지금 할 수 있는 작은 행동</h2>
           <p className="m-0 mt-1 text-[17px] font-semibold">{z.modeB.action}</p>
           <p className="m-0 mt-5 text-[19px] font-extrabold text-cheong">“{z.modeB.cheerLine}”</p>
         </aside>
@@ -202,7 +202,6 @@ export function DreamPage() {
       <PageTitle kicker={`상징어 ${DREAM_SYMBOLS.length}개 · 무료`} title="꿈해몽 사전 — 상징어로 찾는 꿈풀이"
         lead={`${DREAM_CATEGORIES.join('·')}. 꿈에 나온 것을 단어로 찾으면 전통 풀이와 함께 ${MODE_NAME.A.replace(' 사주', '')}·${MODE_NAME.B.replace(' 사주', '')} 한 줄 풀이를 보여 줘요.`} />
       <Island id="dream-app"><DreamApp /></Island>
-      <p className="m-0 mt-6 text-center text-[13px] text-muted">{DREAM_DISCLAIMER}</p>
       <Cta />
     </Shell>
   );

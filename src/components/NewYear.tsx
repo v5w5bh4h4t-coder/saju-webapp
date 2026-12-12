@@ -61,7 +61,7 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
           {([['A', MODE_NAME.A, '지적 + 해결책', 'bg-ju-deep'], ['B', MODE_NAME.B, '강점 + 작은 행동', 'bg-cheong-deep']] as const).map(([m, t, s, on]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
               className={`min-h-[60px] rounded-2xl px-2 py-2 text-[16px] font-extrabold transition ${mode === m ? `${on} text-white` : 'bg-paper-2 text-ink-2'}`}>
-              {t}<small className={`block text-[12.5px] font-semibold ${mode === m ? 'text-white/85' : 'text-muted'}`}>{s}</small>
+              {t}<small className={`block text-[12.5px] font-semibold ${mode === m ? 'text-white' : 'text-muted'}`}>{s}</small>
             </button>
           ))}
         </div>
@@ -131,7 +131,7 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
       )}
 
       <aside className={`mt-4 rounded-[24px] p-6 ${mode === 'A' ? 'bg-ju-soft' : 'bg-cheong-soft'}`}>
-        <h3 className={`m-0 text-[15px] font-extrabold ${mode === 'A' ? 'text-ju-deep' : 'text-cheong'}`}>{YEAR}년을 위한 {mode === 'A' ? '직설' : '응원'} — {r.ilju}일주</h3>
+        <h3 className={`m-0 text-[15px] font-extrabold ${mode === 'A' ? 'text-ju-deep' : 'text-cheong-deep'}`}>{YEAR}년을 위한 {mode === 'A' ? '직설' : '응원'} — {r.ilju}일주</h3>
         {mode === 'A' ? (
           <>
             <p className="m-0 mt-2 text-[17px] font-semibold">{A.caution}</p>
@@ -153,7 +153,7 @@ function NewYearResult({ r, ny, mode, setMode, toast }: { r: SajuResult; ny: New
         <a className="btn-ghost" href={href('saju/')}>전체 사주 풀이 보기</a>
       </div>
       <p className="m-0 mt-3 text-[13px] text-muted">
-        {BRANCH_ANIMAL[r.dayBranch]}의 자리에 선 {r.ilju}일주의 일주 풀이 전체는 <a className="font-bold text-ju" href={href(iljuPath(r.ilju))}>{r.ilju}일주 페이지</a>에서도 볼 수 있어요.
+        {BRANCH_ANIMAL[r.dayBranch]}의 자리에 선 {r.ilju}일주의 일주 풀이 전체는 <a className="font-bold text-ju-deep" href={href(iljuPath(r.ilju))}>{r.ilju}일주 페이지</a>에서도 볼 수 있어요.
       </p>
     </section>
   );
@@ -217,7 +217,7 @@ function MonthlyCards({ r, mode }: { r: SajuResult; mode: Mode }) {
           );
         })}
       </ol>
-      <p className="m-0 mt-3 text-[13px] text-muted">월주는 절기 기준이라 달 초 며칠은 앞 달의 기운이 이어져요. 월간과 일간의 관계만으로 본 참고용 풀이예요.</p>
+      <p className="m-0 mt-3 text-[13px] text-muted">월주는 절기 기준이라 달 초 며칠은 앞 달의 기운이 이어져요. 달마다 월간과 내 일간의 관계로 풀었어요.</p>
     </article>
   );
 }

@@ -26,7 +26,7 @@ export function ElementRatio({ counts, total }: { counts: Record<Element, number
               <div className="h-3.5 overflow-hidden rounded-full bg-paper-2">
                 <div className="h-full rounded-full" style={{ width: `${(n / max) * 100}%`, background: `var(--${ELEMENT_VAR[e]})`, transition: 'width .6s ease' }} />
               </div>
-              <span className={`w-[78px] text-right text-[14px] font-semibold ${st === 'missing' || st === 'excess' ? 'text-ju' : 'text-ink-2'}`}>
+              <span className={`w-[78px] text-right text-[14px] font-semibold ${st === 'missing' || st === 'excess' ? 'text-ju-deep' : 'text-ink-2'}`}>
                 {n}개 · {ELEMENT_STATE_LABEL[st]}
               </span>
             </li>
@@ -54,7 +54,7 @@ export function ElementPentagon({ counts, dayElement }: { counts: Record<Element
     const x2 = q.x - ux * (rad(b) + 8), y2 = q.y - uy * (rad(b) + 8);
     return (
       <line key={`${kind}-${a}`} x1={x1} y1={y1} x2={x2} y2={y2}
-        stroke={kind === 'gen' ? 'var(--color-cheong)' : 'var(--color-ju)'}
+        stroke={kind === 'gen' ? 'var(--color-ink)' : 'var(--color-ju)'}
         strokeWidth={kind === 'gen' ? 2.4 : 1.6} strokeDasharray={kind === 'ctrl' ? '5 5' : undefined}
         markerEnd={`url(#arrow-${kind})`} opacity={kind === 'ctrl' ? 0.75 : 1} />
     );
@@ -66,7 +66,7 @@ export function ElementPentagon({ counts, dayElement }: { counts: Record<Element
         aria-label={`오행 생극 도표. ${ELEMENTS.map((e) => `${e} ${counts[e]}개`).join(', ')}. 일간 오행은 ${dayElement}.`}>
         <defs>
           <marker id="arrow-gen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 z" fill="var(--color-cheong)" />
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--color-ink)" />
           </marker>
           <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="var(--color-ju)" />
@@ -82,7 +82,7 @@ export function ElementPentagon({ counts, dayElement }: { counts: Record<Element
               <circle cx={p.x} cy={p.y} r={r} fill={zero ? 'var(--color-card)' : `var(--${ELEMENT_VAR[e]})`}
                 stroke={`var(--${ELEMENT_VAR[e]})`} strokeWidth="2.5" strokeDasharray={zero ? '4 3' : undefined} />
               <text x={p.x} y={p.y - 2} textAnchor="middle" fontSize="17" fontWeight="800" fill={zero ? `var(--${ELEMENT_VAR[e]})` : '#fffaf0'}
-                fontFamily="var(--font-serif)">{e}{ELEMENT_HANJA[e]}</text>
+                fontFamily="var(--font-sans)">{e}{ELEMENT_HANJA[e]}</text>
               <text x={p.x} y={p.y + 15} textAnchor="middle" fontSize="12" fontWeight="700" fill={zero ? `var(--${ELEMENT_VAR[e]})` : '#fffaf0'}>
                 {counts[e]}개
               </text>
@@ -94,8 +94,8 @@ export function ElementPentagon({ counts, dayElement }: { counts: Record<Element
         })}
       </svg>
       <figcaption className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted">
-        <span><b className="text-cheong">━▶</b> 상생 (생해 줌)</span>
-        <span><b className="text-ju">- -▶</b> 상극 (눌러 줌)</span>
+        <span><b className="text-ink">━▶</b> 상생 (생해 줌)</span>
+        <span><b className="text-ju-deep">- -▶</b> 상극 (눌러 줌)</span>
         <span>점선 원 = 0개</span>
       </figcaption>
     </figure>
@@ -104,7 +104,7 @@ export function ElementPentagon({ counts, dayElement }: { counts: Record<Element
 
 export function ElementNotes({ counts }: { counts: Record<Element, number> }) {
   const notes = elementNotes(counts);
-  if (!notes.length) return <p className="m-0 rounded-2xl bg-cheong-soft px-4 py-3 text-[16px] font-semibold text-cheong-deep">{BALANCED_LINE}.</p>;
+  if (!notes.length) return <p className="m-0 rounded-2xl bg-paper-2 px-4 py-3 text-[16px] font-semibold text-ink">{BALANCED_LINE}.</p>;
   return (
     <ul className="m-0 grid list-none gap-2.5 p-0">
       {notes.map((n) => (

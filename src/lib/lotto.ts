@@ -48,4 +48,4 @@ export function luckyNumbers(r: SajuResult, date: Date): { numbers: number[]; we
 /** 로또 공 색 구간 (1~10, 11~20, 21~30, 31~40, 41~45) */
 export const ballTone = (n: number) => `ball-${Math.min(5, Math.ceil(n / 10))}`;
 
-export const LOTTO_DISCLAIMER = '재미로 보는 행운 번호예요. 당첨을 보장하지 않아요.';
+export const LOTTO_DISCLAIMER = '재미로 보는 번호예요. 당첨을 보장하지 않아요.';

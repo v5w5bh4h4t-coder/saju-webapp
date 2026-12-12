@@ -20,8 +20,10 @@
   --color-hwang-deep: #9a5106;  /* 작은 노랑(재물) 글자용 — 연노랑 면에서도 5:1 이상 */
   --color-love: #f2557b;        /* 연애 */
   --color-love-soft: #fff0f4;
+  --color-love-deep: #b8204c;   /* 작은 연애 글자용 — 흰 바탕·연분홍 면 5:1 이상 */
   --color-teal: #0e9bab;        /* 직업 */
   --color-teal-soft: #e7f7f9;
+  --color-teal-deep: #08707c;   /* 작은 직업 글자용 — 흰 바탕·연청록 면 5:1 이상 */
   --color-nam: #3d4a5c;
   --color-mok: #2f9e5f;
   --color-hwa: #f04438;
@@ -33,6 +35,8 @@
 }
 
 :root {
+  /* 오행 글자색 (옅은 회색 면 위 작은 글자 — 4.5:1 이상) */
+  --mok-deep: #1d7a45; --hwa-deep: #c8281c; --to-deep: #8a5a12; --geum-deep: #5b6470; --su-deep: #2e5ea8;
   --mok: var(--color-mok); --hwa: var(--color-hwa); --to: var(--color-to); --geum: var(--color-geum); --su: var(--color-su);
   --tabbar-h: 64px;
 }
@@ -99,7 +103,7 @@ html[data-mode="B"] .only-b { display: revert; }
   }
   .seg > button[aria-pressed="true"] { @apply bg-white text-ink shadow-[0_2px_8px_-3px_rgba(25,31,40,.25)]; }
   .field { @apply min-h-[56px] w-full rounded-2xl border border-line bg-paper-2 px-4 text-[17px] text-ink focus:border-ink focus:bg-white; }
-  .tag { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-bold; }
+  .tag { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap; }
   .el-chip {
     @apply inline-flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 text-[14px] font-bold text-white;
   }
@@ -124,7 +128,7 @@ html[data-mode="B"] .only-b { display: revert; }
   text-shadow: 0 1px 1px rgba(0,0,0,.25);
 }
 .ball-1 { background: #f8b500; } .ball-2 { background: #3d82e0; } .ball-3 { background: #ee4b3e; }
-.ball-4 { background: #8f98a3; } .ball-5 { background: #3fb35f; }
+.ball-4 { background: #6b7684; } .ball-5 { background: #3fb35f; }
 @media (min-width: 640px) { .ball { width: 54px; height: 54px; font-size: 20px; } }
 
 /* 헤더 '전체 메뉴' (정적 페이지에서도 JS 없이 동작) */
