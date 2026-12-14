@@ -14,27 +14,44 @@ export const MODE_DESC: Record<Mode, string> = {
   B: '같은 사주를 강점으로 읽고, 지금 할 수 있는 작은 행동까지',
 };
 
-/** 입구 카드 2개 — 처음부터 하나를 골라 들어간다 */
-export function ModeEntryCards({ onPick, heading = true }: { onPick: (m: Mode) => void; heading?: boolean }) {
+/** 생년월일을 넣기 전에 보여 주는 같은 문장의 두 버전 */
+export const MODE_EXAMPLE: Record<Mode, string> = {
+  A: '오늘은 돈이 새기 쉬운 날이에요. 충동구매는 참으세요.',
+  B: '오늘은 아끼는 선택이 빛나는 날이에요.',
+};
+
+/**
+ * 양면 카드 2개 — 같은 문장을 정통 직설 / 내편 응원으로 나란히 보여 주고, 누르면 그 말투로 사주 입력으로 간다.
+ * examples: 생년월일을 넣었으면 내 오늘 풀이 두 버전, 아니면 예시 문장
+ */
+export function ModeEntryCards({ onPick, heading = true, examples = MODE_EXAMPLE, lead = '같은 문장도 말투에 따라 이렇게 달라요.' }: {
+  onPick: (m: Mode) => void; heading?: boolean; examples?: Record<Mode, string>; lead?: string;
+}) {
   return (
-    <section aria-labelledby="entry-title" className="py-6">
-      {heading && <SectionHead kicker="내 사주 보기" title="어떤 말투로 들을까요?" id="entry-title" desc="같은 사주를 두 가지로 풀어요. 하나 골라 들어가고, 결과 맨 아래에서 반대 버전도 볼 수 있어요." />}
+    <section aria-labelledby="entry-title" className="py-4" id="sec-modes">
+      {heading && <SectionHead kicker="한 사주, 두 가지 풀이" title="어떤 말투로 들을까요?" id="entry-title" desc={`${lead} 마음에 드는 쪽을 누르면 그 말투로 사주를 봐요. 결과 맨 아래에서 반대 버전도 볼 수 있어요.`} />}
       {!heading && <h2 id="entry-title" className="sr-only">풀이 방식 고르기</h2>}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {(['A', 'B'] as const).map((m) => {
           const a = m === 'A';
           return (
-            <button key={m} type="button" onClick={() => onPick(m)}
-              className={`group flex min-h-[148px] items-center gap-4 rounded-[24px] p-6 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] ${a ? 'bg-ju-deep shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong-deep shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
-              <span className="flex min-w-0 flex-1 flex-col items-start self-stretch">
-                <span className="text-[23px] font-extrabold tracking-[-0.03em]">{MODE_NAME[m]}</span>
-                <span className="mt-1 text-[15px] font-medium text-white/90">{MODE_DESC[m]}</span>
-                <span className="mt-auto pt-3 text-[15px] font-bold">시작하기 →</span>
+            <button key={m} type="button" onClick={() => onPick(m)} data-mode={m}
+              aria-label={`${MODE_NAME[m]}로 사주 보기. 예시: ${examples[m]}`}
+              className={`group flex min-w-0 flex-col items-stretch rounded-[22px] p-3.5 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] sm:rounded-[24px] sm:p-6 ${a ? 'bg-ju-deep shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong-deep shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
+              <span className="flex items-center gap-2 sm:gap-3">
+                {/* 같은 색 배경에 캐릭터가 묻히지 않게 흰 동그라미 위에 올린다 */}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] transition group-hover:scale-105 sm:h-[72px] sm:w-[72px]" aria-hidden>
+                  <Mascot mode={m} size={60} className="h-8 w-8 sm:h-[60px] sm:w-[60px]" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[16px] leading-tight font-extrabold tracking-[-0.03em] sm:text-[22px]">{MODE_NAME[m]}</span>
+                  <span className="mt-0.5 hidden text-[14px] font-medium text-white/90 sm:block">{MODE_DESC[m]}</span>
+                </span>
               </span>
-              {/* 같은 색 배경에 캐릭터가 묻히지 않게 흰 동그라미 위에 올린다 */}
-              <span className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] transition group-hover:scale-105 sm:h-[104px] sm:w-[104px]" aria-hidden>
-                <Mascot mode={m} size={76} className="h-[76px] w-[76px] sm:h-[86px] sm:w-[86px]" />
+              <span className={`mt-3 block flex-1 rounded-2xl bg-white px-3 py-2.5 text-[14.5px] leading-snug font-bold sm:mt-4 sm:px-4 sm:py-3.5 sm:text-[17px] ${a ? 'text-ju-deep' : 'text-cheong-deep'}`}>
+                &ldquo;{examples[m]}&rdquo;
               </span>
+              <span className="mt-3 text-[14px] font-bold sm:text-[15px]">이 말투로 사주 보기 →</span>
             </button>
           );
         })}

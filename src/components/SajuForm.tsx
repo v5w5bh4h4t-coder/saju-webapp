@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { HOUR_OPTIONS } from '../lib/constants';
 import { calculateSaju, InputError, type BirthInput, type Calendar, type Gender, type SajuResult } from '../lib/saju';
 import { SectionHead } from './ui';
@@ -22,12 +22,15 @@ export function SajuForm({
   const [hour, setHour] = useState(initial?.hour ?? 'unknown');
   const [gender, setGender] = useState<Gender>(initial?.gender ?? 'none');
   const [error, setError] = useState<string | null>(null);
+  const moRef = useRef<HTMLInputElement>(null);
+  const dRef = useRef<HTMLInputElement>(null);
 
   function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!/^\d{4}$/.test(y) || !mo || !d) {
-      setError('생년월일을 모두 입력해 주세요. 예: 1992년 10월 24일');
+    const msg = checkDate(y, mo, d);
+    if (msg) {
+      setError(msg);
       return;
     }
     const input: BirthInput = {
@@ -40,7 +43,8 @@ export function SajuForm({
     }
   }
 
-  const numField = 'field text-center text-[19px] font-bold tabular-nums';
+  // 빈칸일 때 예시(placeholder)는 연한 회색·보통 굵기라 입력값과 헷갈리지 않는다
+  const numField = 'field text-center text-[19px] font-bold tabular-nums placeholder:font-medium placeholder:text-[#b0b8c1]';
   const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n);
 
   const form = (
@@ -52,23 +56,23 @@ export function SajuForm({
               <button type="button" aria-pressed={calendar === 'lunar'} onClick={() => setCalendar('lunar')}>음력</button>
             </div>
             <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-2" role="group" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`}>
-              <label className="relative">
-                <span className="sr-only">태어난 연도</span>
-                <input className={numField} inputMode="numeric" autoComplete="off" placeholder="1992" value={y}
-                  onChange={(e) => setY(digits(e.target.value, 4))} />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[14px] text-muted">년</span>
+              <label className="grid gap-1">
+                <span className="text-[13px] font-bold text-muted">연<span className="sr-only">(태어난 연도 4자리)</span></span>
+                <input className={numField} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="1992" value={y} maxLength={4}
+                  aria-invalid={error ? true : undefined}
+                  onChange={(e) => { const v = digits(e.target.value, 4); setY(v); if (v.length === 4 && v !== y) moRef.current?.focus(); }} />
               </label>
-              <label className="relative">
-                <span className="sr-only">태어난 월</span>
-                <input className={numField} inputMode="numeric" autoComplete="off" placeholder="10" value={mo}
-                  onChange={(e) => setMo(digits(e.target.value, 2))} />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[14px] text-muted">월</span>
+              <label className="grid gap-1">
+                <span className="text-[13px] font-bold text-muted">월<span className="sr-only">(1~12)</span></span>
+                <input ref={moRef} className={numField} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="10" value={mo} maxLength={2}
+                  aria-invalid={error ? true : undefined}
+                  onChange={(e) => { const v = digits(e.target.value, 2); setMo(v); if (v !== mo && monthDone(v)) dRef.current?.focus(); }} />
               </label>
-              <label className="relative">
-                <span className="sr-only">태어난 일</span>
-                <input className={numField} inputMode="numeric" autoComplete="off" placeholder="24" value={d}
+              <label className="grid gap-1">
+                <span className="text-[13px] font-bold text-muted">일<span className="sr-only">(1~31)</span></span>
+                <input ref={dRef} className={numField} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="24" value={d} maxLength={2}
+                  aria-invalid={error ? true : undefined}
                   onChange={(e) => setD(digits(e.target.value, 2))} />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[14px] text-muted">일</span>
               </label>
             </div>
             <p id={`${id}-date-help`} className={compact ? 'sr-only' : 'm-0 text-[13px] text-muted'}>
@@ -122,4 +126,19 @@ export function SajuForm({
       </div>
     </section>
   );
+}
+
+/** 월 칸이 다 찼는지: 두 자리, 또는 2~9처럼 한 자리로 끝나는 달 */
+export function monthDone(v: string): boolean {
+  return v.length === 2 || /^[2-9]$/.test(v);
+}
+
+/** 생년월일 칸 검사 — 문제가 있으면 안내 문구, 없으면 null */
+export function checkDate(y: string, mo: string, d: string): string | null {
+  if (!y || !mo || !d) return '생년월일을 모두 입력해 주세요. 예: 1992년 10월 24일';
+  if (!/^\d{4}$/.test(y)) return '연도는 4자리로 입력해 주세요. 예: 1992';
+  const m = Number(mo), day = Number(d);
+  if (!(m >= 1 && m <= 12)) return '월은 1부터 12 사이로 입력해 주세요.';
+  if (!(day >= 1 && day <= 31)) return '일은 1부터 31 사이로 입력해 주세요.';
+  return null;
 }

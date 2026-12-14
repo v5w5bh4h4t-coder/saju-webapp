@@ -6,6 +6,8 @@ import { todayFortune } from '../lib/daily';
 import { DailyFortuneCards } from './DailyFortune';
 import { SajuForm } from './SajuForm';
 import { ElementChip } from './ui';
+import { TodayShare } from './TodayShare';
+import { MODE_NAME } from '../config';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -13,11 +15,15 @@ import { dateKeyOf } from '../lib/today';
 
 /** 홈 첫 화면: 오늘의 운세 + 오늘 점수 크게. 생년월일이 없으면 짧은 입력 폼을 같이 보여 준다. */
 export function TodayHero({
-  today, date, result, mode, ready, onBirth, onSeeSaju, onReset,
+  today, date, result, picked, ready, onBirth, onPickMode, onSeeSaju, onReset, toast,
 }: {
-  today: TodayPillar; date: Date; result: SajuResult | null; mode: Mode; ready: boolean;
-  onBirth: (r: SajuResult, input: BirthInput) => void; onSeeSaju: () => void; onReset: () => void;
+  today: TodayPillar; date: Date; result: SajuResult | null;
+  /** 홈에서 고른 말투 (안 골랐으면 null → 사주 페이지에서 말투 고르기 화면) */
+  picked: Mode | null; ready: boolean;
+  onBirth: (r: SajuResult, input: BirthInput) => void; onPickMode: (m: Mode) => void; onSeeSaju: () => void; onReset: () => void;
+  toast: (m: string) => void;
 }) {
+  const mode: Mode = picked ?? 'A';
   const score = result ? computeTodayScore(result, today, dateKeyOf(date)) : null;
   const tr = result ? todayReading(result, today) : null;
   // 생년월일을 넣은 사람에게만: 오늘 일진 천간이 내 일간에게 어떤 십신인지로 고른 오늘의 운세
@@ -51,8 +57,14 @@ export function TodayHero({
                 <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
                   {score.basis.map((b) => <li key={b} className="tag bg-paper-2 text-ink-2">{b}</li>)}
                 </ul>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <button type="button" className="btn-primary" onClick={onSeeSaju}>이 생년월일로 사주 보기</button>
+                <p id="hero-mode-label" className="m-0 mt-4 text-[14px] font-bold text-ink-2">어떤 말투로 볼까요?</p>
+                <div className="seg mt-1.5" role="group" aria-labelledby="hero-mode-label">
+                  {(['A', 'B'] as const).map((m) => (
+                    <button key={m} type="button" aria-pressed={picked === m} onClick={() => onPickMode(m)} data-pick-mode={m}>{MODE_NAME[m]}</button>
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" className="btn-primary" onClick={onSeeSaju} id="today-see-saju">{picked ? `${MODE_NAME[picked]}로 사주 보기` : '이 생년월일로 사주 보기'}</button>
                   <button type="button" className="btn-ghost" onClick={onReset}>다른 생년월일</button>
                 </div>
               </>
@@ -70,6 +82,9 @@ export function TodayHero({
             )}
           </div>
         </div>
+        {result && score && tr && ready && (
+          <TodayShare result={result} score={score.value} line={tenGodBody(tr.tenGod, mode)} mode={mode} dateLabel={dateLabel} toast={toast} />
+        )}
       </div>
       {daily && <DailyFortuneCards tenGod={daily.tenGod} fortune={daily.fortune} />}
     </section>

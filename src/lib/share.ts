@@ -108,3 +108,16 @@ export async function copyText(text: string): Promise<boolean> {
   document.body.removeChild(ta);
   return ok;
 }
+
+/** 점수 공유 해시태그 */
+export const SCORE_TAGS = `${SITE_TAG} #무료사주`;
+
+/**
+ * 점수 공유 문구 — X용과 복사용. line은 말투(직설/응원)별 한 줄이라 모드마다 문구가 달라진다.
+ * label: '오늘 내 사주 점수' / '내 사주 점수'. 생년월일은 넣지 않는다.
+ */
+export function scoreShareTexts(o: { label: string; score: number; line: string; url: string }) {
+  const x = `${o.label} ${o.score}점. ${o.line} ${SCORE_TAGS}`;
+  const copy = `${o.line}\n${o.label} ${o.score}점\n${o.url}`;
+  return { x, copy, xIntent: xIntentUrl(x, o.url) };
+}
