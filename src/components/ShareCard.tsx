@@ -5,8 +5,9 @@ import type { Mode, Reading } from '../lib/match';
 import type { SajuResult } from '../lib/saju';
 import { iljuBaseScore, type ScoreItem } from '../lib/score';
 import { canvasToBlob, drawScoreCard, loadCardFonts, loadMascotImage, type ScoreCardData } from '../lib/scorecard';
+import { saveScoreCard } from '../lib/cardImage';
 import { mascotSrc } from './Mascot';
-import { copyText, sharePageUrl, shareOrCopy, shareTexts, shareWithCard } from '../lib/share';
+import { copyText, scoreShareTexts, sharePageUrl, shareOrCopy, shareTexts, shareWithCard } from '../lib/share';
 import { iljuSlug } from '../lib/slugs';
 import { SectionHead } from './ui';
 
@@ -42,6 +43,8 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
     site: SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), // 정식 주소 (site.config.json)
   };
   const key = JSON.stringify(data);
+  // X·텍스트 복사: '내 사주 점수 OO점 + 말투별 한 줄 + 링크' (링크에는 일주와 말투만)
+  const scoreText = scoreShareTexts({ label: '내 사주 점수', score: data.total ?? iljuBaseScore(result.ilju).value, line: s.core, url: s.url });
 
   useEffect(() => {
     let alive = true;
@@ -60,39 +63,10 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
   }, [key]);
 
   async function saveImage() {
-    const c = canvasRef.current;
-    if (!c || busy) return;
+    if (busy || !canvasRef.current) return;
     setBusy(true);
-    try {
-      const [, img] = await Promise.all([loadCardFonts(data), loadMascotImage(mascotSrc(mode))]);
-      drawScoreCard(c, data, img);
-      const blob = await canvasToBlob(c);
-      if (!blob) throw new Error('blob');
-      const file = new File([blob], fileName, { type: 'image/png' });
-      // 휴대폰: 공유 시트로 열면 '이미지 저장'이나 X 앱으로 바로 보낼 수 있다
-      const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-      if (touch && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: '내 사주 점수 카드' });
-          return;
-        } catch (e) {
-          if ((e as DOMException)?.name === 'AbortError') return;
-        }
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      toast('카드 이미지를 저장했어요.');
-    } catch {
-      toast('이미지를 만들지 못했어요. 카드를 길게 눌러 저장해 주세요.');
-    } finally {
-      setBusy(false);
-    }
+    await saveScoreCard({ data, mascotUrl: mascotSrc(mode), fileName, title: '내 사주 점수 카드', toast, canvas: canvasRef.current });
+    setBusy(false);
   }
 
   async function shareCard() {
@@ -106,6 +80,9 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
 
   async function copyLink() {
     toast((await copyText(s.url)) ? '링크를 복사했어요.' : '복사에 실패했어요.');
+  }
+  async function copySummary() {
+    toast((await copyText(scoreText.copy)) ? '복사됐어요.' : '복사에 실패했어요. 길게 눌러 직접 복사해 주세요.');
   }
 
   return (
@@ -123,9 +100,10 @@ export function ShareCard({ result, reading, mode, scores, toast }: {
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         카드와 함께 공유
       </button>
-      <div className="mt-2 grid gap-2 sm:grid-cols-3">
-        <a className="btn bg-ink text-white" href={s.xIntent} target="_blank" rel="noopener noreferrer">X에 공유하기</a>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <a className="btn bg-ink text-white" href={scoreText.xIntent} target="_blank" rel="noopener noreferrer" id="share-x">X에 공유하기</a>
         <button type="button" className="btn bg-[#fee500] text-[#191919]" onClick={() => shareOrCopy('무료 사주 결과', s.kakao, toast)}>카톡으로 공유하기</button>
+        <button type="button" className="btn-ghost" onClick={copySummary} id="share-copy-text">텍스트 복사</button>
         <button type="button" className="btn-ghost" onClick={copyLink}>링크 복사</button>
       </div>
       <p className="m-0 mt-3 text-[13px] text-muted">&apos;카드와 함께 공유&apos;는 폰 공유창으로 카드 이미지와 링크를 같이 보내요. 공유 링크에는 일주({result.ilju})와 말투만 담겨요. {s.tags}</p>

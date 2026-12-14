@@ -7,7 +7,7 @@ import { Result } from './components/Result';
 import { SajuForm } from './components/SajuForm';
 import { TodayHero } from './components/TodayHero';
 import { AdSlot, useToast } from './components/ui';
-import { isDataReady, loadSajuData, matchReading, type Mode } from './lib/match';
+import { isDataReady, loadSajuData, matchReading, tenGodBody, todayReading, type Mode } from './lib/match';
 import { useToday } from './lib/today';
 import { iljuOnlyResult, isValidIlju, todayPillar, type BirthInput, type SajuResult } from './lib/saju';
 
@@ -62,7 +62,8 @@ export default function App() {
 
   const navigate = useCallback((to: Route, opts: { mode?: Mode | null; replace?: boolean } = {}) => {
     const m = opts.mode !== undefined ? opts.mode : mode;
-    const url = to === 'home' ? href('') : href('saju/') + (m ? `?mode=${m}` : '');
+    // 고른 말투는 주소(?mode=)에 남겨 새로고침해도 유지한다. 생년월일은 주소·저장소에 넣지 않는다
+    const url = (to === 'home' ? href('') : href('saju/')) + (m ? `?mode=${m}` : '');
     history[opts.replace ? 'replaceState' : 'pushState'](null, '', url);
     setRoute(to);
     if (opts.mode !== undefined) setMode(opts.mode);
@@ -88,7 +89,7 @@ export default function App() {
       e.preventDefault();
       a.closest('details')?.removeAttribute('open');
       const to = routeOf(new URL(a.href).pathname);
-      navigate(to, to === 'saju' ? { mode: result ? mode : null } : {});
+      navigate(to);
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
@@ -100,8 +101,14 @@ export default function App() {
 
   const reading = useMemo(() => (result && ready ? matchReading(result) : null), [result, ready]);
 
+  /** 양면 카드: 그 말투를 고른 채로 사주 입력으로 (홈에서 넣은 생년월일은 그대로) */
   function pickMode(m: Mode) {
     navigate('saju', { mode: m });
+  }
+  /** 홈 오늘 점수 옆 말투 칩: 페이지는 그대로, 말투만 고른다 */
+  function pickHomeMode(m: Mode) {
+    setMode(m);
+    history.replaceState(null, '', href('') + `?mode=${m}`);
   }
   function showResult(r: SajuResult, input: BirthInput) {
     setResult(r);
@@ -122,6 +129,9 @@ export default function App() {
   }
 
   const todayResult = result?.full ? result : birth?.result ?? null;
+  // 양면 카드 예시: 생년월일을 넣었으면 내 오늘 풀이 한 줄을 두 말투로
+  const todayTr = todayResult && ready ? todayReading(todayResult, today) : null;
+  const examples = todayTr ? { A: tenGodBody(todayTr.tenGod, 'A'), B: tenGodBody(todayTr.tenGod, 'B') } : undefined;
 
   return (
     <>
@@ -129,13 +139,15 @@ export default function App() {
       <Page>
         {route === 'home' ? (
           <>
-            <TodayHero today={today} date={date} result={todayResult} mode={mode ?? 'A'} ready={ready}
+            <TodayHero today={today} date={date} result={todayResult} picked={mode} ready={ready}
               onBirth={(r, input) => setBirth({ input, result: r })}
-              onSeeSaju={() => navigate('saju', { mode: null })}
-              onReset={() => { setBirth(null); setResult(null); }} />
+              onPickMode={pickHomeMode}
+              // 홈에서 말투를 골랐으면 말투 고르기를 건너뛰고 시간·성별 입력으로, 안 골랐으면 고르기 화면으로
+              onSeeSaju={() => navigate('saju', { mode })}
+              onReset={() => { setBirth(null); setResult(null); }} toast={toast.show} />
             <LottoCard result={todayResult} date={date} toast={toast.show} />
+            <ModeEntryCards onPick={pickMode} examples={examples} lead={examples ? `${todayResult!.ilju}일주의 오늘 풀이를 두 말투로 나란히 놓았어요.` : undefined} />
             <AdSlot slot="homeTop" label="홈 상단 광고 (모바일 320×100 · PC 728×90)" />
-            <ModeEntryCards onPick={pickMode} />
             <ZodiacTodayCard result={todayResult} date={date} />
             <FreeSection />
             <Columns />
