@@ -19,7 +19,7 @@ export function TodayHero({
   today, date, result, picked, ready, onBirth, onPickMode, onSeeSaju, onReset, toast, modes,
 }: {
   today: TodayPillar; date: Date; result: SajuResult | null;
-  /** 홈에서 고른 말투 (안 골랐으면 null → 사주 페이지에서 말투 고르기 화면) */
+  /** 홈에서 고른 말투. 오늘 점수가 나오면 정통 직설(A)이 기본으로 골라진다 */
   picked: Mode | null; ready: boolean;
   onBirth: (r: SajuResult, input: BirthInput) => void; onPickMode: (m: Mode) => void; onSeeSaju: () => void; onReset: () => void;
   toast: (m: string) => void;
@@ -73,7 +73,7 @@ export function TodayHero({
                   ))}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button type="button" className="btn-primary" onClick={onSeeSaju} id="today-see-saju">{picked ? `${MODE_NAME[picked]}로 사주 보기` : '이 생년월일로 사주 보기'}</button>
+                  <button type="button" className="btn-primary" onClick={onSeeSaju} id="today-see-saju">이 생년월일로 사주 보기</button>
                   <button type="button" className="btn-ghost" onClick={onReset}>다른 생년월일</button>
                 </div>
               </>

@@ -141,10 +141,14 @@ export default function App() {
           <>
             <NewYearBanner date={date} />
             <TodayHero today={today} date={date} result={todayResult} picked={mode} ready={ready}
-              onBirth={(r, input) => setBirth({ input, result: r })}
+              onBirth={(r, input) => {
+                setBirth({ input, result: r });
+                // 오늘 점수가 나오면 말투 토글은 정통 직설(A)이 기본으로 골라진 상태 — 사주 보기에서 말투 고르기를 다시 묻지 않는다
+                if (!mode) setMode('A');
+              }}
               onPickMode={pickHomeMode}
               // 홈에서 말투를 골랐으면 말투 고르기를 건너뛰고 시간·성별 입력으로, 안 골랐으면 고르기 화면으로
-              onSeeSaju={() => navigate('saju', { mode })}
+              onSeeSaju={() => navigate('saju', { mode: mode ?? 'A' })}
               onReset={() => { setBirth(null); setResult(null); }} toast={toast.show}
               modes={<ModeEntryCards onPick={pickMode} examples={examples} lead={examples ? `${todayResult!.ilju}일주의 오늘 풀이를 두 말투로 나란히 놓았어요.` : undefined} />} />
             <LottoCard result={todayResult} date={date} toast={toast.show} />
