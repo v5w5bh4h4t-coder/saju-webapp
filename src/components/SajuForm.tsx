@@ -44,33 +44,36 @@ export function SajuForm({
   }
 
   // 빈칸일 때 예시(placeholder)는 연한 회색·보통 굵기라 입력값과 헷갈리지 않는다
-  const numField = 'field text-center text-[19px] font-bold tabular-nums placeholder:font-medium placeholder:text-[#b0b8c1]';
+  // 칸이 좁아도 '예) 10'이 잘리지 않게 좌우 여백을 줄이고 예시 글자는 조금 작게
+  const numField = 'field px-2 text-center text-[19px] font-bold tabular-nums placeholder:text-[15px] placeholder:font-medium placeholder:text-[#b0b8c1]';
   const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n);
+  const numCls = compact ? `${numField} min-h-[48px] sm:min-h-[56px]` : numField;
 
   const form = (
-        <form id={bare ? id : undefined} onSubmit={submit} noValidate className={compact ? 'grid gap-3' : 'grid gap-6'}>
+        <form id={bare ? id : undefined} onSubmit={submit} noValidate className={compact ? 'grid gap-2.5 sm:gap-3' : 'grid gap-6'}>
           <div className="grid gap-2">
             <span id={`${id}-date-label`} className={compact ? 'sr-only' : 'text-[15px] font-bold'}>생년월일</span>
-            <div className="seg" role="group" aria-label="양력 또는 음력">
+            {/* 홈(compact) 모바일은 칸 높이를 조금 줄여 첫 화면에 양면 카드까지 보이게 */}
+            <div className={`seg ${compact ? '[&>button]:min-h-[42px] sm:[&>button]:min-h-[48px]' : ''}`} role="group" aria-label="양력 또는 음력">
               <button type="button" aria-pressed={calendar === 'solar'} onClick={() => setCalendar('solar')}>양력</button>
               <button type="button" aria-pressed={calendar === 'lunar'} onClick={() => setCalendar('lunar')}>음력</button>
             </div>
             <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-2" role="group" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`}>
               <label className="grid gap-1">
                 <span className="text-[13px] font-bold text-muted">연<span className="sr-only">(태어난 연도 4자리)</span></span>
-                <input className={numField} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="1992" value={y} maxLength={4}
+                <input className={numCls} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="예) 1992" value={y} maxLength={4}
                   aria-invalid={error ? true : undefined}
                   onChange={(e) => { const v = digits(e.target.value, 4); setY(v); if (v.length === 4 && v !== y) moRef.current?.focus(); }} />
               </label>
               <label className="grid gap-1">
                 <span className="text-[13px] font-bold text-muted">월<span className="sr-only">(1~12)</span></span>
-                <input ref={moRef} className={numField} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="10" value={mo} maxLength={2}
+                <input ref={moRef} className={numCls} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="예) 10" value={mo} maxLength={2}
                   aria-invalid={error ? true : undefined}
                   onChange={(e) => { const v = digits(e.target.value, 2); setMo(v); if (v !== mo && monthDone(v)) dRef.current?.focus(); }} />
               </label>
               <label className="grid gap-1">
                 <span className="text-[13px] font-bold text-muted">일<span className="sr-only">(1~31)</span></span>
-                <input ref={dRef} className={numField} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="24" value={d} maxLength={2}
+                <input ref={dRef} className={numCls} inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="예) 24" value={d} maxLength={2}
                   aria-invalid={error ? true : undefined}
                   onChange={(e) => setD(digits(e.target.value, 2))} />
               </label>
@@ -111,7 +114,7 @@ export function SajuForm({
             </p>
           )}
 
-          <button type="submit" className="btn-primary w-full text-[18px]">{submitLabel}</button>
+          <button type="submit" className={`btn-primary w-full text-[18px] ${compact ? 'min-h-[50px] sm:min-h-[56px]' : ''}`}>{submitLabel}</button>
         </form>
   );
   if (bare) return form;

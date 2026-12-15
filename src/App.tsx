@@ -144,9 +144,9 @@ export default function App() {
               onPickMode={pickHomeMode}
               // 홈에서 말투를 골랐으면 말투 고르기를 건너뛰고 시간·성별 입력으로, 안 골랐으면 고르기 화면으로
               onSeeSaju={() => navigate('saju', { mode })}
-              onReset={() => { setBirth(null); setResult(null); }} toast={toast.show} />
+              onReset={() => { setBirth(null); setResult(null); }} toast={toast.show}
+              modes={<ModeEntryCards onPick={pickMode} examples={examples} lead={examples ? `${todayResult!.ilju}일주의 오늘 풀이를 두 말투로 나란히 놓았어요.` : undefined} />} />
             <LottoCard result={todayResult} date={date} toast={toast.show} />
-            <ModeEntryCards onPick={pickMode} examples={examples} lead={examples ? `${todayResult!.ilju}일주의 오늘 풀이를 두 말투로 나란히 놓았어요.` : undefined} />
             <AdSlot slot="homeTop" label="홈 상단 광고 (모바일 320×100 · PC 728×90)" />
             <ZodiacTodayCard result={todayResult} date={date} />
             <FreeSection />
