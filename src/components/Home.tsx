@@ -6,7 +6,7 @@ import { LOTTO_DISCLAIMER, ballTone, luckyNumbers } from '../lib/lotto';
 import type { SajuResult } from '../lib/saju';
 import { SITE_TAG, sharePageUrl, shareOrCopy, xIntentUrl } from '../lib/share';
 import { SIGNS, signOf, todayZodiacLine, zodiacPath } from '../lib/zodiac';
-import { dateKeyOf } from '../lib/today';
+import { dateKeyOf, daysUntilNewYear } from '../lib/today';
 import { SectionHead } from './ui';
 
 export const MODE_DESC: Record<Mode, string> = {
@@ -16,7 +16,7 @@ export const MODE_DESC: Record<Mode, string> = {
 
 /** 생년월일을 넣기 전에 보여 주는 같은 문장의 두 버전 */
 export const MODE_EXAMPLE: Record<Mode, string> = {
-  A: '오늘은 돈이 새기 쉬운 날이에요. 충동구매는 참으세요.',
+  A: '오늘은 돈 새는 날이에요. 충동구매는 참으세요.',
   B: '오늘은 아끼는 선택이 빛나는 날이에요.',
 };
 
@@ -28,8 +28,15 @@ export function ModeEntryCards({ onPick, heading = true, examples = MODE_EXAMPLE
   onPick: (m: Mode) => void; heading?: boolean; examples?: Record<Mode, string>; lead?: string;
 }) {
   return (
-    <section aria-labelledby="entry-title" className="py-4" id="sec-modes">
-      {heading && <SectionHead kicker="한 사주, 두 가지 풀이" title="어떤 말투로 들을까요?" id="entry-title" desc={`${lead} 마음에 드는 쪽을 누르면 그 말투로 사주를 봐요. 결과 맨 아래에서 반대 버전도 볼 수 있어요.`} />}
+    <section aria-labelledby="entry-title" className={heading ? 'pt-2.5 pb-4 sm:py-4' : 'py-4'} id="sec-modes">
+      {/* 모바일은 제목만 짧게 — 오늘 점수 카드 아래 첫 화면 안에 두 카드가 들어오게 */}
+      {heading && (
+        <header className="mb-2 sm:mb-5" id="entry-title">
+          <p className="kicker m-0 hidden sm:block">한 사주, 두 가지 풀이</p>
+          <h2 className="m-0 text-[20px] leading-snug font-extrabold tracking-[-0.03em] sm:mt-1 sm:text-[28px]">어떤 말투로 들을까요?</h2>
+          <p className="m-0 mt-1.5 hidden text-[15px] text-muted sm:block">{lead} 마음에 드는 쪽을 누르면 그 말투로 사주를 봐요. 결과 맨 아래에서 반대 버전도 볼 수 있어요.</p>
+        </header>
+      )}
       {!heading && <h2 id="entry-title" className="sr-only">풀이 방식 고르기</h2>}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {(['A', 'B'] as const).map((m) => {
@@ -37,26 +44,50 @@ export function ModeEntryCards({ onPick, heading = true, examples = MODE_EXAMPLE
           return (
             <button key={m} type="button" onClick={() => onPick(m)} data-mode={m}
               aria-label={`${MODE_NAME[m]}로 사주 보기. 예시: ${examples[m]}`}
-              className={`group flex min-w-0 flex-col items-stretch rounded-[22px] p-3.5 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] sm:rounded-[24px] sm:p-6 ${a ? 'bg-ju-deep shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong-deep shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
+              className={`group flex min-w-0 flex-col items-stretch rounded-[22px] p-3 text-left text-white transition hover:-translate-y-0.5 active:scale-[.99] sm:rounded-[24px] sm:p-6 ${a ? 'bg-ju-deep shadow-[0_14px_30px_-16px_rgba(240,68,56,.9)]' : 'bg-cheong-deep shadow-[0_14px_30px_-16px_rgba(18,160,114,.9)]'}`}>
               <span className="flex items-center gap-2 sm:gap-3">
                 {/* 같은 색 배경에 캐릭터가 묻히지 않게 흰 동그라미 위에 올린다 */}
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] transition group-hover:scale-105 sm:h-[72px] sm:w-[72px]" aria-hidden>
-                  <Mascot mode={m} size={60} className="h-8 w-8 sm:h-[60px] sm:w-[60px]" />
+                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] transition group-hover:scale-105 sm:h-[72px] sm:w-[72px]" aria-hidden>
+                  <Mascot mode={m} size={60} className="h-[25px] w-[25px] sm:h-[60px] sm:w-[60px]" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[16px] leading-tight font-extrabold tracking-[-0.03em] sm:text-[22px]">{MODE_NAME[m]}</span>
+                  <span className="block text-[15px] leading-tight font-extrabold tracking-[-0.04em] whitespace-nowrap sm:text-[22px] sm:tracking-[-0.03em]">{MODE_NAME[m]}</span>
                   <span className="mt-0.5 hidden text-[14px] font-medium text-white/90 sm:block">{MODE_DESC[m]}</span>
                 </span>
               </span>
-              <span className={`mt-3 block flex-1 rounded-2xl bg-white px-3 py-2.5 text-[14.5px] leading-snug font-bold sm:mt-4 sm:px-4 sm:py-3.5 sm:text-[17px] ${a ? 'text-ju-deep' : 'text-cheong-deep'}`}>
+              <span className={`mt-2.5 block flex-1 rounded-2xl bg-white px-2.5 py-2 text-[14.5px] leading-snug font-bold sm:mt-4 sm:px-4 sm:py-3.5 sm:text-[17px] ${a ? 'text-ju-deep' : 'text-cheong-deep'}`}>
                 &ldquo;{examples[m]}&rdquo;
               </span>
-              <span className="mt-3 text-[14px] font-bold sm:text-[15px]">이 말투로 사주 보기 →</span>
+              <span className="mt-2.5 text-[14px] font-bold whitespace-nowrap sm:mt-3 sm:text-[15px]">이 말투로 사주 보기 →</span>
             </button>
           );
         })}
       </div>
     </section>
+  );
+}
+
+/**
+ * 홈 맨 위 신년운세 배너 — 기존 신년운세 페이지로 간다.
+ * 1월 1일 전에는 'D-남은 일수', 1월 1일부터는 '보러 가기'. 날짜는 기기 현지 날짜 기준(자정에 바뀜).
+ */
+export function NewYearBanner({ date }: { date: Date }) {
+  const left = daysUntilNewYear(date, NEW_YEAR);
+  const after = left <= 0;
+  const badge = after ? `${NEW_YEAR} 신년운세 보러 가기` : `신년운세까지 D-${left}`;
+  // 새해가 되면 '미리 보기'가 어색해서 제목도 짧게 (배지와 한 줄에 들어가게)
+  const title = after ? `${NEW_YEAR}년 내 운세` : `${NEW_YEAR}년 내 운세, 미리 보기`;
+  return (
+    <div className="pt-2.5 sm:pt-6">
+      <a href={href(`${NEW_YEAR}/`)} id="newyear-banner"
+        className="flex min-h-[46px] flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-ju/25 bg-white py-2 pr-2.5 pl-3.5 text-ink no-underline shadow-[0_2px_14px_-6px_rgba(240,68,56,.35)] transition hover:-translate-y-0.5 hover:border-ju/50 sm:min-h-[60px] sm:px-6">
+        <span className="hidden h-2 w-2 shrink-0 rounded-full bg-ju sm:block" aria-hidden />
+        {/* 제목은 한 덩어리로 — 좁으면 배지가 다음 줄로 내려간다 */}
+        <span className={`flex-1 leading-tight font-extrabold tracking-[-0.04em] text-[15px] whitespace-nowrap sm:text-[18px] sm:tracking-[-0.03em]`}>{title}</span>
+        <span className={`shrink-0 rounded-full bg-ju-soft py-1 font-bold whitespace-nowrap text-ju-deep px-2.5 text-[13px] sm:px-3 sm:text-[14px]`}>{badge}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" className="hidden shrink-0 text-muted sm:block" aria-hidden><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </a>
+    </div>
   );
 }
 

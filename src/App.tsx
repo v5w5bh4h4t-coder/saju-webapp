@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, MODE_NAME, SITE_NAME, href } from './config';
-import { FreeSection, LottoCard, ModeEntryCards, ZodiacTodayCard } from './components/Home';
+import { FreeSection, LottoCard, ModeEntryCards, NewYearBanner, ZodiacTodayCard } from './components/Home';
 import { Columns, Footer, Header, Page, TabBar } from './components/Layout';
 import { Mascot } from './components/Mascot';
 import { Result } from './components/Result';
@@ -139,14 +139,15 @@ export default function App() {
       <Page>
         {route === 'home' ? (
           <>
+            <NewYearBanner date={date} />
             <TodayHero today={today} date={date} result={todayResult} picked={mode} ready={ready}
               onBirth={(r, input) => setBirth({ input, result: r })}
               onPickMode={pickHomeMode}
               // 홈에서 말투를 골랐으면 말투 고르기를 건너뛰고 시간·성별 입력으로, 안 골랐으면 고르기 화면으로
               onSeeSaju={() => navigate('saju', { mode })}
-              onReset={() => { setBirth(null); setResult(null); }} toast={toast.show} />
+              onReset={() => { setBirth(null); setResult(null); }} toast={toast.show}
+              modes={<ModeEntryCards onPick={pickMode} examples={examples} lead={examples ? `${todayResult!.ilju}일주의 오늘 풀이를 두 말투로 나란히 놓았어요.` : undefined} />} />
             <LottoCard result={todayResult} date={date} toast={toast.show} />
-            <ModeEntryCards onPick={pickMode} examples={examples} lead={examples ? `${todayResult!.ilju}일주의 오늘 풀이를 두 말투로 나란히 놓았어요.` : undefined} />
             <AdSlot slot="homeTop" label="홈 상단 광고 (모바일 320×100 · PC 728×90)" />
             <ZodiacTodayCard result={todayResult} date={date} />
             <FreeSection />

@@ -47,3 +47,13 @@ export function useToday(): Date {
   }, []);
   return date;
 }
+
+/**
+ * 신년운세 카운트다운 — 해당 연도 1월 1일(현지 자정)까지 남은 날수.
+ * 1월 1일 당일부터는 0 이하 → 지난 것으로 본다.
+ */
+export function daysUntilNewYear(today: Date, year: number): number {
+  const a = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const b = Date.UTC(year, 0, 1);
+  return Math.round((b - a) / 86400000);
+}
