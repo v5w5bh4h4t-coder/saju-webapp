@@ -6,7 +6,7 @@ import { LOTTO_DISCLAIMER, ballTone, luckyNumbers } from '../lib/lotto';
 import type { SajuResult } from '../lib/saju';
 import { SITE_TAG, sharePageUrl, shareOrCopy, xIntentUrl } from '../lib/share';
 import { SIGNS, signOf, todayZodiacLine, zodiacPath } from '../lib/zodiac';
-import { dateKeyOf } from '../lib/today';
+import { dateKeyOf, daysUntilNewYear } from '../lib/today';
 import { SectionHead } from './ui';
 
 export const MODE_DESC: Record<Mode, string> = {
@@ -64,6 +64,30 @@ export function ModeEntryCards({ onPick, heading = true, examples = MODE_EXAMPLE
         })}
       </div>
     </section>
+  );
+}
+
+/**
+ * 홈 맨 위 신년운세 배너 — 기존 신년운세 페이지로 간다.
+ * 1월 1일 전에는 'D-남은 일수', 1월 1일부터는 '보러 가기'. 날짜는 기기 현지 날짜 기준(자정에 바뀜).
+ */
+export function NewYearBanner({ date }: { date: Date }) {
+  const left = daysUntilNewYear(date, NEW_YEAR);
+  const after = left <= 0;
+  const badge = after ? `${NEW_YEAR} 신년운세 보러 가기` : `신년운세까지 D-${left}`;
+  // 새해가 되면 '미리 보기'가 어색해서 제목도 짧게 (배지와 한 줄에 들어가게)
+  const title = after ? `${NEW_YEAR}년 내 운세` : `${NEW_YEAR}년 내 운세, 미리 보기`;
+  return (
+    <div className="pt-2.5 sm:pt-6">
+      <a href={href(`${NEW_YEAR}/`)} id="newyear-banner"
+        className="flex min-h-[46px] flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-ju/25 bg-white py-2 pr-2.5 pl-3.5 text-ink no-underline shadow-[0_2px_14px_-6px_rgba(240,68,56,.35)] transition hover:-translate-y-0.5 hover:border-ju/50 sm:min-h-[60px] sm:px-6">
+        <span className="hidden h-2 w-2 shrink-0 rounded-full bg-ju sm:block" aria-hidden />
+        {/* 제목은 한 덩어리로 — 좁으면 배지가 다음 줄로 내려간다 */}
+        <span className={`flex-1 leading-tight font-extrabold tracking-[-0.04em] text-[15px] whitespace-nowrap sm:text-[18px] sm:tracking-[-0.03em]`}>{title}</span>
+        <span className={`shrink-0 rounded-full bg-ju-soft py-1 font-bold whitespace-nowrap text-ju-deep px-2.5 text-[13px] sm:px-3 sm:text-[14px]`}>{badge}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" className="hidden shrink-0 text-muted sm:block" aria-hidden><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </a>
+    </div>
   );
 }
 

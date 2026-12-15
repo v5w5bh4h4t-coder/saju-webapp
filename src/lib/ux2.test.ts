@@ -29,3 +29,14 @@ describe('점수 공유 문구', () => {
     expect(t.x + t.copy).not.toMatch(/\d{4}[.\-/년]\s?\d{1,2}/); // 생년월일 형태 없음
   });
 });
+
+import { daysUntilNewYear } from './today';
+describe('신년운세 카운트다운', () => {
+  it('2027년 1월 1일까지 남은 날수 (현지 날짜 기준)', () => {
+    expect(daysUntilNewYear(new Date(2026, 11, 15, 23, 59), 2027)).toBe(17);
+    expect(daysUntilNewYear(new Date(2026, 11, 31, 0, 1), 2027)).toBe(1);
+    expect(daysUntilNewYear(new Date(2027, 0, 1, 0, 0), 2027)).toBe(0);
+    expect(daysUntilNewYear(new Date(2027, 2, 1), 2027)).toBeLessThan(0);
+    expect(daysUntilNewYear(new Date(2026, 2, 8), 2027)).toBe(299); // 서머타임과 무관하게 달력 날수
+  });
+});

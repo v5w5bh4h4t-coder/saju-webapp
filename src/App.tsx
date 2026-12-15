@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, MODE_NAME, SITE_NAME, href } from './config';
-import { FreeSection, LottoCard, ModeEntryCards, ZodiacTodayCard } from './components/Home';
+import { FreeSection, LottoCard, ModeEntryCards, NewYearBanner, ZodiacTodayCard } from './components/Home';
 import { Columns, Footer, Header, Page, TabBar } from './components/Layout';
 import { Mascot } from './components/Mascot';
 import { Result } from './components/Result';
@@ -139,6 +139,7 @@ export default function App() {
       <Page>
         {route === 'home' ? (
           <>
+            <NewYearBanner date={date} />
             <TodayHero today={today} date={date} result={todayResult} picked={mode} ready={ready}
               onBirth={(r, input) => setBirth({ input, result: r })}
               onPickMode={pickHomeMode}
