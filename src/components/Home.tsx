@@ -176,6 +176,7 @@ export function LottoCard({ result, date, toast }: { result: SajuResult | null; 
 
 const FREE: { path: string; title: string; sub: string; icon: string; tone: string }[] = [
   { path: 'tojeong/', title: `${NEW_YEAR} 토정비결`, sub: '생년월일로 뽑는 올해 괘와 달마다 운세', icon: '📜', tone: 'bg-hwang-soft' },
+  { path: 'samjae/', title: '내 삼재 확인', sub: '들삼재·눌삼재·날삼재, 올해 나는?', icon: '🧿', tone: 'bg-teal-soft' },
   { path: 'gunghap/', title: '궁합 무료로 보기', sub: '두 사람 일주로 보는 궁합 점수', icon: '💞', tone: 'bg-love-soft' },
   { path: 'tarot/', title: '오늘의 타로', sub: '카드 한 장으로 보는 오늘의 흐름', icon: '🃏', tone: 'bg-teal-soft' },
   { path: 'dream/', title: '꿈해몽 사전', sub: '동물·돈·사람… 상징어로 찾는 꿈풀이', icon: '🌙', tone: 'bg-paper-2' },
@@ -183,6 +184,7 @@ const FREE: { path: string; title: string; sub: string; icon: string; tone: stri
   { path: 'tti/', title: '띠별 운세', sub: `12띠와 ${NEW_YEAR} 정미년의 관계`, icon: '🐑', tone: 'bg-hwang-soft' },
   { path: 'zodiac/', title: '별자리 운세', sub: '12별자리 성격·궁합과 오늘의 한 줄', icon: '⭐', tone: 'bg-love-soft' },
   { path: 'ilju/', title: '60일주 도감', sub: '갑자부터 계해까지 일주 풀이', icon: '📖', tone: 'bg-cheong-soft' },
+  { path: 'columns/', title: '사주 칼럼', sub: '사주 기초부터 삼재·꿈해몽까지', icon: '✍️', tone: 'bg-paper-2' },
 ];
 
 /** 무료 풀이 / 추천 콘텐츠 */

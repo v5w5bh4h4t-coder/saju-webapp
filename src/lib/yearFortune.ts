@@ -4,6 +4,8 @@
  */
 import { getTenGod, type TenGod } from 'manseryeok';
 import { BRANCH_YEAR, ELEMENT_YEAR, MONTH_NOTE, STEM_TRAIT, YEAR_BY_TENGOD, YEAR_KEYWORDS } from '../content/yearFortune';
+import { STEM_MORE, YEAR_MORE } from '../content/yearFortuneMore';
+import { YEAR_FIELDS, type YearFieldSet } from '../content/yearFields';
 import { branchRelations, type RelationKind } from './branch-relations';
 import { BRANCHES, ELEMENTS, STEMS, type Branch, type Stem } from './constants';
 import type { Mode } from './match';
@@ -36,6 +38,8 @@ export interface YearFortune {
   goodMonths: number[];
   carefulMonths: number[];
   monthNote: { good: string; careful: string; none: string };
+  /** 올해 분야별 운세 — 애정·재물·직장·학업시험·건강 */
+  fields: YearFieldSet;
 }
 
 export function yearFortune(r: SajuResult, mode: Mode, now = new Date()): YearFortune {
@@ -44,6 +48,8 @@ export function yearFortune(r: SajuResult, mode: Mode, now = new Date()): YearFo
   const tenGod = getTenGod(r.dayStem, yp.stem);
   const y = YEAR_BY_TENGOD[tenGod][mode];
   const t = STEM_TRAIT[r.dayStem][mode];
+  const more = YEAR_MORE[tenGod][mode];
+  const sm = STEM_MORE[r.dayStem][mode];
   const rel = branchRelations(r.dayBranch, yp.branch);
   const relKey = RELATION_ORDER.find((k) => rel.includes(k));
   const relLine = relKey ? BRANCH_YEAR[relKey]?.[mode] : undefined;
@@ -68,14 +74,15 @@ export function yearFortune(r: SajuResult, mode: Mode, now = new Date()): YearFo
     pillar: `${yp.stem}${yp.branch}`,
     tenGod,
     headline: y.headline,
-    summary: join(intro, y.summary),
-    flow: join(y.flow, relLine),
-    strength: join(t.strength, rich),
-    caution: join(t.caution, lack),
-    advice: y.advice,
+    summary: join(intro, y.summary, more.summary),
+    flow: join(y.flow, more.flow, relLine),
+    strength: join(t.strength, sm.strength, more.strengthUse, rich),
+    caution: join(t.caution, sm.caution, more.cautionScene, lack),
+    advice: join(y.advice, more.advice),
     keywords: [...YEAR_KEYWORDS[tenGod][mode]],
     ...monthsFor(r.dayBranch),
     monthNote: MONTH_NOTE[mode],
+    fields: YEAR_FIELDS[tenGod][mode],
   };
 }
 

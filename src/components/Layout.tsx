@@ -20,6 +20,7 @@ export const TABS: { key: TabKey; path: string; label: string; spa?: boolean }[]
 export const MORE_LINKS: [string, string][] = [
   [`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`],
   ['tojeong/', `${NEW_YEAR} 토정비결`],
+  ['samjae/', '삼재 확인'],
   ['tti/', '띠별 운세'],
   ['ilju/', '60일주 풀이'],
   ['columns/', '사주 칼럼'],

@@ -42,6 +42,7 @@ export default defineConfig({
         dream: r('./src/dream-main.tsx'),
         tarot: r('./src/tarot-main.tsx'),
         tojeong: r('./src/tojeong-main.tsx'),
+        samjae: r('./src/samjae-main.tsx'),
         fonts: r('./src/fonts.css'),
       },
     },

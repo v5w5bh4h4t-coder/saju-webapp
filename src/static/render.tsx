@@ -16,7 +16,7 @@ import {
   AboutPage, NotFoundPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
   PrivacyPage, TermsPage, TtiIndexPage, TtiPage, birthYearsOf,
 } from './pages';
-import { DreamPage, GUNGHAP_FAQ, GunghapPage, TAROT_FAQ, TarotPage, TOJEONG_FAQ, TojeongPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
+import { DreamPage, GUNGHAP_FAQ, GunghapPage, TAROT_FAQ, TarotPage, SAMJAE_FAQ, SamjaePage, TOJEONG_FAQ, TojeongPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
 import { DREAM_SYMBOLS } from '../lib/dream';
 import { SIGNS, zodiacPath } from '../lib/zodiac';
 
@@ -27,7 +27,7 @@ export interface StaticPage {
   body: string;
   jsonLd: object[];
   /** 클라이언트 스크립트가 필요한 페이지 */
-  entry?: 'newyear' | 'gunghap' | 'dream' | 'tarot' | 'tojeong';
+  entry?: 'newyear' | 'gunghap' | 'dream' | 'tarot' | 'tojeong' | 'samjae';
   priority: number;
 }
 
@@ -123,6 +123,10 @@ export async function renderAll(): Promise<StaticPage[]> {
   pages.push(page('tojeong/', `${NEW_YEAR} 토정비결 무료 — 생년월일로 보는 올해 괘와 달마다 운세 | ${SITE_NAME}`,
     `생년월일만 넣으면 ${NEW_YEAR}년 토정비결 괘(상괘·중괘·하괘)와 괘 풀이, 달마다 한 줄 운세를 무료로 보여 줘요. 직설 말투와 응원 말투 중에 골라 읽을 수 있어요. 가입 없음.`,
     <TojeongPage />, { entry: 'tojeong', priority: 0.9, jsonLd: [faqLd(TOJEONG_FAQ), crumbLd([['tojeong/', '토정비결']])] }));
+
+  pages.push(page('samjae/', `${NEW_YEAR} 삼재 확인 — 생년월일로 보는 들삼재·눌삼재·날삼재 | ${SITE_NAME}`,
+    `생년월일을 넣으면 입춘 기준 띠로 ${NEW_YEAR}년이 삼재인지, 들삼재·눌삼재·날삼재 중 어디인지와 풀이, 대비법, 다음 삼재 시기를 무료로 알려 줘요. 가입 없음.`,
+    <SamjaePage />, { entry: 'samjae', priority: 0.8, jsonLd: [faqLd(SAMJAE_FAQ), crumbLd([['samjae/', '삼재 확인']])] }));
 
   pages.push(page('about/', `사이트 소개 | ${SITE_NAME}`, `${SITE_NAME}는 가입 없이 생년월일만으로 보는 무료 사주 사이트예요. 같은 사주를 ${MODE_NAME.A}와 ${MODE_NAME.B}로 풀어 주는 이유, 계산 방식, 운영 원칙과 면책 안내.`, <AboutPage />, { priority: 0.3 }));
   pages.push(page('privacy/', `개인정보처리방침 | ${SITE_NAME}`, '생년월일은 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않아요. 광고(Google AdSense)와 방문 통계(Google Analytics) 쿠키 사용 안내.', <PrivacyPage />, { priority: 0.3 }));

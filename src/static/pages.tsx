@@ -534,7 +534,12 @@ export function ColumnPage({ col }: { col: Column }) {
             {i === 2 && <AdSlot slot="columnMiddle" label="칼럼 중간 광고" isStatic />}
           </section>
         ))}
-        <p className="m-0 mt-6 text-[17px] font-bold">
+        {col.tool && (
+          <p className="m-0 mt-6 text-[17px] font-bold">
+            <a href={href(col.tool[0])} className="text-ju-deep underline-offset-4 hover:underline" data-column-tool>{col.tool[1]}</a>
+          </p>
+        )}
+        <p className={`m-0 ${col.tool ? 'mt-3' : 'mt-6'} text-[17px] font-bold`}>
           <a href={href('saju/')} className="text-ju-deep underline-offset-4 hover:underline">무료 사주 보러 가기 →</a>
         </p>
         <section className="card mt-8" aria-label="자주 묻는 질문">
