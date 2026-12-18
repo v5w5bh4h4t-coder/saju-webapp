@@ -1,10 +1,12 @@
 import type { TenGod } from 'manseryeok';
 import { DAILY_DETAIL } from '../content/dailyDetail';
+import { DAILY_DETAIL_B } from '../content/dailyDetailB';
+import type { Mode } from '../lib/match';
 import { DAILY_SECTIONS, type DailyFortune } from '../lib/daily';
 
 /** 오늘 점수 아래: 총운 카드 + 분야별 카드(접기/펼치기, 첫 번째만 펼침)
  *  분야마다 지금 흐름 한 줄 · 이런 장면 · 조심할 점 · 실천 팁 하나 */
-export function DailyFortuneCards({ tenGod, fortune }: { tenGod: string; fortune: DailyFortune }) {
+export function DailyFortuneCards({ tenGod, fortune, mode = 'A' }: { tenGod: string; fortune: DailyFortune; mode?: Mode }) {
   return (
     <div className="mt-3 grid gap-3" key={tenGod}>
       <article className="card" aria-labelledby="daily-total-title">
@@ -16,6 +18,9 @@ export function DailyFortuneCards({ tenGod, fortune }: { tenGod: string; fortune
       </article>
 
       <div className="card !p-0" role="group" aria-label="분야별 오늘의 운세">
+        <p className={`m-0 px-5 pt-4 text-[13px] font-bold sm:px-7 ${mode === 'B' ? 'text-cheong-deep' : 'text-ju-deep'}`} data-daily-mode={mode}>
+          분야별 오늘의 운세 · {mode === 'B' ? '내편 응원' : '정통 직설'} 말투
+        </p>
         {DAILY_SECTIONS.map(([key, title], i) => (
           <details key={key} open={i === 0} className="daily-item group border-line not-first:border-t">
             <summary className="flex min-h-[60px] cursor-pointer items-center gap-3 px-5 py-4 sm:px-7">
@@ -25,7 +30,7 @@ export function DailyFortuneCards({ tenGod, fortune }: { tenGod: string; fortune
                 <path d="M5 7.5l5 5 5-5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </summary>
-            <DetailBody tenGod={tenGod} k={key} fallback={fortune[key]} />
+            <DetailBody tenGod={tenGod} k={key} fallback={fortune[key]} mode={mode} />
           </details>
         ))}
       </div>
@@ -34,8 +39,8 @@ export function DailyFortuneCards({ tenGod, fortune }: { tenGod: string; fortune
 }
 
 
-function DetailBody({ tenGod, k, fallback }: { tenGod: string; k: (typeof DAILY_SECTIONS)[number][0]; fallback: string }) {
-  const d = DAILY_DETAIL[tenGod as TenGod]?.[k];
+function DetailBody({ tenGod, k, fallback, mode }: { tenGod: string; k: (typeof DAILY_SECTIONS)[number][0]; fallback: string; mode: Mode }) {
+  const d = (mode === 'B' ? DAILY_DETAIL_B : DAILY_DETAIL)[tenGod as TenGod]?.[k];
   if (!d) return <p className="m-0 px-5 pb-5 text-[16.5px] leading-[1.75] text-ink-2 sm:px-7 sm:pl-[50px]">{fallback}</p>;
   return (
     <div className="px-5 pb-5 sm:px-7 sm:pl-[50px]" data-daily-detail={k}>
@@ -46,7 +51,7 @@ function DetailBody({ tenGod, k, fallback }: { tenGod: string; k: (typeof DAILY_
           <dd className="m-0 mt-0.5 text-[16.5px] leading-[1.75] text-ink-2">{d.scene}</dd>
         </div>
         <div>
-          <dt className="text-[14px] font-bold text-ju-deep">조심할 점</dt>
+          <dt className={`text-[14px] font-bold ${mode === 'B' ? 'text-cheong-deep' : 'text-ju-deep'}`}>{mode === 'B' ? '살짝 챙기면 좋은 점' : '조심할 점'}</dt>
           <dd className="m-0 mt-0.5 text-[16.5px] leading-[1.75] text-ink-2">{d.caution}</dd>
         </div>
         <div className="rounded-2xl bg-paper-2 px-4 py-3">

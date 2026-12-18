@@ -96,7 +96,7 @@ export function TodayHero({
         )}
       </div>
       {modes}
-      {daily && <DailyFortuneCards tenGod={daily.tenGod} fortune={daily.fortune} />}
+      {daily && <DailyFortuneCards tenGod={daily.tenGod} fortune={daily.fortune} mode={mode} />}
     </section>
   );
 }

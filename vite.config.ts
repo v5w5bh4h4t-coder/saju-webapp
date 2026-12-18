@@ -41,6 +41,7 @@ export default defineConfig({
         gunghap: r('./src/gunghap-main.tsx'),
         dream: r('./src/dream-main.tsx'),
         tarot: r('./src/tarot-main.tsx'),
+        tojeong: r('./src/tojeong-main.tsx'),
         fonts: r('./src/fonts.css'),
       },
     },

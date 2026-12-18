@@ -3,9 +3,10 @@
  * 별자리·꿈 문장은 zodiac-data.json / dream-dictionary-data.json에서 온다.
  */
 import { Island } from './island';
-import { MODE_NAME, href } from '../config';
+import { MODE_NAME, NEW_YEAR, href } from '../config';
 import { DreamApp } from '../components/Dream';
 import { GunghapApp } from '../components/Gunghap';
+import { TojeongApp } from '../components/Tojeong';
 import { TarotApp } from '../components/Tarot';
 import { ElementChip, SectionHead } from '../components/ui';
 import { SIXTY, STEM_ELEMENT, type Stem } from '../lib/constants';
@@ -190,6 +191,42 @@ export function GunghapPage() {
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
           {SIGNS.map((s) => <li key={s.id}><a href={href(zodiacPath(s))} className="chip no-underline"><span aria-hidden className="mr-1">{s.symbol}</span>{s.name}</a></li>)}
         </ul>
+      </section>
+      <Cta />
+    </Shell>
+  );
+}
+
+/* ---------- 토정비결 ---------- */
+
+export const TOJEONG_FAQ = [
+  { q: '토정비결은 어떻게 괘를 뽑나요?', a: '음력 생년월일과 보려는 해의 간지로 세 숫자를 만들어요. 상괘는 세는나이와 그해 태세수, 중괘는 음력 생월의 날수와 월건수, 하괘는 음력 생일과 그날 일진수를 더해 각각 8·6·3으로 나눈 나머지예요. 그래서 모두 144괘가 나와요.' },
+  { q: '양력 생일만 알아도 되나요?', a: '네. 양력으로 넣으면 음력으로 바꿔서 계산해요. 음력 생일을 알면 음력을 골라 넣어도 되고, 윤달생이면 윤달 칸을 체크해 주세요. 괘를 뽑을 때 윤달은 평달로 봐요.' },
+  { q: '해마다 괘가 바뀌나요?', a: '네. 나이와 그해의 간지, 그해 음력 날짜의 일진이 달라지니 해마다 다른 괘가 나와요. 12월에는 다가오는 해의 괘를 보여 줘요.' },
+  { q: '생년월일이 저장되나요?', a: '아니요. 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않아요. 공유 문구에도 괘 번호와 괘 이름만 들어가요.' },
+];
+
+export function TojeongPage() {
+  return (
+    <Shell crumbs={[['tojeong/', '토정비결']]}>
+      <PageTitle kicker={`${NEW_YEAR} 토정비결 · 무료`} title={`${NEW_YEAR} 토정비결 보기`}
+        lead="생년월일을 넣으면 올해의 괘와 괘 풀이, 달마다 한 줄 운세가 나와요. 같은 괘를 직설 말투와 응원 말투로 골라 읽을 수 있어요." />
+      <Island id="tojeong-app"><TojeongApp /></Island>
+      <section className="card mt-6" aria-labelledby="tj-how">
+        <SectionHead id="tj-how" kicker="계산 방법" title="괘는 세 숫자로 만들어져요" />
+        <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-3">
+          {[
+            ['상괘 (1~8)', '세는나이에 그해 간지의 선천수(태세수)를 더해 8로 나눠요. 한 해의 큰 기운을 봐요.'],
+            ['중괘 (1~6)', '그해 내 음력 생월이 큰달(30)인지 작은달(29)인지에 그 달 간지의 수를 더해 6으로 나눠요. 마음 쓸 분야를 봐요.'],
+            ['하괘 (1~3)', '음력 생일에 그해 그날의 일진 수를 더해 3으로 나눠요. 한 해의 마무리를 봐요.'],
+          ].map(([h, t]) => (
+            <li key={h} className="soft"><p className="m-0 text-[16px] font-extrabold">{h}</p><p className="m-0 mt-1 text-[15px] text-ink-2">{t}</p></li>
+          ))}
+        </ul>
+      </section>
+      <section className="card mt-4" aria-labelledby="tj-faq">
+        <SectionHead id="tj-faq" kicker="자주 묻는 질문" title="토정비결 FAQ" />
+        <Faq items={TOJEONG_FAQ} />
       </section>
       <Cta />
     </Shell>
