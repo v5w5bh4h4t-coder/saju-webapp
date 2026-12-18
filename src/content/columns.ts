@@ -12,6 +12,8 @@ export interface Column {
   sections: ColumnSection[];
   faq: { q: string; a: string }[];
   related: string[];
+  /** 본문 끝에 놓을 관련 기능 링크 [경로, 문구] */
+  tool?: [string, string];
 }
 
 export const COLUMNS: Column[] = [
@@ -683,6 +685,7 @@ export const COLUMNS: Column[] = [
   },
   {
     slug: 'samjae-2027',
+    tool: ['samjae/', '내 생년월일로 삼재 바로 확인하기 →'],
     intro: [
       '연말이 되면 "내년에 삼재래" 하는 말이 꼭 한 번씩 들려요. 듣는 순간 괜히 마음이 무거워지죠.',
       '그런데 삼재가 정확히 뭔지, 2027년에는 누가 해당되는지, 실제로 뭘 하면 좋은지 알고 나면 생각보다 훨씬 담담하게 맞을 수 있어요.',

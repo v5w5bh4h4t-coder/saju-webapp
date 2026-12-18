@@ -7,6 +7,8 @@ import { MODE_NAME, NEW_YEAR, href } from '../config';
 import { DreamApp } from '../components/Dream';
 import { GunghapApp } from '../components/Gunghap';
 import { TojeongApp } from '../components/Tojeong';
+import { SamjaeApp } from '../components/Samjae';
+import { columnPath } from '../content/columns';
 import { TarotApp } from '../components/Tarot';
 import { ElementChip, SectionHead } from '../components/ui';
 import { SIXTY, STEM_ELEMENT, type Stem } from '../lib/constants';
@@ -227,6 +229,46 @@ export function TojeongPage() {
       <section className="card mt-4" aria-labelledby="tj-faq">
         <SectionHead id="tj-faq" kicker="자주 묻는 질문" title="토정비결 FAQ" />
         <Faq items={TOJEONG_FAQ} />
+      </section>
+      <Cta />
+    </Shell>
+  );
+}
+
+/* ---------- 삼재 확인 ---------- */
+
+export const SAMJAE_FAQ = [
+  { q: '삼재는 어떻게 정해지나요?', a: '태어난 해의 띠로 정해요. 원숭이·쥐·용띠는 호랑이·토끼·용의 해, 호랑이·말·개띠는 원숭이·닭·개의 해, 뱀·닭·소띠는 돼지·쥐·소의 해, 돼지·토끼·양띠는 뱀·말·양의 해에 삼재를 맞아요. 3년 중 첫해가 들삼재, 둘째 해가 눌삼재, 셋째 해가 날삼재예요.' },
+  { q: '1월이나 2월 초에 태어났으면 띠가 다른가요?', a: '사주에서는 입춘(보통 양력 2월 4일 무렵)에 해가 바뀌어요. 그래서 입춘 전에 태어났다면 앞 해의 띠로 봐요. 이 페이지는 생년월일로 입춘을 따져 띠를 정해요. 입춘 당일에 태어났다면 태어난 시각에 따라 띠가 달라질 수 있어요.' },
+  { q: '삼재면 꼭 나쁜 일이 생기나요?', a: '아니요. 삼재는 띠 하나만 보는 방법이라 같은 해에 태어난 사람이 모두 같은 삼재를 맞아요. 사주 전체 흐름이 좋으면 별일 없이 지나가기도 하고, 오히려 일이 잘 풀리는 경우를 복삼재라고 불러요. 생활을 점검하는 계기 정도로 받아들이면 충분해요.' },
+  { q: '생년월일이 저장되나요?', a: '아니요. 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않아요. 공유 문구에도 띠와 삼재 여부만 들어가요.' },
+];
+
+export function SamjaePage() {
+  return (
+    <Shell crumbs={[['samjae/', '삼재 확인']]}>
+      <PageTitle kicker={`${NEW_YEAR} 삼재 확인 · 무료`} title="내 삼재 확인하기"
+        lead={`생년월일을 넣으면 ${NEW_YEAR}년이 나에게 삼재인지, 들삼재·눌삼재·날삼재 중 어디인지와 풀이, 대비법을 알려 줘요. 다음 삼재가 언제인지도 같이 보여 줘요.`} />
+      <Island id="samjae-app"><SamjaeApp /></Island>
+      <section className="card mt-6" aria-labelledby="sj-how">
+        <SectionHead id="sj-how" kicker="삼재 표" title="띠별로 삼재가 오는 해" />
+        <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+          {[
+            ['원숭이 · 쥐 · 용띠', '호랑이해 들삼재 → 토끼해 눌삼재 → 용해 날삼재'],
+            ['호랑이 · 말 · 개띠', '원숭이해 들삼재 → 닭해 눌삼재 → 개해 날삼재'],
+            ['뱀 · 닭 · 소띠', '돼지해 들삼재 → 쥐해 눌삼재 → 소해 날삼재'],
+            ['돼지 · 토끼 · 양띠', '뱀해 들삼재 → 말해 눌삼재 → 양해 날삼재'],
+          ].map(([h, t]) => (
+            <li key={h} className="soft"><p className="m-0 text-[16px] font-extrabold">{h}</p><p className="m-0 mt-1 text-[15px] text-ink-2">{t}</p></li>
+          ))}
+        </ul>
+        <p className="m-0 mt-4 text-[16px] font-bold">
+          <a href={href(columnPath('samjae-2027'))} className="text-ju-deep underline-offset-4 hover:underline">칼럼: {NEW_YEAR}년 삼재 띠와 준비하는 법 →</a>
+        </p>
+      </section>
+      <section className="card mt-4" aria-labelledby="sj-faq">
+        <SectionHead id="sj-faq" kicker="자주 묻는 질문" title="삼재 FAQ" />
+        <Faq items={SAMJAE_FAQ} />
       </section>
       <Cta />
     </Shell>

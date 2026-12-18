@@ -7,6 +7,8 @@ import type { SajuResult } from '../lib/saju';
 import { cautionIndicator, iljuBaseScore, scoresForModeA, scoresForModeB, type ScoreItem } from '../lib/score';
 import { signOf, zodiacPath } from '../lib/zodiac';
 import { yearFortune } from '../lib/yearFortune';
+import type { YearFieldKey } from '../content/yearFields';
+import { Accordion, FieldDetail } from './DailyFortune';
 import { ElementNotes, ElementPentagon, ElementRatio } from './FiveElements';
 import { ShareCard } from './ShareCard';
 import { shareCore } from '../lib/share';
@@ -276,49 +278,73 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
 }
 
 /** 올해 총운 카드 — 모드마다 따로 쓴 문장 */
+/** 긴 문단을 문장 기준으로 두 덩어리로 나눠 읽기 편하게 */
+function splitHalf(t: string): string[] {
+  const xs = t.split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (xs.length < 6) return [t];
+  const h = Math.ceil(xs.length / 2);
+  return [xs.slice(0, h).join(' '), xs.slice(h).join(' ')];
+}
+
+const YEAR_FIELD_TITLE: [YearFieldKey, string][] = [
+  ['love', '애정운'], ['wealth', '재물운'], ['work', '직장운'], ['study', '학업·시험운'], ['health', '건강운'],
+];
+
 function YearFortuneCard({ r, mode }: { r: SajuResult; mode: Mode }) {
   const A = mode === 'A';
   const y = yearFortune(r, mode);
   const label = A ? 'text-ju-deep' : 'text-cheong-deep';
-  const items: [string, string][] = [
-    [`${y.year}년 흐름`, y.flow],
-    ['타고난 강점', y.strength],
-    ['조심할 점', y.caution],
-    [`${y.year}년 조언`, y.advice],
+  const dot = A ? 'bg-ju' : 'bg-cheong';
+  const items: [string, string, string][] = [
+    ['flow', `${y.year}년 흐름`, y.flow],
+    ['strength', '타고난 강점', y.strength],
+    ['caution', '조심할 점', y.caution],
+    ['advice', `${y.year}년 조언`, y.advice],
   ];
   return (
-    <article className="card mt-4" id="sec-year" aria-labelledby="year-title">
-      <p className={`m-0 text-[14px] font-bold ${label}`}>{y.year} 총운 · {y.pillar}년 · {y.tenGod}의 해</p>
-      <h2 id="year-title" className="m-0 mt-1 text-[23px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[27px]">{y.headline}</h2>
-      <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${y.year}년 키워드`}>
-        {y.keywords.map((k) => <li key={k} className="tag bg-paper-2 px-3 py-1 text-[14px] text-ink-2">#{k}</li>)}
-      </ul>
-      <p className={`m-0 mt-3 rounded-2xl px-5 py-4 text-[16.5px] leading-[1.75] font-semibold text-ink ${A ? 'bg-ju-soft' : 'bg-cheong-soft'}`}>{y.summary}</p>
-      <ol className="m-0 mt-5 grid list-none gap-5 p-0">
-        {items.map(([h, t], i) => (
-          <li key={h} className="flex gap-3">
-            <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold text-white ${A ? 'bg-ju-deep' : 'bg-cheong-deep'}`} aria-hidden>{i + 1}</span>
-            <div className="min-w-0">
-              <h3 className={`m-0 text-[16px] font-extrabold ${label}`}>{h}</h3>
-              <p className="m-0 mt-1 text-[16.5px] leading-[1.75] text-ink-2">{t}</p>
+    <div className="mt-4 grid gap-3" id="sec-year">
+      <article className="card" aria-labelledby="year-title">
+        <p className={`m-0 text-[14px] font-bold ${label}`}>{y.year} 총운 · {y.pillar}년 · {y.tenGod}의 해</p>
+        <h2 id="year-title" className="m-0 mt-1 text-[23px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[27px]">{y.headline}</h2>
+        <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${y.year}년 키워드`}>
+          {y.keywords.map((k) => <li key={k} className="tag bg-paper-2 px-3 py-1 text-[14px] text-ink-2">#{k}</li>)}
+        </ul>
+        <p className={`m-0 mt-3 rounded-2xl px-5 py-4 text-[16.5px] leading-[1.75] font-semibold text-ink ${A ? 'bg-ju-soft' : 'bg-cheong-soft'}`} data-year-summary>{y.summary}</p>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2" id="year-months">
+          <div className="rounded-2xl bg-paper-2 px-4 py-3">
+            <p className={`m-0 text-[14px] font-bold ${label}`}>좋은 달</p>
+            <p className="m-0 mt-0.5 text-[18px] font-extrabold">{y.goodMonths.length ? y.goodMonths.map((m) => `${m}월`).join(' · ') : '고르게 무난'}</p>
+            <p className="m-0 mt-1 text-[14.5px] text-ink-2">{y.goodMonths.length ? y.monthNote.good : y.monthNote.none}</p>
+          </div>
+          <div className="rounded-2xl bg-paper-2 px-4 py-3">
+            <p className="m-0 text-[14px] font-bold text-hwang-deep">조심할 달</p>
+            <p className="m-0 mt-0.5 text-[18px] font-extrabold">{y.carefulMonths.length ? y.carefulMonths.map((m) => `${m}월`).join(' · ') : '특별히 없음'}</p>
+            <p className="m-0 mt-1 text-[14.5px] text-ink-2">{y.carefulMonths.length ? y.monthNote.careful : y.monthNote.none}</p>
+          </div>
+        </div>
+        <p className="m-0 mt-2 text-[13px] text-muted">달은 절기 기준이라 양력으로는 그달 초순(4~8일 무렵)부터 바뀌어요.</p>
+      </article>
+
+      <div className="card !p-0" role="group" aria-label={`${y.year} 총운 자세히`} id="year-detail">
+        <p className={`m-0 px-5 pt-4 text-[13px] font-bold sm:px-7 ${label}`}>{y.year} 총운 자세히 · 눌러서 펼쳐 보세요</p>
+        {items.map(([k, h, t]) => (
+          <Accordion key={k} title={h} dot={dot}>
+            <div className="grid gap-3 px-5 pb-5 sm:px-7 sm:pl-[50px]" data-year-part={k}>
+              {splitHalf(t).map((x, i) => <p key={i} className="m-0 text-[16.5px] leading-[1.8] text-ink-2">{x}</p>)}
             </div>
-          </li>
+          </Accordion>
         ))}
-      </ol>
-      <div className="mt-6 grid gap-2 border-t border-line pt-5 sm:grid-cols-2" id="year-months">
-        <div className="rounded-2xl bg-paper-2 px-4 py-3">
-          <p className={`m-0 text-[14px] font-bold ${label}`}>좋은 달</p>
-          <p className="m-0 mt-0.5 text-[18px] font-extrabold">{y.goodMonths.length ? y.goodMonths.map((m) => `${m}월`).join(' · ') : '고르게 무난'}</p>
-          <p className="m-0 mt-1 text-[14.5px] text-ink-2">{y.goodMonths.length ? y.monthNote.good : y.monthNote.none}</p>
-        </div>
-        <div className="rounded-2xl bg-paper-2 px-4 py-3">
-          <p className="m-0 text-[14px] font-bold text-hwang-deep">조심할 달</p>
-          <p className="m-0 mt-0.5 text-[18px] font-extrabold">{y.carefulMonths.length ? y.carefulMonths.map((m) => `${m}월`).join(' · ') : '특별히 없음'}</p>
-          <p className="m-0 mt-1 text-[14.5px] text-ink-2">{y.carefulMonths.length ? y.monthNote.careful : y.monthNote.none}</p>
-        </div>
       </div>
-      <p className="m-0 mt-2 text-[13px] text-muted">달은 절기 기준이라 양력으로는 그달 초순(4~8일 무렵)부터 바뀌어요.</p>
-    </article>
+
+      <div className="card !p-0" role="group" aria-label={`${y.year} 분야별 운세`} id="year-fields">
+        <p className={`m-0 px-5 pt-4 text-[13px] font-bold sm:px-7 ${label}`}>{y.year} 분야별 운세 · {MODE_NAME[mode]} 말투</p>
+        {YEAR_FIELD_TITLE.map(([k, h]) => (
+          <Accordion key={k} title={h} dot={dot}>
+            <FieldDetail d={y.fields[k]} mode={mode} attr={`year-${k}`} tipLabel="올해의 실천 팁" sceneLabel="올해 이런 장면이 생길 수 있어요" />
+          </Accordion>
+        ))}
+      </div>
+    </div>
   );
 }
 
