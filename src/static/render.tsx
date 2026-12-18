@@ -13,7 +13,7 @@ import { shareCore } from '../lib/share';
 import { loadSajuData, sajuData } from '../lib/match';
 import { iljuPath, iljuSlug, sharePath, ttiPath } from '../lib/slugs';
 import {
-  AboutPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
+  AboutPage, NotFoundPage, ColumnPage, ColumnsIndexPage, ContactPage, IljuIndexPage, IljuPage, NEW_YEAR_FAQ, NewYearPage,
   PrivacyPage, TermsPage, TtiIndexPage, TtiPage, birthYearsOf,
 } from './pages';
 import { DreamPage, GUNGHAP_FAQ, GunghapPage, TAROT_FAQ, TarotPage, ZodiacIndexPage, ZodiacPage } from './feature-pages';
@@ -127,6 +127,11 @@ export async function renderAll(): Promise<StaticPage[]> {
   return pages;
 }
 
+
+/** 루트 404.html — 사이트맵에 넣지 않고 noindex */
+export function notFoundPage(): StaticPage {
+  return page('404.html', `찾으시는 페이지가 없어요 | ${SITE_NAME}`, '주소가 바뀌었거나 잘못 입력된 페이지예요. 홈, 오늘의 운세, 신년운세로 이동할 수 있어요.', <NotFoundPage />, { priority: 0 });
+}
 
 /* ---------- 공유 링크 페이지 (s/{일주}/) — 일주별 미리보기(OG) 이미지 ---------- */
 
