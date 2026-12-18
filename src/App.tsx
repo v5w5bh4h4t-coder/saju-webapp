@@ -43,6 +43,12 @@ function initial() {
 
 export default function App() {
   const init = useMemo(initial, []);
+  // 404 페이지 등에서 /#sec-today로 들어오면 첫 화면을 그린 뒤 그 자리로
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!/^sec-[a-z-]+$/.test(id)) return;
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
+  }, []);
   const [route, setRoute] = useState<Route>(init.route);
   const [mode, setMode] = useState<Mode | null>(init.mode);
   /** 홈 오늘 점수용 (생년월일만) */

@@ -26,7 +26,7 @@ const fontLink = fontCss
   ? `<link rel="stylesheet" href="${BASE}${fontCss}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${BASE}${fontCss}"></noscript>`
   : '';
 
-const { renderAll, sharePages, drawOgCard, OG_W, OG_H } = await import(pathToFileURL(join(root, 'dist-ssr/render.js')).href);
+const { renderAll, notFoundPage, sharePages, drawOgCard, OG_W, OG_H } = await import(pathToFileURL(join(root, 'dist-ssr/render.js')).href);
 const pages = await renderAll();
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -39,7 +39,7 @@ const MODE_SCRIPT = `document.addEventListener('click',function(e){var b=e.targe
 const urlOf = (path) => SITE_URL + encodeURI(path);
 
 function htmlDoc(p) {
-  const url = urlOf(p.path);
+  const url = p.noindex ? SITE_URL : urlOf(p.path);
   const scripts = [];
   const entry = p.entry && ENTRIES[p.entry];
   if (entry) {
@@ -54,7 +54,7 @@ function htmlDoc(p) {
 <meta name="theme-color" content="#ffffff">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
-<link rel="canonical" href="${url}">
+${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="양면사주">
 <meta property="og:title" content="${esc(p.title)}">
@@ -91,6 +91,9 @@ for (const p of pages) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, htmlDoc(p));
 }
+
+// 루트 404.html — GitHub Pages가 없는 주소마다 이 파일을 보여 준다 (자산은 모두 절대 경로)
+writeFileSync(join(dist, '404.html'), htmlDoc({ ...notFoundPage(), noindex: true }));
 
 // 메인 페이지: canonical·og:url·og:image 절대 주소
 const indexFile = join(dist, 'index.html');
