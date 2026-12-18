@@ -290,6 +290,9 @@ function YearFortuneCard({ r, mode }: { r: SajuResult; mode: Mode }) {
     <article className="card mt-4" id="sec-year" aria-labelledby="year-title">
       <p className={`m-0 text-[14px] font-bold ${label}`}>{y.year} 총운 · {y.pillar}년 · {y.tenGod}의 해</p>
       <h2 id="year-title" className="m-0 mt-1 text-[23px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[27px]">{y.headline}</h2>
+      <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${y.year}년 키워드`}>
+        {y.keywords.map((k) => <li key={k} className="tag bg-paper-2 px-3 py-1 text-[14px] text-ink-2">#{k}</li>)}
+      </ul>
       <p className={`m-0 mt-3 rounded-2xl px-5 py-4 text-[16.5px] leading-[1.75] font-semibold text-ink ${A ? 'bg-ju-soft' : 'bg-cheong-soft'}`}>{y.summary}</p>
       <ol className="m-0 mt-5 grid list-none gap-5 p-0">
         {items.map(([h, t], i) => (
@@ -302,6 +305,19 @@ function YearFortuneCard({ r, mode }: { r: SajuResult; mode: Mode }) {
           </li>
         ))}
       </ol>
+      <div className="mt-6 grid gap-2 border-t border-line pt-5 sm:grid-cols-2" id="year-months">
+        <div className="rounded-2xl bg-paper-2 px-4 py-3">
+          <p className={`m-0 text-[14px] font-bold ${label}`}>좋은 달</p>
+          <p className="m-0 mt-0.5 text-[18px] font-extrabold">{y.goodMonths.length ? y.goodMonths.map((m) => `${m}월`).join(' · ') : '고르게 무난'}</p>
+          <p className="m-0 mt-1 text-[14.5px] text-ink-2">{y.goodMonths.length ? y.monthNote.good : y.monthNote.none}</p>
+        </div>
+        <div className="rounded-2xl bg-paper-2 px-4 py-3">
+          <p className="m-0 text-[14px] font-bold text-hwang-deep">조심할 달</p>
+          <p className="m-0 mt-0.5 text-[18px] font-extrabold">{y.carefulMonths.length ? y.carefulMonths.map((m) => `${m}월`).join(' · ') : '특별히 없음'}</p>
+          <p className="m-0 mt-1 text-[14.5px] text-ink-2">{y.carefulMonths.length ? y.monthNote.careful : y.monthNote.none}</p>
+        </div>
+      </div>
+      <p className="m-0 mt-2 text-[13px] text-muted">달은 절기 기준이라 양력으로는 그달 초순(4~8일 무렵)부터 바뀌어요.</p>
     </article>
   );
 }

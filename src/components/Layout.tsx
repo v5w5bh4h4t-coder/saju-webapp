@@ -19,6 +19,7 @@ export const TABS: { key: TabKey; path: string; label: string; spa?: boolean }[]
 /** 기존 콘텐츠 페이지 — '전체 메뉴'에서 접근 */
 export const MORE_LINKS: [string, string][] = [
   [`${NEW_YEAR}/`, `${NEW_YEAR} 신년운세`],
+  ['tojeong/', `${NEW_YEAR} 토정비결`],
   ['tti/', '띠별 운세'],
   ['ilju/', '60일주 풀이'],
   ['columns/', '사주 칼럼'],

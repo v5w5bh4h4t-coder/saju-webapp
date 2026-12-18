@@ -3,7 +3,7 @@
  * 12월에는 다가오는 해를 본다 (연말에 지나가는 해의 흐름을 읽는 건 의미가 적어서).
  */
 import { getTenGod, type TenGod } from 'manseryeok';
-import { BRANCH_YEAR, ELEMENT_YEAR, STEM_TRAIT, YEAR_BY_TENGOD } from '../content/yearFortune';
+import { BRANCH_YEAR, ELEMENT_YEAR, MONTH_NOTE, STEM_TRAIT, YEAR_BY_TENGOD, YEAR_KEYWORDS } from '../content/yearFortune';
 import { branchRelations, type RelationKind } from './branch-relations';
 import { BRANCHES, ELEMENTS, STEMS, type Branch, type Stem } from './constants';
 import type { Mode } from './match';
@@ -31,6 +31,11 @@ export interface YearFortune {
   strength: string;
   caution: string;
   advice: string;
+  keywords: string[];
+  /** 절기 기준 월(양력 무렵) — 일지와 육합·삼합이면 좋은 달, 충·원진·형이면 조심할 달 */
+  goodMonths: number[];
+  carefulMonths: number[];
+  monthNote: { good: string; careful: string; none: string };
 }
 
 export function yearFortune(r: SajuResult, mode: Mode, now = new Date()): YearFortune {
@@ -68,5 +73,23 @@ export function yearFortune(r: SajuResult, mode: Mode, now = new Date()): YearFo
     strength: join(t.strength, rich),
     caution: join(t.caution, lack),
     advice: y.advice,
+    keywords: [...YEAR_KEYWORDS[tenGod][mode]],
+    ...monthsFor(r.dayBranch),
+    monthNote: MONTH_NOTE[mode],
   };
+}
+
+/** 절기 달: 인월(양력 2월 무렵)부터 축월(다음 해 1월 무렵)까지. 내 일지와의 관계로 고른다 */
+export function monthsFor(dayBranch: Branch): { goodMonths: number[]; carefulMonths: number[] } {
+  const goodMonths: number[] = [];
+  const carefulMonths: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    const b = BRANCHES[(i + 2) % 12]; // 인부터
+    const solarMonth = ((i + 1) % 12) + 1; // 인월 → 2월 … 축월 → 1월
+    const rel = branchRelations(dayBranch, b);
+    if (rel.some((k) => k === '육합' || k === '삼합')) goodMonths.push(solarMonth);
+    else if (rel.some((k) => k === '충' || k === '원진' || k === '형')) carefulMonths.push(solarMonth);
+  }
+  const order = (a: number, b: number) => ((a + 10) % 12) - ((b + 10) % 12); // 2월부터 1월 순
+  return { goodMonths: goodMonths.sort(order), carefulMonths: carefulMonths.sort(order) };
 }
