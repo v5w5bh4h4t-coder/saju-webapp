@@ -245,11 +245,13 @@ export interface GunghapCardData {
   line: string;
   basis: string[];
   site: string;
+  /** 이름 뒤에 붙는 말 (기본 '일주'). 띠 궁합은 이름에 '띠'가 들어 있어 빈 문자열 */
+  suffix?: string;
 }
 
 export async function loadGunghapCardFonts(d: GunghapCardData) {
   if (typeof document === 'undefined' || !document.fonts?.load) return;
-  const text = [d.modeName, d.a, d.b, d.line, d.site, ...d.basis, '양면사주 우리 궁합 일주 × 점 무료 사주 #“”…', '0123456789'].join('');
+  const text = [d.modeName, d.a, d.b, d.line, d.site, ...d.basis, '양면사주 우리 궁합 일주 띠 × 점 무료 사주 #“”…', '0123456789'].join('');
   try {
     await Promise.all([800, 700, 600].map((w) => document.fonts.load(`${w} 40px ${FONT}`, text)));
   } catch { /* 시스템 글꼴로 그린다 */ }
@@ -273,7 +275,8 @@ export function drawGunghapCard(canvas: HTMLCanvasElement, d: GunghapCardData, m
   // 두 사람의 일주 — 길면 글자 크기를 줄인다
   ctx.textAlign = 'center';
   ctx.fillStyle = C.ink;
-  const pair = `${d.a}일주 × ${d.b}일주`;
+  const suf = d.suffix ?? '일주';
+  const pair = `${d.a}${suf} × ${d.b}${suf}`;
   let px = 84;
   ctx.font = font(800, px);
   while (ctx.measureText(pair).width > S - P * 2 && px > 48) { px -= 4; ctx.font = font(800, px); }

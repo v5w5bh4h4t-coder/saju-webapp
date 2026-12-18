@@ -6,6 +6,7 @@ import { daeunReading, tenGodBody, type Mode, type Reading } from '../lib/match'
 import type { SajuResult } from '../lib/saju';
 import { cautionIndicator, iljuBaseScore, scoresForModeA, scoresForModeB, type ScoreItem } from '../lib/score';
 import { signOf, zodiacPath } from '../lib/zodiac';
+import { yearFortune } from '../lib/yearFortune';
 import { ElementNotes, ElementPentagon, ElementRatio } from './FiveElements';
 import { ShareCard } from './ShareCard';
 import { shareCore } from '../lib/share';
@@ -125,6 +126,9 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
           </div>
         )}
       </article>
+
+      {/* 1-2. 올해 총운 — 한 줄 요약 → 올해 흐름 → 강점 → 조심할 점 → 올해 조언 */}
+      <YearFortuneCard r={r} mode={mode} />
 
       {/* 2. 질문형 카드 */}
       {ex && (
@@ -268,6 +272,37 @@ export function Result({ result: r, reading, mode, onFlip, onRetry, toast }: Pro
       {/* 결과 하단 광고 — 공유·모드 전환 버튼이 모두 끝난 뒤에만 */}
       <div className="mt-8"><AdSlot slot="resultBottom" label="결과 하단 광고" /></div>
     </section>
+  );
+}
+
+/** 올해 총운 카드 — 모드마다 따로 쓴 문장 */
+function YearFortuneCard({ r, mode }: { r: SajuResult; mode: Mode }) {
+  const A = mode === 'A';
+  const y = yearFortune(r, mode);
+  const label = A ? 'text-ju-deep' : 'text-cheong-deep';
+  const items: [string, string][] = [
+    [`${y.year}년 흐름`, y.flow],
+    ['타고난 강점', y.strength],
+    ['조심할 점', y.caution],
+    [`${y.year}년 조언`, y.advice],
+  ];
+  return (
+    <article className="card mt-4" id="sec-year" aria-labelledby="year-title">
+      <p className={`m-0 text-[14px] font-bold ${label}`}>{y.year} 총운 · {y.pillar}년 · {y.tenGod}의 해</p>
+      <h2 id="year-title" className="m-0 mt-1 text-[23px] leading-snug font-extrabold tracking-[-0.03em] sm:text-[27px]">{y.headline}</h2>
+      <p className={`m-0 mt-3 rounded-2xl px-5 py-4 text-[16.5px] leading-[1.75] font-semibold text-ink ${A ? 'bg-ju-soft' : 'bg-cheong-soft'}`}>{y.summary}</p>
+      <ol className="m-0 mt-5 grid list-none gap-5 p-0">
+        {items.map(([h, t], i) => (
+          <li key={h} className="flex gap-3">
+            <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold text-white ${A ? 'bg-ju-deep' : 'bg-cheong-deep'}`} aria-hidden>{i + 1}</span>
+            <div className="min-w-0">
+              <h3 className={`m-0 text-[16px] font-extrabold ${label}`}>{h}</h3>
+              <p className="m-0 mt-1 text-[16.5px] leading-[1.75] text-ink-2">{t}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </article>
   );
 }
 

@@ -1,6 +1,9 @@
+import type { TenGod } from 'manseryeok';
+import { DAILY_DETAIL } from '../content/dailyDetail';
 import { DAILY_SECTIONS, type DailyFortune } from '../lib/daily';
 
-/** 오늘 점수 아래: 총운 카드 + 분야별 카드(접기/펼치기, 첫 번째만 펼침) */
+/** 오늘 점수 아래: 총운 카드 + 분야별 카드(접기/펼치기, 첫 번째만 펼침)
+ *  분야마다 지금 흐름 한 줄 · 이런 장면 · 조심할 점 · 실천 팁 하나 */
 export function DailyFortuneCards({ tenGod, fortune }: { tenGod: string; fortune: DailyFortune }) {
   return (
     <div className="mt-3 grid gap-3" key={tenGod}>
@@ -22,10 +25,35 @@ export function DailyFortuneCards({ tenGod, fortune }: { tenGod: string; fortune
                 <path d="M5 7.5l5 5 5-5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </summary>
-            <p className="m-0 px-5 pb-5 text-[16.5px] leading-[1.75] text-ink-2 sm:px-7 sm:pl-[50px]">{fortune[key]}</p>
+            <DetailBody tenGod={tenGod} k={key} fallback={fortune[key]} />
           </details>
         ))}
       </div>
+    </div>
+  );
+}
+
+
+function DetailBody({ tenGod, k, fallback }: { tenGod: string; k: (typeof DAILY_SECTIONS)[number][0]; fallback: string }) {
+  const d = DAILY_DETAIL[tenGod as TenGod]?.[k];
+  if (!d) return <p className="m-0 px-5 pb-5 text-[16.5px] leading-[1.75] text-ink-2 sm:px-7 sm:pl-[50px]">{fallback}</p>;
+  return (
+    <div className="px-5 pb-5 sm:px-7 sm:pl-[50px]" data-daily-detail={k}>
+      <p className="m-0 text-[17.5px] leading-snug font-extrabold tracking-[-0.02em] text-ink">{d.flow}</p>
+      <dl className="m-0 mt-3 grid gap-3">
+        <div>
+          <dt className="text-[14px] font-bold text-muted">이런 장면이 생길 수 있어요</dt>
+          <dd className="m-0 mt-0.5 text-[16.5px] leading-[1.75] text-ink-2">{d.scene}</dd>
+        </div>
+        <div>
+          <dt className="text-[14px] font-bold text-ju-deep">조심할 점</dt>
+          <dd className="m-0 mt-0.5 text-[16.5px] leading-[1.75] text-ink-2">{d.caution}</dd>
+        </div>
+        <div className="rounded-2xl bg-paper-2 px-4 py-3">
+          <dt className="text-[14px] font-bold text-ink">오늘의 실천 팁</dt>
+          <dd className="m-0 mt-0.5 text-[16.5px] leading-[1.7] font-semibold text-ink">{d.tip}</dd>
+        </div>
+      </dl>
     </div>
   );
 }

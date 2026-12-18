@@ -99,8 +99,8 @@ export async function renderAll(): Promise<StaticPage[]> {
     }));
   }
 
-  pages.push(page('gunghap/', `궁합 무료로 보기 — 생년월일 일주 궁합 점수 | ${SITE_NAME}`,
-    '두 사람 생년월일만 넣으면 일주로 궁합 점수(60~99점)와 한 줄 풀이를 무료로. 일간 상생·상극, 천간합, 일지 합·충, 오행 보완으로 계산해요. 가입 없음.',
+  pages.push(page('gunghap/', `궁합 무료로 보기 — 생년월일 일주 궁합·띠별 궁합 점수 | ${SITE_NAME}`,
+    '두 사람 생년월일만 넣으면 일주로 궁합 점수(60~99점)와 한 줄 풀이를 무료로. 일간 상생·상극, 천간합, 일지 합·충, 오행 보완으로 계산해요. 띠만 골라 보는 12띠 궁합도 있어요. 가입 없음.',
     <GunghapPage />, { entry: 'gunghap', priority: 0.9, jsonLd: [faqLd(GUNGHAP_FAQ), crumbLd([['gunghap/', '궁합']])] }));
 
   pages.push(page('zodiac/', `별자리 운세 — 12별자리 성격·궁합·행운 색 | ${SITE_NAME}`,
